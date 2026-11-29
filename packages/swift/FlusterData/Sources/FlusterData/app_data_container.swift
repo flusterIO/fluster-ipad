@@ -31,7 +31,8 @@ public final class AppDataContainer {
     let schema = Schema(AppSchemaV1.models)
     let modelConfiguration = ModelConfiguration(
       schema: schema,
-      isStoredInMemoryOnly: false
+      isStoredInMemoryOnly: false,
+      cloudKitDatabase: .none
     )
     do {
         let container = try ModelContainer(
@@ -208,6 +209,16 @@ public final class AppDataContainer {
       fatalError("Could not create ModelContainer: \(error)")
     }
   }
+
+  /// CloudKit stores only the CloudKit-safe record envelope. The app's full
+  /// local SwiftData schema remains in `sharedModelContainer`.
+  public lazy var cloudKitModelContainer: ModelContainer = {
+    do {
+      return try CKModels.makeContainer()
+    } catch {
+      fatalError("Could not create CloudKit model container: \(error)")
+    }
+  }()
 
   private init() {
   }

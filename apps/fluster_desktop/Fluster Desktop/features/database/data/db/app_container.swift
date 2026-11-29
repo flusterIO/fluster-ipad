@@ -19,6 +19,13 @@ public final class AppDataContainer {
   /// Created once. This used to be a computed property, which built a new
   /// `ModelContainer` (and re-ran the seed check) on every access.
   public private(set) lazy var sharedModelContainer: ModelContainer = Self.makeModelContainer()
+  public private(set) lazy var cloudKitModelContainer: ModelContainer = {
+    do {
+      return try CKModels.makeContainer()
+    } catch {
+      fatalError("Could not create CloudKit model container: \(error)")
+    }
+  }()
 
   private static func makeModelContainer() -> ModelContainer {
     let hasLaunchedPreviously = UserDefaults.standard.bool(
@@ -28,7 +35,8 @@ public final class AppDataContainer {
     let schema = Schema(AppSchemaV1.models)
     let modelConfiguration = ModelConfiguration(
       schema: schema,
-      isStoredInMemoryOnly: false
+      isStoredInMemoryOnly: false,
+      cloudKitDatabase: .none
     )
     do {
       let container = try ModelContainer(

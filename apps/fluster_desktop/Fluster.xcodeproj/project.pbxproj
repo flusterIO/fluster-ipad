@@ -299,7 +299,6 @@
 			mainGroup = 798752E12F1810B90055ABF1;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				79C6BD342F6A0ACC00916BE7 /* XCLocalSwiftPackageReference "../../packages/rust/conundrum_swift/ConundrumSwift" */,
 				79C6BD372F6A0ADA00916BE7 /* XCLocalSwiftPackageReference "../../packages/swift/FlusterAI" */,
 				79C6BD3A2F6A0AE500916BE7 /* XCLocalSwiftPackageReference "../../packages/swift/FlusterWebviewClients" */,
 				79C6BD3D2F6A0B0400916BE7 /* XCLocalSwiftPackageReference "../../packages/swift/FlusterData" */,
@@ -308,6 +307,7 @@
 				792750792F8FE22C00357D75 /* XCRemoteSwiftPackageReference "starscream" */,
 				7934EDE72FA132BB005878D3 /* XCRemoteSwiftPackageReference "SwiftMath" */,
 				798F4B3F2FB4ED9000334EE7 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */,
+				79C9D33430BCD6680042EA75 /* XCLocalSwiftPackageReference "../../../../rust/projects/conundrum/packages/swift/conundrum_swift/ConundrumSwift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 798752EB2F1810B90055ABF1 /* Products */;
@@ -760,10 +760,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		79C6BD342F6A0ACC00916BE7 /* XCLocalSwiftPackageReference "../../packages/rust/conundrum_swift/ConundrumSwift" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ../../packages/rust/conundrum_swift/ConundrumSwift;
-		};
 		79C6BD372F6A0ADA00916BE7 /* XCLocalSwiftPackageReference "../../packages/swift/FlusterAI" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../packages/swift/FlusterAI;
@@ -783,6 +779,10 @@
 		79C6BD432F6A0B3C00916BE7 /* XCLocalSwiftPackageReference "../../packages/swift/FlusterMdx" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../packages/swift/FlusterMdx;
+		};
+		79C9D33430BCD6680042EA75 /* XCLocalSwiftPackageReference "../../../../rust/projects/conundrum/packages/swift/conundrum_swift/ConundrumSwift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../../../rust/projects/conundrum/packages/swift/conundrum_swift/ConundrumSwift;
 		};
 /* End XCLocalSwiftPackageReference section */
 

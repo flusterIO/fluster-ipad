@@ -37,6 +37,7 @@ struct Fluster_DesktopApp: App {
     modelContainer: AppDataContainer.shared.sharedModelContainer)
   init() {
     SchemeRegistration.registerCustomScheme()
+    _ = AppDataContainer.shared.cloudKitModelContainer
     do {
       try Tips.configure()
     } catch {

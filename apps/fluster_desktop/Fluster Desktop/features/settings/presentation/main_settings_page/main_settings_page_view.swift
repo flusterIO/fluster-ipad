@@ -38,7 +38,6 @@ struct MainSettingsPageView: View {
 
         EditorSettingSectionView()
       }
-      .padding(.vertical, 32)
     }
     .frame(maxWidth: 1080)
     .scrollIndicators(.never)

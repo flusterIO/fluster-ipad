@@ -29,6 +29,7 @@ struct FlusterApp: App {
     SchemeRegistration.registerCustomScheme()
     AppDataContainer.setup()
     self.appData = AppDataContainer.shared
+    _ = self.appData.cloudKitModelContainer
   }
 
   var body: some Scene {
