@@ -61,8 +61,8 @@
     }
   },
   "dependencies": {
-    "@conundrum/main": "link:$CONUNDRUM_MONOREPO_ROOT/packages/rust/conundrum",
-    "@conundrum/ts": "link:$CONUNDRUM_MONOREPO_ROOT/packages/typescript/conundrum_ts",
+    "@conundrum/main": "link:../../../../../rust/projects/conundrum/packages/rust/conundrum",
+    "@conundrum/ts": "link:../../../../../rust/projects/conundrum/packages/typescript/conundrum_ts",
     "@fluster/webview_utils": "workspace:*",
     "flatbuffers": "25.9.23",
     "react": "19.2.0",

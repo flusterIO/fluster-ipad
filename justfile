@@ -53,8 +53,7 @@ run_when_online:
 	zsh {{justfile_directory()}}/scripts/when_online.zsh
 
 format_package_jsons:
-	pnpm syncpack fix-mismatches
-	pnpm syncpack format
+	pnpm syncpack fix
 
 write_database_types:
 	cd {{justfile_directory()}}./packages/rust/conundrum_server_rs; cargo nextest run rpc::rspc_router::tests::write_rspc_route_types --no-capture

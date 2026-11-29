@@ -33,8 +33,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@conundrum/main": "link:$CONUNDRUM_MONOREPO_ROOT/packages/rust/conundrum",
-    "@conundrum/ts": "link:$CONUNDRUM_MONOREPO_ROOT/packages/typescript/conundrum_ts",
+    "@conundrum/main": "link:../../../../../rust/projects/conundrum/packages/rust/conundrum",
+    "@conundrum/ts": "link:../../../../../rust/projects/conundrum/packages/typescript/conundrum_ts",
     "@fluster/wasm": "workspace:*",
     "@fluster/webview_utils": "workspace:*",
     "flatbuffers": "25.9.23",
@@ -56,7 +56,7 @@
     "eslint-plugin-react-refresh": "0.4.24",
     "globals": "16.5.0",
     "sass": "1.89.0",
-    "typescript": "latest",
+    "typescript": "*",
     "typescript-eslint": "8.46.4",
     "vite": "7.2.4",
     "vite-plugin-dts": "4.5.4",

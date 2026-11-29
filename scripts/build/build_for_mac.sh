@@ -17,6 +17,7 @@ pnpm copy:extraSwift
 
 cd "$CONUNDRUM_MONOREPO_ROOT/packages/typescript/conundrum_ts"
 pnpm build:mac
+
 cd "$CONUNDRUM_MONOREPO_ROOT/packages/rust/wasm/conundrum_wasm"
 pnpm build
 

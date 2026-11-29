@@ -1,6 +1,5 @@
 import React, { useEffect, useState, type ReactNode } from "react";
 import { connect } from "react-redux";
-import { DictionaryEntry } from "./dictionary_entry";
 import { type GlobalWebviewStateDeepNullable } from "#/webview_global_state/cross_language_state_types";
 import { DictionaryWebviewIds } from "@/code_gen/typeshare/fluster_core_utilities";
 import { attachConundrumWasm } from "@conundrum/ts";
