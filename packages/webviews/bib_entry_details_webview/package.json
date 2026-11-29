@@ -11,7 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@conundrum/main": "workspace:*",
+    "@conundrum/main": "link:$CONUNDRUM_MONOREPO_ROOT/packages/rust/conundrum",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },

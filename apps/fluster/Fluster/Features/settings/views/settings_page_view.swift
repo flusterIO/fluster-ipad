@@ -78,6 +78,28 @@ struct SettingsPageView: View {
         }
       )
       .tint(themeManager.theme.primary)
+
+      Section {
+        Link(destination: URL(string: "https://www.flusterapp.com/tos")!) {
+          HStack(spacing: 12) {
+            Image(systemName: "doc.text")
+              .foregroundStyle(themeManager.theme.primary)
+            VStack(alignment: .leading, spacing: 3) {
+              Text("Fluster Terms of Service")
+                .foregroundStyle(.primary)
+              Text("View the terms of service")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Image(systemName: "arrow.up.right")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
+          .padding(.vertical, 4)
+          .contentShape(Rectangle())
+        }
+      }
     }
     .navigationTitle("Settings")
   }

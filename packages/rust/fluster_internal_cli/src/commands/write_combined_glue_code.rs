@@ -4,7 +4,7 @@ use conundrum_lang::output::{
 };
 use strum::IntoEnumIterator;
 
-use crate::utils::get_workspace_root_duplicate::get_workspace_root;
+use crate::utils::get_workspace_root_duplicate::{get_cdrm_root, get_workspace_root};
 
 pub fn get_combined_css_glue() -> String {
     let mut s = String::from("");
@@ -28,9 +28,9 @@ pub fn get_combined_javascript_glue() -> String {
 
 pub fn write_combined_javascript_glue_code() {
     let content = get_combined_javascript_glue();
-    let root = get_workspace_root();
+    let root = get_cdrm_root();
     let output_path = std::path::Path::new(&root).join("packages")
-                                                 .join("rust")
+                                                 .join("typescript")
                                                  .join("conundrum_web_assets")
                                                  .join("dist")
                                                  .join("js")
@@ -40,9 +40,9 @@ pub fn write_combined_javascript_glue_code() {
 
 pub fn write_combined_css_glue_code() {
     let content = get_combined_css_glue();
-    let root = get_workspace_root();
+    let root = get_cdrm_root();
     let output_path = std::path::Path::new(&root).join("packages")
-                                                 .join("rust")
+                                                 .join("typescript")
                                                  .join("conundrum_web_assets")
                                                  .join("dist")
                                                  .join("css")

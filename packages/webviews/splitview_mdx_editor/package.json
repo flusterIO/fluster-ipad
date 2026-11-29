@@ -33,8 +33,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@conundrum/main": "workspace:*",
-    "@conundrum/ts": "workspace:*",
+    "@conundrum/main": "link:$CONUNDRUM_MONOREPO_ROOT/packages/rust/conundrum",
+    "@conundrum/ts": "link:$CONUNDRUM_MONOREPO_ROOT/packages/typescript/conundrum_ts",
     "@fluster/wasm": "workspace:*",
     "@fluster/webview_utils": "workspace:*",
     "flatbuffers": "25.9.23",

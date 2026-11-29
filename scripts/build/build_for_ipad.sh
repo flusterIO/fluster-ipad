@@ -8,25 +8,28 @@
 set -euo pipefail
 
 export FLUSTER_IOS_ROOT="${FLUSTER_IOS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+export CONUNDRUM_MONOREPO_ROOT="${CONUNDRUM_MONOREPO_ROOT:-$FLUSTER_IOS_ROOT}"
 
 # 1. Generate types first so every later step sees the latest Rust types.
 cd "$FLUSTER_IOS_ROOT"
 turbo docgen --force
 
 # 2. Conundrum web assets that the Rust crate embeds.
-cd "$FLUSTER_IOS_ROOT/packages/rust/conundrum/"
+cd "$CONUNDRUM_MONOREPO_ROOT/packages/rust/conundrum/"
 pnpm build:ts
 pnpm build:scss
 pnpm copy:katexcss
 pnpm copy:scss_input
 
 # 3. Rust -> Swift (this compiles the conundrum crate for iOS).
-cd "$FLUSTER_IOS_ROOT/packages/rust/conundrum_swift"
+cd "$CONUNDRUM_MONOREPO_ROOT/packages/swift/conundrum_swift"
 pnpm build:ipadSwift
 
 # 4. TS packages + wasm that depend on the generated types.
-cd "$FLUSTER_IOS_ROOT"
-WIREIT_PARALLEL=3 pnpm build:ipadStep2
+cd "$CONUNDRUM_MONOREPO_ROOT/packages/typescript/conundrum_ts"
+pnpm build:ipad
+cd "$CONUNDRUM_MONOREPO_ROOT/packages/rust/wasm/conundrum_wasm"
+pnpm build
 
 cd "$FLUSTER_IOS_ROOT/packages/typescript/codemirror-lang-bib"
 pnpm build:scss

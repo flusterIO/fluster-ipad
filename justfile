@@ -11,6 +11,9 @@ set dotenv-load := true
 
 
 
+build_for_mac:
+    ./scripts/build/build_for_mac.sh
+
 generate_readmes:
 	cd {{justfile_directory()}}/apps/conundrum_dashboard/src-tauri; cargo readme -o ../README.md
 	cd {{justfile_directory()}}/packages/rust/conundrum; cargo readme -o README.md

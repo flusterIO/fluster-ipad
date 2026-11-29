@@ -60,7 +60,7 @@
     }
   },
   "dependencies": {
-    "@conundrum/main": "workspace:*",
+    "@conundrum/main": "link:$CONUNDRUM_MONOREPO_ROOT/packages/rust/conundrum",
     "@fluster/webview_utils": "workspace:*",
     "autoprefixer": "10.4.21",
     "flatbuffers": "25.9.23",

@@ -12,6 +12,20 @@ interface Replacer {
 const HEADING_MARKER =
     "// This note has been modified by the build script. All work done here will be lost.";
 
+const conundrumRoot = process.env.CONUNDRUM_MONOREPO_ROOT;
+
+if (!conundrumRoot) {
+    console.error(`The CONUNDRUM_MONOREPO_ROOT env variable must be set.`);
+    process.exit(1);
+}
+
+const flusterRoot = process.env.FLUSTER_IOS_ROOT;
+
+if (!conundrumRoot) {
+    console.error(`The FLUSTER_IOS_ROOT env variable must be set.`);
+    process.exit(1);
+}
+
 const replacers: Record<
     string,
     {
@@ -19,7 +33,8 @@ const replacers: Record<
         header?: string;
     }
 > = {
-    "packages/webview_utils/src/core/code_gen/typeshare/conundrum.ts": {
+    [`${flusterRoot}/packages/webview_utils/src/core/code_gen/typeshare/conundrum.ts`]:
+    {
         header: `${HEADING_MARKER}
 export type ConundrumInt = number;
 export type GridColumnsMap = Map<SizableOption, number>;
@@ -39,7 +54,7 @@ export type DateTime = string | number | Date;`,
             },
         ],
     },
-    "packages/rust/conundrum_swift/ConundrumSwift/Sources/ConundrumSwift/conundrum_lang.swift":
+    [`${conundrumRoot}/packages/swift/conundrum_swift/ConundrumSwift/Sources/ConundrumSwift/conundrum_lang.swift`]:
     {
         replacers: [
             {
@@ -144,13 +159,13 @@ export type DateTime = string | number | Date;`,
             },
         ],
     },
-    "packages/webview_utils/src/core/code_gen/typeshare/fluster_core_utilities.ts":
+    [`${flusterRoot}/packages/webview_utils/src/core/code_gen/typeshare/fluster_core_utilities.ts`]:
     {
         header: `${HEADING_MARKER}
 import { type SizableOption, type ConundrumError } from "./conundrum";`,
         replacers: [],
     },
-    "packages/swift/FlusterData/Sources/FlusterData/code_gen/typeshare/FlusterCoreUtilities.swift":
+    [`${flusterRoot}/packages/swift/FlusterData/Sources/FlusterData/code_gen/typeshare/FlusterCoreUtilities.swift`]:
     {
         header: `${HEADING_MARKER} 
 import ConundrumSwift`,
@@ -208,11 +223,15 @@ import ConundrumSwift`,
     },
 };
 
-replacers["packages/rust/conundrum_ts/src/code_gen/typeshare/conundrum.ts"] =
-    replacers["packages/webview_utils/src/core/code_gen/typeshare/conundrum.ts"];
+replacers[
+    `${conundrumRoot}/packages/typescript/conundrum_ts/src/code_gen/typeshare/conundrum.ts`
+] =
+    replacers[
+    `${flusterRoot}/packages/webview_utils/src/core/code_gen/typeshare/conundrum.ts`
+    ];
 
 export const replaceStuff = (replacers: Replacer[], filePath: string) => {
-    const fp = path.resolve(path.resolve(__dirname, "../"), filePath);
+    const fp = filePath;
     consola.info(`Modifying ${fp}`);
     let content = fs.readFileSync(fp, {
         encoding: "utf-8",
@@ -237,7 +256,7 @@ export const replaceStuff = (replacers: Replacer[], filePath: string) => {
 };
 
 const writeHeader = (header: string, filePath: string): void => {
-    const fp = path.resolve(path.resolve(__dirname, "../"), filePath);
+    const fp = filePath;
     const content = fs.readFileSync(fp, { encoding: "utf-8" });
     if (content.startsWith(HEADING_MARKER)) {
         console.log("Already applied modifications. Returning...");

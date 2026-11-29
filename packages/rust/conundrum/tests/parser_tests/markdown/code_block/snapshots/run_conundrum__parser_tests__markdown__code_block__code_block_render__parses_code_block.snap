@@ -1,8 +1,0 @@
----
-source: packages/rust/conundrum/tests/parser_tests/markdown/code_block/code_block_render.rs
-expression: res.content
----
-
-<div>
-Here
-</div>
