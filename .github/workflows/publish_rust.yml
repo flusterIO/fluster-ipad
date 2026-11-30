@@ -75,15 +75,4 @@ jobs:
             return 1
           }
 
-          publish_crate conundrum_macro_traits
-          publish_crate conundrum_macros
-          publish_crate conundrum_lang
           publish_crate fluster_core_utilities
-          publish_crate conundrum_config
-          publish_crate conundrum_fs
-          publish_crate conundrum_db
-          publish_crate conundrum_tools
-          publish_crate conundrum_server_rs
-          publish_crate conundrum_cli
-          publish_crate conundrum_swift
-          publish_crate conundrum_wasm
