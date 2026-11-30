@@ -8,7 +8,7 @@ export const youtubeComponentNames = [EmbeddableComponentName.Youtube] as const
 export const youtubeComponentConfig: EmbeddableComponentConfig = {
     name: youtubeComponentNames,
     categories: [ComponentCategory.media],
-    desc: "Great for UI & Design workflows, create and label colors or groups of colors either inline or block level.",
+    desc: "Embed youtube videos directly in your notes",
     id: EmbeddableComponentId.Youtube,
     docsPath: "packages/webview_utils/src/features/mdx/embeddable_mdx_components/media/youtube/youtube_component_docs.mdx",
     snippets: () => {
