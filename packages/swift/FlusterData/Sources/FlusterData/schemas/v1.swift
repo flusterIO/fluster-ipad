@@ -21,7 +21,9 @@ public enum AppSchemaV1: VersionedSchema {
       AutoTaggable.self,
       NoteSummary.self,
       FrontMatter.self,
-      Equation.self
+      Equation.self,
+      PdfModel.self,
+      ImageModel.self
     ]
   }
   public static let versionIdentifier: Schema.Version = .init(1, 0, 0)
@@ -61,6 +63,8 @@ extension AppSchemaV1 {
   }
   @Model
   final public class NoteSummary {
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
     public var generationMethod: NoteSummaryGenerationMethod
     public var body: String
     public var ctime: Date
@@ -83,7 +87,7 @@ extension AppSchemaV1 {
   }
   @Model
   final public class FrontMatter {
-    public var id: String
+    @Attribute(.unique) public var id: String
     public var title: String?
     public var userDefinedId: String?
     public var fsPath: String?
@@ -117,11 +121,27 @@ extension AppSchemaV1 {
     public func applyParsingResult(
       res: FrontMatterResult
     ) {
-        self.title = res.title
-        self.userDefinedId = res.userDefinedId
+      self.title = res.title
+      self.userDefinedId = res.userDefinedId
       self.ignoreParsers = res.ignoredParsers
       if let summary = res.summary {
-        self.summary = NoteSummary(generationMethod: .frontMatter, body: summary, ctime: .now)
+        self.setSummary(body: summary, generationMethod: .frontMatter)
+      }
+    }
+
+    /// Sets the summary, reusing the existing `NoteSummary` row so that
+    /// repeated parses update it instead of orphaning a new row each time.
+    public func setSummary(body: String, generationMethod: NoteSummaryGenerationMethod) {
+      if let existing = self.summary {
+        guard existing.body != body || existing.generationMethod != generationMethod
+          || !existing.valid
+        else { return }
+        existing.body = body
+        existing.generationMethod = generationMethod
+        existing.ctime = .now
+        existing.valid = true
+      } else {
+        self.summary = NoteSummary(generationMethod: generationMethod, body: body, ctime: .now)
       }
     }
 
@@ -142,7 +162,7 @@ extension AppSchemaV1 {
         }
       }
 
-      self.summary = NoteSummary(generationMethod: .localAi, body: content, ctime: .now)
+      self.setSummary(body: content, generationMethod: generationMethod)
     }
   }
   public enum BibEntrySaveStrategy: String, Codable {
@@ -150,10 +170,15 @@ extension AppSchemaV1 {
   }
   @Model
   public class PaperModel {
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
     @Attribute(.externalStorage) public var drawing: Data
     @Attribute(.externalStorage) public var markup: Data
     /// Tage page number, but 0 based.
     public var pageIndex: Int
+    public var ctime: Date = Date.now
+    /// Set when the drawing or markup changes.
+    public var utime: Date = Date.now
     //    @Attribute(.externalStorage) public var thumbnail: CGImage?
     public init(
       markup: Data,
@@ -163,6 +188,8 @@ extension AppSchemaV1 {
       self.markup = markup
       self.drawing = drawing
       self.pageIndex = pageIndex
+      self.ctime = .now
+      self.utime = .now
     }
     //    public func generateThumbnail() async {
     //      let thumbnailSize = CGSize(width: 200, height: 200)
@@ -186,6 +213,8 @@ extension AppSchemaV1 {
   /// @param label: Text displayed on plot
   @Model
   public class R3AxisData {
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
     public var label: String
     public var desc: String
     public var R3AxisId: R3AxisId
@@ -205,9 +234,11 @@ extension AppSchemaV1 {
   /// A R3 vector used to plot the note in 3-d space. Kind of a hack to use the minimal onboard
   /// AI as a visual vector store since it defiitely can't handle 768 dimensions.
   public class NoteVec3 {
-    public var x: R3AxisData
-    public var y: R3AxisData
-    public var z: R3AxisData
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
+    @Relationship(deleteRule: .cascade) public var x: R3AxisData
+    @Relationship(deleteRule: .cascade) public var y: R3AxisData
+    @Relationship(deleteRule: .cascade) public var z: R3AxisData
     public var ctime: Date
 
     public init(x: R3AxisData, y: R3AxisData, z: R3AxisData, ctime: Date = .now) {
@@ -220,10 +251,13 @@ extension AppSchemaV1 {
 
   @Model
   public class NoteModel {
-    public var id: String
+    @Attribute(.unique) public var id: String
+    @Relationship(deleteRule: .cascade)
     public var paper = [PaperModel]()
     //    @Attribute(.externalStorage) public var drawing: Data
+    @Relationship(deleteRule: .cascade)
     public var markdown: MarkdownNote
+    @Relationship(deleteRule: .cascade)
     public var frontMatter: FrontMatter
     public var ctime: Date
     public var utime: Date
@@ -240,9 +274,11 @@ extension AppSchemaV1 {
     public var bibEntryStrategyMap = [String: BibEntrySaveStrategy]()
     /// Future proofing for now.
     public var protected: Bool = false
+    @Relationship(deleteRule: .cascade)
     public var r3_vec: NoteVec3
     /// Not yet being populated, but being setup to avoid versioning issues when the app moves back towards
     /// the version that helped me.
+    @Relationship(deleteRule: .cascade)
     public var equations: [Equation]
 
     /// drawing.toDataRepresentation() to conform to Data type.
@@ -331,14 +367,13 @@ extension AppSchemaV1 {
         self.frontMatter.applyParsingResult(res: frontMatter)
       }
       var tags: [TagModel] = []
-      for idx in (0..<results.tags.count) {
-        let tag = results.tags[idx]
-        if let existingResult = self.tags.first(where: {
-          $0.value == tag.body
-        }) {
-          tags.append(existingResult)
-        } else {
-          tags.append(TagModel(value: tag.body))
+      for tag in results.tags {
+        let existing =
+          self.tags.first(where: { $0.caseInsensitive == tag.body.lowercased() })
+          ?? (try? TagModel.fetchFirst(value: tag.body, in: modelContext))
+        let model = existing ?? TagModel(value: tag.body)
+        if !tags.contains(where: { $0.caseInsensitive == model.caseInsensitive }) {
+          tags.append(model)
         }
       }
       self.tags = tags
@@ -380,9 +415,15 @@ extension AppSchemaV1 {
       var dictionaryEntries: [DictionaryEntryModel] = []
       for idx in (0..<results.dictionaryEntries.count) {
         let dEntry = results.dictionaryEntries[idx]
-        if let existingEntry = self.dictionaryEntries.first(where: {
-          $0.label == dEntry.label
-        }) {
+        if dictionaryEntries.contains(where: { $0.label == dEntry.label }) { continue }
+        if let existingEntry = self.dictionaryEntries.first(where: { $0.label == dEntry.label })
+          ?? (try? DictionaryEntryModel.fetchFirst(label: dEntry.label, in: modelContext))
+        {
+          // Labels are unique across all notes, so the most recently parsed note owns the entry.
+          if existingEntry.body != dEntry.body {
+            existingEntry.body = dEntry.body
+            existingEntry.utime = .now
+          }
           dictionaryEntries.append(existingEntry)
         } else {
           dictionaryEntries.append(
@@ -471,9 +512,14 @@ extension AppSchemaV1 {
           }
         }
       }
-      note.tags = data.tags.map({ tag in
-        TagModel.fromRustTagResult(t: tag, existingTags: existingTags)
-      })
+      var tags: [TagModel] = []
+      for tag in data.tags {
+        let model = TagModel.fromRustTagResult(t: tag, existingTags: existingTags + tags)
+        if !tags.contains(where: { $0 === model }) {
+          tags.append(model)
+        }
+      }
+      note.tags = tags
       if let fm = data.frontMatter {
         note.frontMatter = FrontMatter.fromParsingResult(data: fm)
       }
@@ -644,9 +690,12 @@ extension AppSchemaV1 {
         target: .markdown)
       {
         self.markdown.title = res.title
-        if let subtitle = res.subtitle, self.frontMatter.summary == nil {
-          self.frontMatter.summary = NoteSummary(
-            generationMethod: .subtitleSyntax, body: subtitle, ctime: .now)
+        // A subtitle only fills in for a missing summary, or refreshes one it created itself.
+        let canUseSubtitle =
+          self.frontMatter.summary == nil
+          || self.frontMatter.summary?.generationMethod == .subtitleSyntax
+        if let subtitle = res.subtitle, canUseSubtitle {
+          self.frontMatter.setSummary(body: subtitle, generationMethod: .subtitleSyntax)
           return
         }
       }
@@ -658,17 +707,30 @@ extension AppSchemaV1 {
     @Attribute(.unique) public var label: String
     public var body: String
     public var ctime: Date
+    /// Set when the entry's body changes.
+    public var utime: Date = Date.now
     public var note: NoteModel?
 
     public init(
-      id: String, label: String, body: String, note: NoteModel? = nil, ctime: Date = .now
+      id: String, label: String, body: String, note: NoteModel? = nil, ctime: Date = .now,
+      utime: Date = .now
     ) {
       self.id = id
       self.label = label
       self.body = body
       self.ctime = ctime
+      self.utime = utime
       self.note = note
     }
+    public static func fetchFirst(label: String, in modelContext: ModelContext) throws
+      -> DictionaryEntryModel?
+    {
+      var descriptor = FetchDescriptor<DictionaryEntryModel>(
+        predicate: #Predicate { $0.label == label })
+      descriptor.fetchLimit = 1
+      return try modelContext.fetch(descriptor).first
+    }
+
     public func toWebviewDictionaryEntry() -> WebviewDictionaryEntry {
       WebviewDictionaryEntry(label: self.label, body: self.body, origin_note_id: self.note?.id)
     }
@@ -683,6 +745,8 @@ extension AppSchemaV1 {
   }
   @Model
   public final class FormattedCitation {
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
     public var formattedHtml: String
     public var formattedPlainText: String
     public var cslFormatId: String
@@ -739,7 +803,11 @@ extension AppSchemaV1 {
     public var notes = [NoteModel]()
     // title is required to be saved for alphabetizing.
     public var title = ""
+    @Relationship(deleteRule: .cascade, inverse: \FormattedCitation.bibEntry)
     private var formatted: FormattedCitation?
+    /// The source document for this entry, if the user attached one. The
+    /// inverse is `PdfModel.bibEntry`; deleting either side leaves the other.
+    public var pdf: PdfModel? = nil
     public init(
       id: String? = nil,
       data: String,
@@ -760,13 +828,48 @@ extension AppSchemaV1 {
     }
 
     /// The bibtex string representing the item's data.
+    /// Setting new data re-derives `citationKey` and `title` and invalidates the cached formatted citation.
     public var data: String {
       get {
         return self._data
       }
       set(newData) {
+        guard newData != self._data else { return }
         self._data = newData
+        self.citationKey = self.getCitationKey()
+        self.title = self.getTitle()
+        self.utime = .now
+        if let formatted = self.formatted {
+          self.formatted = nil
+          self.modelContext?.delete(formatted)
+        }
       }
+    }
+
+    /// Finds an entry by citation key.
+    public static func fetchFirst(citationKey: String, in modelContext: ModelContext) throws
+      -> BibEntryModel?
+    {
+      let target: String? = citationKey
+      var descriptor = FetchDescriptor<BibEntryModel>(
+        predicate: #Predicate { $0.citationKey == target })
+      descriptor.fetchLimit = 1
+      return try modelContext.fetch(descriptor).first
+    }
+
+    /// Updates the entry with the same citation key, or inserts a new one. Use this
+    /// rather than inserting a `BibEntryModel` directly so that re-adding an entry
+    /// never creates a second row for the same citation key.
+    @discardableResult
+    public static func upsert(data: String, in modelContext: ModelContext) throws -> BibEntryModel {
+      let candidate = BibEntryModel(data: data, notes: [])
+      if let key = candidate.citationKey, let existing = try fetchFirst(citationKey: key, in: modelContext)
+      {
+        existing.data = data
+        return existing
+      }
+      modelContext.insert(candidate)
+      return candidate
     }
 
     public func toBiblatexData() -> BibEntryData? {
@@ -791,6 +894,16 @@ extension AppSchemaV1 {
         let url = entry.getUrl()
         let note = entry.getNote()
         if let formattedHtml = htmlFormatted, let formattedPlainText = plainTextFormatted {
+          if let existing = self.formatted {
+            existing.formattedHtml = formattedHtml
+            existing.formattedPlainText = formattedPlainText
+            existing.cslFormatId = cslFormat.rawValue
+            existing.title = title
+            existing.note = note
+            existing.abstract = abstract
+            existing.url = url
+            return existing
+          }
           let formattedCitation = FormattedCitation(
             formattedHtml: formattedHtml, formattedPlainText: formattedPlainText,
             cslFormatId: cslFormat.rawValue,
@@ -820,6 +933,17 @@ extension AppSchemaV1 {
       return nil
     }
 
+    /// Links a PDF to this entry, replacing any previously linked PDF (which is kept, just unlinked).
+    public func attachPdf(_ pdf: PdfModel) {
+      self.pdf = pdf
+      self.utime = .now
+    }
+
+    public func detachPdf() {
+      self.pdf = nil
+      self.utime = .now
+    }
+
     public func getCitationKey() -> String? {
       self.toBiblatexData()?.getCitationKey()
     }
@@ -842,9 +966,8 @@ extension AppSchemaV1 {
       {
         return currentFormattedCitiation
       } else {
-        let newlyFormattedCitation = self.toFormattedCitation(cslFormat: activeCslFormat, )
-        self.formatted = newlyFormattedCitation
-        return newlyFormattedCitation
+        // Updates the cached row in place when there is one.
+        return self.toFormattedCitation(cslFormat: activeCslFormat)
       }
     }
 
@@ -892,21 +1015,25 @@ extension AppSchemaV1 {
       self.lastAccess = lastAccess
       self.color = color
     }
+    /// Returns the existing tag with the same (case-insensitive) value, or a new one.
+    /// Never returns a copy of an existing tag, which would collide with its unique attributes.
     public static func fromRustTagResult(
       t: TagResult,
       existingTags: [TagModel]
     ) -> TagModel {
       let bl = t.body.lowercased()
-      let exists = existingTags.first(where: {
-        $0.value.lowercased() == bl
-      })
-      return TagModel(
-        value: t.body,
-        ctime: exists == nil ? .now : exists!.ctime,
-        utime: .now,
-        lastAccess: exists == nil ? .now : exists!.lastAccess,
-        color: exists == nil ? DEFAULT_TAG_COLOR : exists!.color
-      )
+      if let exists = existingTags.first(where: { $0.caseInsensitive == bl }) {
+        return exists
+      }
+      return TagModel(value: t.body)
+    }
+
+    /// Finds a tag by value, ignoring case.
+    public static func fetchFirst(value: String, in modelContext: ModelContext) throws -> TagModel? {
+      let target = value.lowercased()
+      var descriptor = FetchDescriptor<TagModel>(predicate: #Predicate { $0.caseInsensitive == target })
+      descriptor.fetchLimit = 1
+      return try modelContext.fetch(descriptor).first
     }
   }
 
@@ -975,6 +1102,8 @@ extension AppSchemaV1 {
 
   @Model
   public class TocHeading {
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
     public var content: String
     public var depth: Int
     public var domId: String
@@ -989,6 +1118,8 @@ extension AppSchemaV1 {
 
   @Model
   public class NoteToc {
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
     @Relationship(deleteRule: .cascade, inverse: \TocHeading.toc)
     public var headings: [TocHeading]
     public var note: MarkdownNote?
@@ -1000,6 +1131,8 @@ extension AppSchemaV1 {
 
   @Model
   public class MarkdownNote {
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
     @Attribute(.externalStorage) public var _body: String
     @Attribute(.externalStorage) public var preParsedBody: String?
     public var title: String?
@@ -1008,7 +1141,7 @@ extension AppSchemaV1 {
     /// Set to true every time the parsed state is changed to then update the `plainText` field.
     public var isEdited: Bool = false
     /// Set to nil by default, this is not parsed every time the mdx content is parsed for performance reasons, but is regenerated during downtime when the body changes.
-    public var plainText: String?
+    @Attribute(.externalStorage) public var plainText: String?
     public var requiresPlainTextUpdate: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \NoteToc.note)
@@ -1056,6 +1189,8 @@ extension AppSchemaV1 {
   // -- Desktop Stuff --
   @Model
   public class AutoTaggable {
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
     public var glob: String
     public var value: String
     public var settingType: AutoTaggableType
@@ -1069,6 +1204,8 @@ extension AppSchemaV1 {
 
   @Model
   public class CodeSnippet {
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
     /// One of shiki's bundled languages
     public var language: String
     public var label: String?
@@ -1084,9 +1221,12 @@ extension AppSchemaV1 {
 
   @Model
   public class Equation {
+    /// Stable identity, used as the CloudKit record id.
+    @Attribute(.unique) public var id: String = UUID().uuidString
     public var label: String
     public var desc: String?
     public var mathJaxContent: String
+    @Relationship(deleteRule: .cascade, inverse: \CodeSnippet.equation)
     public var codeContent: [CodeSnippet]
     public init(
       label: String, desc: String? = nil, mathJaxContent: String, codeContent: [CodeSnippet]
@@ -1103,6 +1243,8 @@ public func getDevSchema() -> Schema {
   return Schema([
     NoteModel.self,
     BibEntryModel.self,
-    AutoTaggable.self
+    AutoTaggable.self,
+    PdfModel.self,
+    ImageModel.self
   ])
 }

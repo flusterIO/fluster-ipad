@@ -3,11 +3,16 @@
 //  Fluster Desktop
 //
 
+import FlusterData
 import Foundation
 
 /// Runs one file system → database sync:
 ///
-///     health check → manifest → plan → fetch changed contents in batches → apply → missing files
+///     health check → manifest → split notes / images → plan → fetch changed contents in batches
+///     → apply → missing files
+///
+/// Notes and images share the manifest but are planned and applied separately:
+/// notes go through `FsSyncPlanner`, images through `syncImages`.
 ///
 /// The server only reads files; every database decision is made here. Each
 /// batch is saved as it completes, so a cancelled or failed sync keeps the
@@ -51,9 +56,20 @@ final class FsSyncService {
     report.scannedFileCount = manifest.entries.count
     report.failures += manifest.skipped.map(Self.issue(from:))
 
+    var noteEntries: [FsManifestEntry] = []
+    var imageEntries: [(entry: FsManifestEntry, format: ImageFormat)] = []
+    for entry in manifest.entries {
+      switch entry.fileKind.category {
+        case .note:
+          noteEntries.append(entry)
+        case .image(let format):
+          imageEntries.append((entry, format))
+      }
+    }
+
     progress(.planning)
     let snapshot = try store.snapshot()
-    let plan = FsSyncPlanner(options: options).plan(manifest: manifest.entries, notes: snapshot)
+    let plan = FsSyncPlanner(options: options).plan(manifest: noteEntries, notes: snapshot)
     report.unchangedCount = plan.unchangedCount
     report.conflicts = plan.conflicts.map {
       FsSyncIssue(
@@ -71,6 +87,9 @@ final class FsSyncService {
       try await applyContentChanges(
         plan: plan, root: manifest.root, options: options, store: store, report: &report,
         progress: progress)
+      try await syncImages(
+        imageEntries, root: manifest.root, options: options, store: store, report: &report,
+        progress: progress)
     } catch is CancellationError {
       try? store.save()
       report.wasCancelled = true
@@ -80,7 +99,8 @@ final class FsSyncService {
 
     progress(.finishing)
     applyMissingFilePolicy(
-      plan: plan, manifest: manifest, options: options, store: store, report: &report)
+      plan: plan, noteEntries: noteEntries, root: manifest.root, options: options, store: store,
+      report: &report)
     try store.save()
 
     report.finishedAt = .now
@@ -130,7 +150,8 @@ final class FsSyncService {
 
   private func applyMissingFilePolicy(
     plan: FsSyncPlan,
-    manifest: FsManifestResponse,
+    noteEntries: [FsManifestEntry],
+    root: String,
     options: FsSyncOptions,
     store: any FsSyncNoteStore,
     report: inout FsSyncReport
@@ -139,11 +160,11 @@ final class FsSyncService {
 
     // An empty directory almost always means the wrong folder or an unmounted
     // drive, not that every note was deleted. Never act destructively on that.
-    if manifest.entries.isEmpty && options.missingFilePolicy != .keepNote {
+    if noteEntries.isEmpty && options.missingFilePolicy != .keepNote {
       report.missingKeptCount += plan.missing.count
       report.warnings.append(
         FsSyncIssue(
-          relativePath: manifest.root,
+          relativePath: root,
           message:
             "No note files were found, so \(plan.missing.count) synced notes were left untouched as a precaution."
         ))
@@ -160,6 +181,94 @@ final class FsSyncService {
         case .deleteNote:
           record(store.deleteNote(noteId: note.noteId), path: path, counter: \.deletedCount, in: &report)
       }
+    }
+  }
+
+  // MARK: - Images
+
+  /// Creates, updates and removes `ImageModel`s to match the image files in the
+  /// manifest. Each image is converted to a web-embeddable format if needed.
+  private func syncImages(
+    _ entries: [(entry: FsManifestEntry, format: ImageFormat)],
+    root: String,
+    options: FsSyncOptions,
+    store: any FsSyncNoteStore,
+    report: inout FsSyncReport,
+    progress: (FsSyncProgress) -> Void
+  ) async throws {
+    // Only plan against images when this sync asked for at least one image kind,
+    // so excluding images never reads as "every image file was deleted".
+    guard options.fileKinds.contains(where: \.isImage) else { return }
+
+    let snapshot = try store.imageSnapshot()
+    let plan = FsSyncImagePlanner(options: options).plan(
+      manifest: entries.map(\.entry), images: snapshot)
+    report.imagesUnchangedCount = plan.unchangedCount
+
+    let formatsByPath = Dictionary(
+      entries.map { ($0.entry.relativePath, $0.format) }, uniquingKeysWith: { first, _ in first })
+    let updatesByPath = Dictionary(
+      plan.updates.map { ($0.entry.relativePath, $0.imageId) },
+      uniquingKeysWith: { first, _ in first })
+    let paths = plan.pathsToFetch
+    var completed = 0
+    if !paths.isEmpty {
+      progress(.applyingImages(completed: 0, total: paths.count))
+    }
+
+    for batch in paths.fsSyncChunked(into: options.effectiveImageBatchSize) {
+      try Task.checkCancellation()
+      let response = try await api.fetchImageContents(
+        FsContentsRequest(root: root, relativePaths: batch))
+      report.failures += response.failures.map(Self.issue(from:))
+
+      for file in response.files {
+        guard let format = formatsByPath[file.relativePath] else { continue }
+        let imageId = updatesByPath[file.relativePath]
+        let outcome = store.upsertImage(imageId: imageId, from: file, format: format)
+        record(
+          outcome, path: file.relativePath,
+          counter: imageId == nil ? \.imagesCreatedCount : \.imagesUpdatedCount, in: &report)
+      }
+
+      try store.save()
+      completed += batch.count
+      progress(.applyingImages(completed: completed, total: paths.count))
+    }
+
+    applyMissingImagePolicy(
+      plan: plan, imageCount: entries.count, root: root, options: options, store: store,
+      report: &report)
+  }
+
+  private func applyMissingImagePolicy(
+    plan: FsSyncImagePlan,
+    imageCount: Int,
+    root: String,
+    options: FsSyncOptions,
+    store: any FsSyncNoteStore,
+    report: inout FsSyncReport
+  ) {
+    guard !plan.missing.isEmpty, options.missingFilePolicy != .keepNote else { return }
+    // Same precaution as for notes: no images at all is far more likely to be
+    // the wrong folder than a deliberate mass deletion.
+    if imageCount == 0 {
+      report.warnings.append(
+        FsSyncIssue(
+          relativePath: root,
+          message:
+            "No image files were found, so \(plan.missing.count) synced images were left untouched as a precaution."
+        ))
+      return
+    }
+    for image in plan.missing {
+      let outcome: FsSyncApplyOutcome
+      switch options.missingFilePolicy {
+        case .keepNote: continue
+        case .detachNote: outcome = store.detachImage(imageId: image.imageId)
+        case .deleteNote: outcome = store.deleteImage(imageId: image.imageId)
+      }
+      record(outcome, path: image.fsPath, counter: \.imagesRemovedCount, in: &report)
     }
   }
 

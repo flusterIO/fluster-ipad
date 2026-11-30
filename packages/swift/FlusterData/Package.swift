@@ -18,7 +18,8 @@ let package = Package(
   ],
   dependencies: [
     .package(path: "../../rust/fluster_bibliography/FlusterBibliography/"),
-    .package(path: "../../rust/conundrum_swift/ConundrumSwift/"),
+    // Lives in the Conundrum repository, checked out next to this one (matches the desktop Xcode project).
+    .package(path: "../../../../../rust/projects/conundrum/packages/swift/conundrum_swift/ConundrumSwift/"),
     .package(path: "../FlusterMdx/"),
     .package(
       url: "https://github.com/google/flatbuffers.git",
@@ -43,7 +44,12 @@ let package = Package(
     ),
     .testTarget(
       name: "FlusterDataTests",
-      dependencies: ["FlusterData", "FlusterMdx", "FlusterBibliography"]
+      dependencies: [
+        "FlusterData",
+        .product(name: "FlusterMdx", package: "FlusterMdx"),
+        .product(name: "FlusterBibliography", package: "FlusterBibliography"),
+        .product(name: "ConundrumSwift", package: "ConundrumSwift")
+      ]
     )
   ],
 )

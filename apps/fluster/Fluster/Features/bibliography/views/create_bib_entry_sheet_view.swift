@@ -82,13 +82,11 @@ struct CreateBibEntrySheetView: View {
             let splitContent = splitBiblatexToRawStrings(fileContent: newEntryValue)
             for bibEntryText in splitContent {
               // -- If the model should be created new. --
-              let newEntry = BibEntryModel(
-                data: bibEntryText,
-                notes: ignoreEditingNote || editingNote == nil ? [] : [editingNote!])
+              // Updates the existing entry when the citation key is already in the bibliography.
+              guard let newEntry = try? BibEntryModel.upsert(data: bibEntryText, in: modelContext)
+              else { continue }
               if let _editingNote = editingNote, !ignoreEditingNote {
                 _editingNote.addCitation(citation: newEntry, strategy: .userAdded)
-              } else {
-                modelContext.insert(newEntry)
               }
             }
             newEntryValue = ""

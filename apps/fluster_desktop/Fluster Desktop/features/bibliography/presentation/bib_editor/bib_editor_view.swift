@@ -130,13 +130,14 @@ struct BibtexEditorWebview: View {
       } else {
         let splitByEntry = FlusterBibliography.splitBiblatexToRawStrings(fileContent: newItemData)
         for entryText in splitByEntry {
-          let item = BibEntryModel(data: entryText, notes: editingNote == nil ? [] : [editingNote!])
-          if let en = editingNote, associateWithEditingNote {
-            en.citations.append(item)
-          } else {
-            modelContext.insert(item)
+          // Updates the existing entry when the citation key is already in the bibliography.
+          guard let item = try? BibEntryModel.upsert(data: entryText, in: modelContext) else {
+            warningMsg = NotificationItem.fromMessage("Couldn't save that bibliography entry.")
+            continue
           }
-          modelContext.insert(item)
+          if let en = editingNote, associateWithEditingNote {
+            en.addCitation(citation: item, strategy: .userAdded)
+          }
         }
 
         Task(priority: .high) {

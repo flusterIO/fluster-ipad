@@ -27,6 +27,16 @@ protocol FsSyncNoteStore: AnyObject {
   func relinkNote(noteId: String, to relativePath: String) -> FsSyncApplyOutcome
   func detachNote(noteId: String) -> FsSyncApplyOutcome
   func deleteNote(noteId: String) -> FsSyncApplyOutcome
+
+  // -- Images --
+  /// Images that were synced from a file.
+  func imageSnapshot() throws -> [FsSyncImageSnapshot]
+  /// Creates the image for a new file, or replaces the contents of `imageId`.
+  func upsertImage(imageId: String?, from file: FsImageContent, format: ImageFormat)
+    -> FsSyncApplyOutcome
+  func detachImage(imageId: String) -> FsSyncApplyOutcome
+  func deleteImage(imageId: String) -> FsSyncApplyOutcome
+
   func save() throws
 }
 
@@ -37,6 +47,7 @@ final class SwiftDataFsSyncNoteStore: FsSyncNoteStore {
   private let modelContext: ModelContext
   private let uiParams: UiParams
   private var notesById: [String: NoteModel] = [:]
+  private var imagesById: [String: ImageModel] = [:]
 
   init(modelContext: ModelContext, uiParams: UiParams) {
     self.modelContext = modelContext
@@ -101,6 +112,67 @@ final class SwiftDataFsSyncNoteStore: FsSyncNoteStore {
     modelContext.delete(note)
     notesById.removeValue(forKey: noteId)
     return .applied
+  }
+
+  // MARK: - Images
+
+  func imageSnapshot() throws -> [FsSyncImageSnapshot] {
+    let images = try modelContext.fetch(
+      FetchDescriptor<ImageModel>(predicate: #Predicate { $0.fsPath != nil }))
+    imagesById = Dictionary(images.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    return images.compactMap { image in
+      guard let fsPath = image.fsPath.map(FsSyncPath.normalize), !fsPath.isEmpty else { return nil }
+      return FsSyncImageSnapshot(imageId: image.id, fsPath: fsPath, sourceHash: image.sourceHash)
+    }
+  }
+
+  func upsertImage(imageId: String?, from file: FsImageContent, format: ImageFormat)
+    -> FsSyncApplyOutcome
+  {
+    guard let bytes = file.data else {
+      return .failed("The server sent image data that couldn't be decoded.")
+    }
+    let prepared: PreparedImage
+    do {
+      prepared = try ImageFormatConverter.prepare(data: bytes, sourceFormat: format)
+    } catch {
+      return .failed(error.localizedDescription)
+    }
+    if let imageId {
+      guard let image = liveImage(imageId) else {
+        return .failed("The matching image was deleted during the sync.")
+      }
+      image.apply(prepared, utime: file.modifiedAt)
+      return .applied
+    }
+    let image = ImageModel(
+      fsPath: FsSyncPath.normalize(file.relativePath), prepared: prepared,
+      ctime: file.createdAt ?? file.modifiedAt, utime: file.modifiedAt)
+    modelContext.insert(image)
+    imagesById[image.id] = image
+    return .applied
+  }
+
+  func detachImage(imageId: String) -> FsSyncApplyOutcome {
+    guard let image = liveImage(imageId) else { return .applied }
+    // An image nobody can reference anymore is just dead weight.
+    if image.name == nil {
+      return deleteImage(imageId: imageId)
+    }
+    image.fsPath = nil
+    return .applied
+  }
+
+  func deleteImage(imageId: String) -> FsSyncApplyOutcome {
+    guard let image = liveImage(imageId) else { return .applied }
+    modelContext.delete(image)
+    imagesById.removeValue(forKey: imageId)
+    return .applied
+  }
+
+  private func liveImage(_ imageId: String) -> ImageModel? {
+    guard let image = imagesById[imageId], !image.isDeleted else { return nil }
+    return image
   }
 
   func save() throws {

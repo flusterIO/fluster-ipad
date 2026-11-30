@@ -11,6 +11,7 @@ nonisolated protocol FsSyncAPIProtocol: Sendable {
   func checkHealth() async throws -> ServerHealthResponse
   func fetchManifest(_ request: FsManifestRequest) async throws -> FsManifestResponse
   func fetchContents(_ request: FsContentsRequest) async throws -> FsContentsResponse
+  func fetchImageContents(_ request: FsContentsRequest) async throws -> FsImageContentsResponse
 }
 
 nonisolated struct FsSyncAPI: FsSyncAPIProtocol {
@@ -26,5 +27,9 @@ nonisolated struct FsSyncAPI: FsSyncAPIProtocol {
 
   func fetchContents(_ request: FsContentsRequest) async throws -> FsContentsResponse {
     try await client.send(FsSyncEndpoints.Contents(request))
+  }
+
+  func fetchImageContents(_ request: FsContentsRequest) async throws -> FsImageContentsResponse {
+    try await client.send(FsSyncEndpoints.ImageContents(request))
   }
 }

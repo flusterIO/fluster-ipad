@@ -25,6 +25,11 @@ nonisolated struct FsSyncReport: Sendable, Equatable {
   var deletedCount: Int = 0
   /// Missing-file notes left in place by `.keepNote`, or protected by the empty-manifest guard.
   var missingKeptCount: Int = 0
+  var imagesCreatedCount: Int = 0
+  var imagesUpdatedCount: Int = 0
+  var imagesUnchangedCount: Int = 0
+  /// Images whose file is gone and were unlinked or deleted, per the missing-file policy.
+  var imagesRemovedCount: Int = 0
   var conflicts: [FsSyncIssue] = []
   /// Files that could not be synced.
   var failures: [FsSyncIssue] = []
@@ -32,7 +37,12 @@ nonisolated struct FsSyncReport: Sendable, Equatable {
   var warnings: [FsSyncIssue] = []
   var wasCancelled: Bool = false
 
-  var changedCount: Int { createdCount + updatedCount + relinkedCount + detachedCount + deletedCount }
+  var changedCount: Int {
+    createdCount + updatedCount + relinkedCount + detachedCount + deletedCount
+      + imagesCreatedCount + imagesUpdatedCount + imagesRemovedCount
+  }
+
+  var imageChangedCount: Int { imagesCreatedCount + imagesUpdatedCount + imagesRemovedCount }
 
   var summary: String {
     var parts: [String] = []
@@ -42,6 +52,13 @@ nonisolated struct FsSyncReport: Sendable, Equatable {
     if detachedCount > 0 { parts.append("\(detachedCount) unlinked") }
     if deletedCount > 0 { parts.append("\(deletedCount) deleted") }
     parts.append("\(unchangedCount) unchanged")
+    if imageChangedCount > 0 {
+      var imageParts: [String] = []
+      if imagesCreatedCount > 0 { imageParts.append("\(imagesCreatedCount) added") }
+      if imagesUpdatedCount > 0 { imageParts.append("\(imagesUpdatedCount) updated") }
+      if imagesRemovedCount > 0 { imageParts.append("\(imagesRemovedCount) removed") }
+      parts.append("images: " + imageParts.joined(separator: ", "))
+    }
     if !conflicts.isEmpty { parts.append("\(conflicts.count) conflicts") }
     if !failures.isEmpty { parts.append("\(failures.count) failed") }
     let prefix = wasCancelled ? "Cancelled after syncing" : "Synced \(scannedFileCount) files"

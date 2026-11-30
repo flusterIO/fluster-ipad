@@ -19,3 +19,6 @@ public typealias DictionaryEntryModel = AppSchemaV1.DictionaryEntryModel
 public typealias AutoTaggable = AppSchemaV1.AutoTaggable
 public typealias NoteSummary = AppSchemaV1.NoteSummary
 public typealias NoteSummaryGenerationMethod = AppSchemaV1.NoteSummaryGenerationMethod
+public typealias PdfModel = AppSchemaV1.PdfModel
+public typealias ImageModel = AppSchemaV1.ImageModel
+public typealias ImageFormat = AppSchemaV1.ImageFormat

@@ -18,7 +18,8 @@ let package = Package(
   ],
   dependencies: [
     .package(path: "../FlusterData"),
-    .package(path: "../../rust/conundrum_swift/ConundrumSwift/"),
+    // Lives in the Conundrum repository, checked out next to this one (matches the desktop Xcode project).
+    .package(path: "../../../../../rust/projects/conundrum/packages/swift/conundrum_swift/ConundrumSwift/"),
   ],
   targets: [
     // Targets are the basic building blocks of a package, defining a module or a test suite.

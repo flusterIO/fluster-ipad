@@ -134,13 +134,11 @@ public struct BibtexEditorWebview: View {
     } else {
       let splitByEntry = FlusterBibliography.splitBiblatexToRawStrings(fileContent: newItemData)
       for entryText in splitByEntry {
-        let item = BibEntryModel(data: entryText, notes: editingNote == nil ? [] : [editingNote!])
+        // Updates the existing entry when the citation key is already in the bibliography.
+        guard let item = try? BibEntryModel.upsert(data: entryText, in: modelContext) else { continue }
         if let en = editingNote, associateWithEditingNote {
-          en.citations.append(item)
-        } else {
-          modelContext.insert(item)
+          en.addCitation(citation: item, strategy: .userAdded)
         }
-        modelContext.insert(item)
       }
 
       Task(priority: .high) {

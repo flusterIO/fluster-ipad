@@ -57,6 +57,10 @@ nonisolated struct FsSyncOptions: Sendable, Equatable {
   var effectiveBatchSize: Int {
     min(max(contentBatchSize, 1), FsSyncEndpoints.maxContentPathsPerRequest)
   }
+
+  var effectiveImageBatchSize: Int {
+    min(max(contentBatchSize, 1), FsSyncEndpoints.maxImagePathsPerRequest)
+  }
 }
 
 /// `UserDefaults` keys owned by the sync feature.
