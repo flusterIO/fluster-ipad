@@ -49,7 +49,11 @@ struct Fluster_DesktopApp: App {
       ContentView()
         .environmentObject(authManager)
         .environment(fsSyncController)
-        .task { fsSyncController.activate() }
+        // Sync is a Pro feature: entitling the controller also starts the watcher
+        // (if enabled), and losing the subscription stops it.
+        .onChange(of: authManager.hasActiveSubscriptions, initial: true) { _, subscribed in
+          fsSyncController.isEntitled = subscribed
+        }
         .background(WindowAccessor(color: NSColor.windowBackground))
         .toolbarBackground(.hidden, for: .automatic)
     }
@@ -77,7 +81,7 @@ struct Fluster_DesktopApp: App {
         Button("Sync Notes Directory") {
           fsSyncController.syncNow()
         }
-        .disabled(fsSyncController.isRunning)
+        .disabled(!fsSyncController.canSync)
       }
     }
   }

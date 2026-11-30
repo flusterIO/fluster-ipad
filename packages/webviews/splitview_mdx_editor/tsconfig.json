@@ -22,7 +22,11 @@
         "esModuleInterop": true,
         "verbatimModuleSyntax": false,
         "outDir": "splitview_mdx_editor",
-        "strict": true
+        "strict": true,
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "exclude": [
         "splitview_mdx_editor"

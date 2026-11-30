@@ -27,7 +27,11 @@
             "#/*": [
                 "./src/*"
             ]
-        }
+        },
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "files": [
         "./tailwind.config.ts"

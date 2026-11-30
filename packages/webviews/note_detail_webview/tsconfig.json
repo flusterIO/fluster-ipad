@@ -20,7 +20,11 @@
         "esModuleInterop": true,
         "verbatimModuleSyntax": false,
         "outDir": "note_detail_webview",
-        "strict": true
+        "strict": true,
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "exclude": [
         "note_detail_webview"

@@ -30,7 +30,11 @@
             "content-collections": [
                 "./.content-collections/generated"
             ]
-        }
+        },
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "include": [
         "next-env.d.ts",

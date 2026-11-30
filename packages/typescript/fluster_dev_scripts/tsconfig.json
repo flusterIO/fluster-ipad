@@ -3,7 +3,12 @@
         "rootDir": "./",
         "moduleResolution": "bundler",
         "module": "ESNext",
-        "target": "ESNext"
+        "target": "ESNext",
+        "strict": false,
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "include": [
         "src"

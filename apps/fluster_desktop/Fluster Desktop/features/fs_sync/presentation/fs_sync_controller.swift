@@ -26,6 +26,20 @@ final class FsSyncController {
   private(set) var status: Status = .idle
   private(set) var lastReport: FsSyncReport?
   private(set) var isWatching = false
+  /// Syncing is a Fluster Pro feature. The app keeps this in step with the
+  /// subscription; while it's false, no sync runs from any entry point
+  /// (button, menu or file watcher) and the watcher is stopped.
+  var isEntitled = false {
+    didSet {
+      guard isEntitled != oldValue else { return }
+      if isEntitled {
+        activate()
+      } else {
+        cancel()
+        stopWatching()
+      }
+    }
+  }
 
   private let service: FsSyncService
   @ObservationIgnored private let modelContainer: ModelContainer
@@ -51,12 +65,16 @@ final class FsSyncController {
     return false
   }
 
+  /// Whether a sync can be started right now. Bind buttons' `disabled` to this.
+  var canSync: Bool { isEntitled && !isRunning }
+
   // MARK: - Syncing
 
   /// Syncs the notes directory using the settings saved in Settings.
   /// Calls made while a sync is running queue a single follow-up sync, so
   /// rapid file changes never get lost or pile up.
   func syncNow() {
+    guard isEntitled else { return }
     if isRunning {
       hasPendingSync = true
       return
@@ -79,7 +97,7 @@ final class FsSyncController {
   func startSync(
     notesDirectory: String, options: FsSyncOptions, modelContext: ModelContext, uiParams: UiParams
   ) {
-    guard !isRunning else { return }
+    guard isEntitled, !isRunning else { return }
     let rootPath: String
     do {
       rootPath = try NotesDirectoryResolver.resolve(notesDirectory)
@@ -122,7 +140,7 @@ final class FsSyncController {
 
   /// Call once at launch. If watching is enabled, starts the watcher and runs a catch-up sync.
   func activate() {
-    guard Self.isWatchingEnabled else { return }
+    guard isEntitled, Self.isWatchingEnabled else { return }
     startWatching()
     syncNow()
   }
@@ -131,6 +149,7 @@ final class FsSyncController {
   /// directory or the watch setting changes.
   func startWatching() {
     stopWatching()
+    guard isEntitled else { return }
     guard let bookmark = NotesDirectoryBookmark.resolve() else {
       status = .failed(
         "To sync when files change, choose your notes directory again in Settings so Fluster can watch it.")

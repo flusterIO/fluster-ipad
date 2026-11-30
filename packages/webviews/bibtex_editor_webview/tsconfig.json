@@ -20,7 +20,11 @@
         "esModuleInterop": true,
         "verbatimModuleSyntax": false,
         "outDir": "bibtex_editor_webview",
-        "strict": true
+        "strict": true,
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "exclude": [
         "bin"

@@ -20,7 +20,11 @@
         "esModuleInterop": true,
         "verbatimModuleSyntax": false,
         "outDir": "dictionary_webview",
-        "strict": true
+        "strict": true,
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "exclude": [
         "bin"

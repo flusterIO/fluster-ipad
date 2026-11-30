@@ -22,6 +22,8 @@ import WebKit
 @main
 struct FlusterApp: App {
   let appData: AppDataContainer
+  /// Fluster Pro subscription state, shared with every view.
+  @StateObject private var authManager = AuthManager()
   @AppStorage(AppStorageKeys.hasLaunchedPreviously.rawValue) private var hasPreviouslyLaunched:
     Bool = false
 
@@ -36,6 +38,7 @@ struct FlusterApp: App {
     WindowGroup {
       MainView()
         .ignoresSafeArea()
+        .environmentObject(authManager)
         .environment(\.createDataHandler, appData.dataHandlerCreator())
     }
     .modelContainer(appData.sharedModelContainer)

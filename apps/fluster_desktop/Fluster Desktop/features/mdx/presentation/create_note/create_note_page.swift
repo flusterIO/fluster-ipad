@@ -133,6 +133,11 @@ struct ValidatedCreateNotePageView: View {
             Button(
               action: {
                 // Handle create note here
+                // The page already shows the paywall past the limit; this guards against a stale view.
+                guard
+                  FreeTier.canCreateNote(
+                    in: modelContext, isSubscribed: auth.hasActiveSubscriptions)
+                else { return }
                 if !titleText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                   let item = NoteModel.fromNoteBody(noteBody: "# \(titleText)")
                   if !subjectText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -193,66 +198,29 @@ struct ValidatedCreateNotePageView: View {
   }
 }
 
+/// Shows the create form while the user is within the free tier or subscribed,
+/// and the Fluster Pro paywall once they've used their free notes.
 struct CreateNotePage: View {
-  @EnvironmentObject private var appState: AppState
-  @State private var titleText: String = ""
-  @State private var subjectText: String = ""
-  @State private var topicText: String = ""
   @EnvironmentObject private var auth: AuthManager
-  @FocusState private var focusedInitialField: Bool
-  @Environment(\.modelContext) private var modelContext: ModelContext
-  @AppStorage(AppStorageKeys.defaultNoteView.rawValue) private var defaultNoteView:
-    DefaultNoteView = .editor
-  @Environment(\.colorScheme) private var colorScheme: ColorScheme
-  @AppStorage(AppStorageKeys.codeBlockThemeDark.rawValue) var codeBlockThemeDark:
-    SupportedCodeBlockTheme = .dracula
-  @AppStorage(AppStorageKeys.codeBlockThemeLight.rawValue) var codeBlockThemeLight:
-    SupportedCodeBlockTheme = .monokaiExtendedLight
-  @AppStorage(AppStorageKeys.webviewFontScale.rawValue) var webviewFontScale: Double = 1
-  @AppStorage(AppStorageKeys.webviewMathFontScale.rawValue) var webviewMathFontScale: Double = 1.2
-  #if DEBUG
-    var body: some View {
+  /// Only the count matters; the notes themselves stay faulted.
+  @Query private var notes: [NoteModel]
+
+  var body: some View {
+    if !auth.hasLoadedEntitlements {
+      // Avoid flashing the paywall at a subscriber while StoreKit loads.
+      ProgressView()
+    } else if FreeTier.canCreateNote(
+      existingNoteCount: notes.count, isSubscribed: auth.hasActiveSubscriptions)
+    {
       ValidatedCreateNotePageView()
-    }
-  #else
-    var body: some View {
-      if auth.hasActiveSubscriptions {
-        ValidatedCreateNotePageView()
-      } else {
-        SubscriptionStoreView(
-          groupID: PRO_SUBSCRIPTION_GROUP,
-          marketingContent: {
-            VStack {
-              Image("flusterIcon")
-                .resizable()
-                .frame(maxWidth: 80, maxHeight: 80)
-              Text(
-                "If you see the potential in Fluster and Conundrum, please consider subscribing. You'll get Unlimited notes, immediate access to the mobile app, and you'll be supporting the future growth of the Conundrum ecosystem."
-              )
-              .frame(maxWidth: 450)
-              .multilineTextAlignment(.center)
-            }
-            .frame(idealHeight: 300)
-          },
-        )
+    } else {
+      ProPaywallView(reason: .noteLimitReached)
         .padding()
-        .subscriptionStorePolicyDestination(
-          url: try! URL("https://flusterapp.com/tos", strategy: .url), for: .termsOfService
-        )
-        .subscriptionStorePolicyDestination(
-          url: try! URL("https://flusterapp.com/privacy", strategy: .url), for: .privacyPolicy
-        )
-        .storeButton(.visible, for: .policies)
-        .subscriptionStatusTask(
-          for: PRO_SUBSCRIPTION_GROUP, priority: .userInitiated,
-          action: { _ in
-            await auth.updatePurchased()
-          })
-      }
     }
-  #endif
+  }
 }
 
 #Preview {
   CreateNotePage()
+    .environmentObject(AuthManager())
 }

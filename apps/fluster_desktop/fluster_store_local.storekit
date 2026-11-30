@@ -64,7 +64,7 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "product.fluster.flusterProMonthly",
+          "productID" : "product.flusterapp.initialProMonthly",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Monthly Pro",
           "subscriptionGroupID" : "233BD430",
@@ -97,7 +97,7 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "product.fluster.flusterProYearly",
+          "productID" : "product.flusterapp.initialProYearly",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Yearly Pro",
           "subscriptionGroupID" : "233BD430",

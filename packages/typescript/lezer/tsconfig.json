@@ -1,6 +1,5 @@
 {
     "compilerOptions": {
-        "baseUrl": ".",
         "inlineSourceMap": true,
         "inlineSources": true,
         "module": "ESNext",
@@ -15,7 +14,17 @@
             "ESNext"
         ],
         "esModuleInterop": true,
-        "rootDir": "src"
+        "rootDir": "src",
+        "paths": {
+            "*": [
+                "./*"
+            ]
+        },
+        "strict": false,
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "include": [
         "src"

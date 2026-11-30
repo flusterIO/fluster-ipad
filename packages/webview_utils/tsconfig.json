@@ -6,7 +6,6 @@
         "moduleResolution": "bundler",
         "useDefineForClassFields": true,
         "composite": true,
-        "baseUrl": ".",
         "allowSyntheticDefaultImports": true,
         "allowUmdGlobalAccess": true,
         "noUnusedParameters": true,
@@ -36,8 +35,15 @@
             ],
             "#/*": [
                 "./src/features/*"
+            ],
+            "*": [
+                "./*"
             ]
-        }
+        },
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "exclude": [
         "dist",

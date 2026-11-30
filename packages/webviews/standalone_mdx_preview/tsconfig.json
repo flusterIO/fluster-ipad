@@ -20,7 +20,11 @@
         "esModuleInterop": true,
         "verbatimModuleSyntax": false,
         "outDir": "standalone_mdx_preview",
-        "strict": true
+        "strict": true,
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "exclude": [
         "standalone_mdx_preview"

@@ -20,7 +20,11 @@
         "esModuleInterop": true,
         "verbatimModuleSyntax": false,
         "outDir": "bin",
-        "strict": true
+        "strict": true,
+        "types": [
+            "*"
+        ],
+        "noUncheckedSideEffectImports": false
     },
     "exclude": [
         "bin"

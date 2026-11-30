@@ -1,90 +1,91 @@
 {
-  "name": "@fluster/dictionary_webview",
-  "version": "0.0.1",
-  "keywords": [
-    "academic",
-    "fluster",
-    "note taking",
-    "science",
-    "STEM"
-  ],
-  "funding": [
-    {
-      "type": "paypal",
-      "url": "https://www.paypal.com/ncp/payment/D6S6NP4AHJD6Y"
+    "name": "@fluster/dictionary_webview",
+    "version": "0.0.1",
+    "keywords": [
+        "academic",
+        "fluster",
+        "note taking",
+        "science",
+        "STEM"
+    ],
+    "funding": [
+        {
+            "type": "paypal",
+            "url": "https://www.paypal.com/ncp/payment/D6S6NP4AHJD6Y"
+        },
+        {
+            "type": "patreon",
+            "url": "https://www.patreon.com/uhlittlelessdum/about"
+        },
+        {
+            "type": "github",
+            "url": "https://github.com/flusterIO/fluster"
+        }
+    ],
+    "private": true,
+    "scripts": {
+        "build": "wireit",
+        "build:ipad": "wireit",
+        "build:ipadProd": "wireit",
+        "build:mac": "wireit",
+        "build:macProd": "wireit",
+        "dev": "vite dev",
+        "lint": "eslint .",
+        "preview": "vite preview"
     },
-    {
-      "type": "patreon",
-      "url": "https://www.patreon.com/uhlittlelessdum/about"
+    "wireit": {
+        "build:macProd": {
+            "command": "tsc -b && vite build -c ./vite_mac.config.ts",
+            "env": {
+                "FLUSTER_PROD_BUILD": "true"
+            }
+        },
+        "build:ipadProd": {
+            "command": "tsc -b && vite build -c ./vite_ipad.config.ts",
+            "env": {
+                "FLUSTER_PROD_BUILD": "true"
+            }
+        },
+        "build:mac": {
+            "command": "tsc -b && vite build -c ./vite_mac.config.ts"
+        },
+        "build:ipad": {
+            "command": "tsc -b && vite build -c ./vite_ipad.config.ts"
+        },
+        "build": {
+            "dependencies": [
+                "build:ipad",
+                "build:mac"
+            ]
+        }
     },
-    {
-      "type": "github",
-      "url": "https://github.com/flusterIO/fluster"
-    }
-  ],
-  "private": true,
-  "scripts": {
-    "build": "wireit",
-    "build:ipad": "wireit",
-    "build:ipadProd": "wireit",
-    "build:mac": "wireit",
-    "build:macProd": "wireit",
-    "dev": "vite dev",
-    "lint": "eslint .",
-    "preview": "vite preview"
-  },
-  "wireit": {
-    "build:macProd": {
-      "command": "tsc -b && vite build -c ./vite_mac.config.ts",
-      "env": {
-        "FLUSTER_PROD_BUILD": "true"
-      }
+    "dependencies": {
+        "@conundrum/ts": "link:../../../../../rust/projects/conundrum/packages/typescript/conundrum_ts",
+        "@conundrum/main": "link:../../../../../rust/projects/conundrum/packages/rust/conundrum",
+        "@conundrum/wasm": "link:../../../../../rust/projects/conundrum/packages/rust/wasm/conundrum_wasm",
+        "@fluster/webview_utils": "workspace:*",
+        "autoprefixer": "10.4.21",
+        "flatbuffers": "25.9.23",
+        "postcss": "8.5.3",
+        "react": "19.2.0",
+        "react-dom": "19.2.0"
     },
-    "build:ipadProd": {
-      "command": "tsc -b && vite build -c ./vite_ipad.config.ts",
-      "env": {
-        "FLUSTER_PROD_BUILD": "true"
-      }
+    "devDependencies": {
+        "@eslint/js": "9.39.1",
+        "@fluster/shared_config": "workspace:*",
+        "@types/node": "24.10.1",
+        "@types/react": "19.2.2",
+        "@types/react-dom": "19.2.2",
+        "@vitejs/plugin-react": "5.1.1",
+        "eslint": "9.39.1",
+        "eslint-plugin-react-hooks": "7.0.1",
+        "eslint-plugin-react-refresh": "0.4.24",
+        "globals": "16.5.0",
+        "typescript": "*",
+        "typescript-eslint": "8.63.0",
+        "vite": "7.2.4",
+        "@typescript/native": "npm:typescript@7.0.2"
     },
-    "build:mac": {
-      "command": "tsc -b && vite build -c ./vite_mac.config.ts"
-    },
-    "build:ipad": {
-      "command": "tsc -b && vite build -c ./vite_ipad.config.ts"
-    },
-    "build": {
-      "dependencies": [
-        "build:ipad",
-        "build:mac"
-      ]
-    }
-  },
-  "dependencies": {
-    "@conundrum/ts": "link:../../../../../rust/projects/conundrum/packages/typescript/conundrum_ts",
-    "@conundrum/main": "link:../../../../../rust/projects/conundrum/packages/rust/conundrum",
-    "@conundrum/wasm": "link:../../../../../rust/projects/conundrum/packages/rust/wasm/conundrum_wasm",
-    "@fluster/webview_utils": "workspace:*",
-    "autoprefixer": "10.4.21",
-    "flatbuffers": "25.9.23",
-    "postcss": "8.5.3",
-    "react": "19.2.0",
-    "react-dom": "19.2.0"
-  },
-  "devDependencies": {
-    "@eslint/js": "9.39.1",
-    "@fluster/shared_config": "workspace:*",
-    "@types/node": "24.10.1",
-    "@types/react": "19.2.2",
-    "@types/react-dom": "19.2.2",
-    "@vitejs/plugin-react": "5.1.1",
-    "eslint": "9.39.1",
-    "eslint-plugin-react-hooks": "7.0.1",
-    "eslint-plugin-react-refresh": "0.4.24",
-    "globals": "16.5.0",
-    "typescript": "*",
-    "typescript-eslint": "8.46.4",
-    "vite": "7.2.4"
-  },
-  "packageManager": "pnpm@9.7.1",
-  "license": "UNLICENSED"
+    "packageManager": "pnpm@9.7.1",
+    "license": "UNLICENSED"
 }

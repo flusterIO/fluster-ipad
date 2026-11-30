@@ -29,3 +29,7 @@ packages:
   - packages/rust/conundrum_docgen
   - packages/rust/conundrum_swift
   - packages/rust/conundrum_frontend
+
+# Third-party submodule pins typescript "*" and needs the TS API (no API in TS 7).
+overrides:
+  "@fluster/bib_lezer>typescript": "npm:@typescript/typescript6@^6.0.2"

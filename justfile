@@ -199,7 +199,7 @@ build_fluster_core_rust_utilities: build_cross_language_all
 
 
 transpile_component_glue_web:
-	tsc -p {{justfile_directory()}}/packages/rust/conundrum/tsconfig.json
+	pnpm exec tsc -p {{justfile_directory()}}/packages/rust/conundrum/tsconfig.json
 
 
 # Add `build_fluster_wasm` back to the end in here once the fucking internet isnt stopping the build

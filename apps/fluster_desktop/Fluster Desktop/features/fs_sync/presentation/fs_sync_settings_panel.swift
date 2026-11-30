@@ -4,12 +4,15 @@
 //
 
 import FlusterData
+import FlusterSwift
 import SwiftData
 import SwiftUI
 
 /// "Sync now", sync policies, and the last sync's result. Lives in the Notes settings section.
 struct FsSyncSettingsPanel: View {
   @Environment(FsSyncController.self) private var controller: FsSyncController?
+  @EnvironmentObject private var auth: AuthManager
+  @State private var showPaywall = false
   @AppStorage(AppStorageKeys.notesDirectory.rawValue) private var notesDirectory: String = ""
   @AppStorage(FsSyncStorageKeys.watchForChanges.rawValue) private var watchForChanges: Bool = false
   @AppStorage(FsSyncStorageKeys.conflictPolicy.rawValue) private var conflictPolicy:
@@ -26,6 +29,7 @@ struct FsSyncSettingsPanel: View {
         syncControls(controller)
         Toggle("Sync automatically when files change", isOn: $watchForChanges)
           .toggleStyle(.switch)
+          .disabled(!controller.isEntitled)
           .onChange(of: watchForChanges) { _, enabled in
             if enabled {
               controller.startWatching()
@@ -40,6 +44,10 @@ struct FsSyncSettingsPanel: View {
         statusView(controller)
         policyPickers
       }
+      .sheet(isPresented: $showPaywall) {
+        PaywallView(reason: .feature("File system sync"))
+          .environmentObject(auth)
+      }
     }
   }
 
@@ -51,10 +59,18 @@ struct FsSyncSettingsPanel: View {
         label: { Label("Sync Now", systemImage: "arrow.triangle.2.circlepath") }
       )
       .buttonStyle(.borderedProminent)
-      .disabled(controller.isRunning || notesDirectory.isEmpty)
+      .disabled(!controller.canSync || notesDirectory.isEmpty)
       if controller.isRunning {
         Button("Cancel") { controller.cancel() }
       }
+      if !auth.hasActiveSubscriptions {
+        Button("Upgrade to Fluster Pro") { showPaywall = true }
+      }
+    }
+    if !auth.hasActiveSubscriptions {
+      Text("Sync is part of Fluster Pro.")
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
     Text(
       "Imports new and changed files from your notes directory into Fluster through the Conundrum server. Files are only read, never modified."
@@ -169,5 +185,6 @@ struct FsSyncReportView: View {
 #Preview {
   FsSyncSettingsPanel()
     .environment(FsSyncController(modelContainer: AppDataContainer.shared.sharedModelContainer))
+    .environmentObject(AuthManager())
     .padding()
 }

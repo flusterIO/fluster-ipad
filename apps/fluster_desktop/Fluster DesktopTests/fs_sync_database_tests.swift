@@ -271,3 +271,53 @@ struct FsSyncDatabaseTests {
     #expect(try count(ImageModel.self) == 3)
   }
 }
+
+@MainActor
+@Suite("Sync requires Fluster Pro")
+struct FsSyncEntitlementTests {
+  private let container: ModelContainer
+  private let controller: FsSyncController
+
+  init() throws {
+    let schema = Schema(AppSchemaV1.models)
+    container = try ModelContainer(
+      for: schema,
+      configurations: [
+        ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+      ])
+    controller = FsSyncController(api: FakeNotesDirectory(), modelContainer: container)
+  }
+
+  private func start() {
+    controller.startSync(
+      notesDirectory: "/notes", options: FsSyncOptions(), modelContext: container.mainContext,
+      uiParams: UiParams(darkMode: true, fontScalar: 1, mathFontScalar: 1, syntaxTheme: .dracula))
+  }
+
+  @Test func syncIsUnavailableUntilEntitled() {
+    #expect(controller.isEntitled == false)
+    #expect(controller.canSync == false)
+
+    controller.syncNow()
+    start()
+    #expect(controller.isRunning == false)
+    #expect(controller.status == .idle)
+  }
+
+  @Test func entitlingAllowsSync() {
+    controller.isEntitled = true
+    #expect(controller.canSync)
+
+    start()
+    #expect(controller.isRunning)
+    controller.cancel()
+  }
+
+  @Test func losingTheSubscriptionStopsSyncAndWatching() {
+    controller.isEntitled = true
+    start()
+    controller.isEntitled = false
+    #expect(controller.isWatching == false)
+    #expect(controller.canSync == false)
+  }
+}

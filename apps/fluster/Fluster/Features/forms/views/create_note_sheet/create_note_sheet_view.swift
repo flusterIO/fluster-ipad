@@ -11,7 +11,12 @@ import PencilKit
 import SwiftData
 import SwiftUI
 
+/// Shows the create form while the user is within the free tier or subscribed,
+/// and the Fluster Pro paywall once they've used their free notes.
 struct CreateNoteSheetView: View {
+  @EnvironmentObject private var auth: AuthManager
+  /// Only the count matters; the notes themselves stay faulted.
+  @Query private var notes: [NoteModel]
   @State private var titleValue: String = ""
   @State private var selectedSubject: SubjectModel?
   @State private var selectedTopic: TopicModel?
@@ -24,6 +29,19 @@ struct CreateNoteSheetView: View {
   let dismissOnSubmit: Bool
 
   var body: some View {
+    if !auth.hasLoadedEntitlements {
+      // Avoid flashing the paywall at a subscriber while StoreKit loads.
+      ProgressView()
+    } else if FreeTier.canCreateNote(
+      existingNoteCount: notes.count, isSubscribed: auth.hasActiveSubscriptions)
+    {
+      createForm
+    } else {
+      ProPaywallView(reason: .noteLimitReached)
+    }
+  }
+
+  private var createForm: some View {
     NavigationStack(path: $paths) {
       Form(content: {
         TextField("Title", text: $titleValue)
@@ -52,6 +70,10 @@ struct CreateNoteSheetView: View {
               ).isEmpty {
                 return
               }
+              // The sheet already shows the paywall past the limit; this guards against a stale view.
+              guard
+                FreeTier.canCreateNote(in: modelContext, isSubscribed: auth.hasActiveSubscriptions)
+              else { return }
               let model = NoteModel(
                 id: nil,
                 markdown: MarkdownNote(
@@ -124,4 +146,5 @@ struct CreateNoteSheetView: View {
     editingNote: .constant(nil),
     dismissOnSubmit: false
   )
+  .environmentObject(AuthManager())
 }
