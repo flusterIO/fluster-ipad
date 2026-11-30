@@ -23,6 +23,8 @@ jobs:
           sudo apt-get install --yes protobuf-compiler pkg-config libwayland-dev libx11-dev libxss-dev libchafa-dev libglib2.0-dev
       - uses: dtolnay/rust-toolchain@nightly
         name: Install Rust toolchain
+      - name: Use published Conundrum crates
+        run: ./scripts/to_remote.sh
       - name: Publish conundrum crates
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
