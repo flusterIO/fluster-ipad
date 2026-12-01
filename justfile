@@ -175,7 +175,7 @@ gather_rustdoc_markdown:
 	cargo doc-md -p conundrum_lang --no-deps -o {{justfile_directory()}}/docs/generated/rustdoc/conundrum
 
 clear_macos_database:
-	trash "/Users/bigsexy/Library/Containers/com.fluster.flusterdesktop/Data/Library/Application Support/default.store"
+	trash "/Users/bigsexy/Library/Containers/com.flusterapp.fluster/Data/Library/Application Support/default.store"
 
 build_fluster_lezer:
 	cd {{justfile_directory()}}/packages/typescript/lezer; pnpm build

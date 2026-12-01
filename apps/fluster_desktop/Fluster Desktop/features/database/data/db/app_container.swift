@@ -28,9 +28,6 @@ public final class AppDataContainer {
   }()
 
   private static func makeModelContainer() -> ModelContainer {
-    let hasLaunchedPreviously = UserDefaults.standard.bool(
-      forKey: AppStorageKeys.hasLaunchedPreviously.rawValue
-    )
 
     let schema = Schema(AppSchemaV1.models)
     let modelConfiguration = ModelConfiguration(
@@ -38,6 +35,10 @@ public final class AppDataContainer {
       isStoredInMemoryOnly: false,
       cloudKitDatabase: .none
     )
+    // Seed based on the database itself, not a UserDefaults flag: the flag survives
+    // a deleted or reset store, which left a fresh database with no seed notes.
+    let isNewStore = !FileManager.default.fileExists(
+      atPath: modelConfiguration.url.path(percentEncoded: false))
     do {
       let container = try ModelContainer(
         for: schema,
@@ -49,7 +50,7 @@ public final class AppDataContainer {
 
       let existingNotes = try container.mainContext.fetch(fetchDescriptor)
 
-      if !hasLaunchedPreviously && existingNotes.isEmpty {
+      if isNewStore && existingNotes.isEmpty {
         let initialNotePaths = getInitialNotePaths()
 
         var articleWithCitations: NoteModel? = nil
