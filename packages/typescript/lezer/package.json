@@ -28,8 +28,8 @@
         "@lezer/common": "^1.0.0",
         "@lezer/generator": "1.8.0",
         "@lezer/markdown": "^1.0.0",
-        "typescript": "npm:@typescript/typescript6@^6.0.2",
-        "@typescript/native": "npm:typescript@^7.0.2"
+        "typescript": "*",
+        "@typescript/native": "npm:typescript@7.0.2"
     },
     "peerDependencies": {
         "@codemirror/autocomplete": "^6.0.0",

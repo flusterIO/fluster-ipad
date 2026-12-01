@@ -157,9 +157,9 @@
         "postcss": "8.5.3",
         "tailwindcss": "4.2.1",
         "tailwindcss-animate": "1.0.7",
-        "typescript": "npm:@typescript/typescript6@^6.0.2",
+        "typescript": "*",
         "wireit": "0.14.12",
-        "@typescript/native": "npm:typescript@^7.0.2"
+        "@typescript/native": "npm:typescript@7.0.2"
     },
     "packageManager": "pnpm@9.7.1"
 }
