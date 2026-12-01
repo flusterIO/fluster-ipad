@@ -50,4 +50,6 @@ public enum AppStorageKeys: String {
   case webviewFontScale
   /// `webviewMathFontSize = (webviewFontScale * webviewMathFontScale)px`
   case webviewMathFontScale
+  /// Experimental: edit bibliography entries in the Ghostty-based ConundrumEditor instead of the CodeMirror webview. Defaults to false.
+  case useGhosttyEditor
 }

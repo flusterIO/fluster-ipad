@@ -19,6 +19,7 @@ struct EditorSettingSectionView: View {
     Bool = false
   @AppStorage(AppStorageKeys.editorSaveMethod.rawValue) private var saveMethod: EditorSaveMethod =
     .onChange
+  @AppStorage(AppStorageKeys.useGhosttyEditor.rawValue) private var useGhosttyEditor: Bool = false
 
   var body: some View {
     SettingsSection(
@@ -84,6 +85,12 @@ struct EditorSettingSectionView: View {
             isOn: $lockEditorScroll, title: "Lock Editor Scroll",
             desc:
              "Lock the editor scroll to automatically scroll the preview portionally to the scroll position of the editor. This calculates position based on percentage so estimates may not be perfect. This feature is still finicky, but will be improved significantly once the app is released and I have time to dedicate to it, or I'm less homeless... whichever comes first."
+          )
+          .padding(.top)
+          SwitchGroup(
+            isOn: $useGhosttyEditor, title: "Ghostty Editor (Experimental)",
+            desc:
+              "Edit bibliography entries in the new Ghostty-based editor. It only supports the basic keymap for now, so the Vim and Emacs keymaps don't apply to it. Note editing is unchanged."
           )
           .padding(.top)
         }

@@ -28,6 +28,7 @@
 		79C6BD3C2F6A0AE500916BE7 /* FlusterWebviewClients in Frameworks */ = {isa = PBXBuildFile; productRef = 79C6BD3B2F6A0AE500916BE7 /* FlusterWebviewClients */; };
 		79C6BD3F2F6A0B0400916BE7 /* FlusterData in Frameworks */ = {isa = PBXBuildFile; productRef = 79C6BD3E2F6A0B0400916BE7 /* FlusterData */; };
 		79C6BD452F6A0B3C00916BE7 /* FlusterMdx in Frameworks */ = {isa = PBXBuildFile; productRef = 79C6BD442F6A0B3C00916BE7 /* FlusterMdx */; };
+		7A420DA030C81F125B3EDF50 /* ConundrumEditor in Frameworks */ = {isa = PBXBuildFile; productRef = 7A61D62EF7C6985A36C66781 /* ConundrumEditor */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -118,6 +119,7 @@
 				79C6BD452F6A0B3C00916BE7 /* FlusterMdx in Frameworks */,
 				79C6BD392F6A0ADA00916BE7 /* FlusterAI in Frameworks */,
 				79C6BD3F2F6A0B0400916BE7 /* FlusterData in Frameworks */,
+				7A420DA030C81F125B3EDF50 /* ConundrumEditor in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -215,6 +217,7 @@
 				79C6BD3E2F6A0B0400916BE7 /* FlusterData */,
 				79C6BD412F6A0B2600916BE7 /* FlusterSwift */,
 				79C6BD442F6A0B3C00916BE7 /* FlusterMdx */,
+				7A61D62EF7C6985A36C66781 /* ConundrumEditor */,
 			);
 			productName = "Fluster Desktop";
 			productReference = 798752EA2F1810B90055ABF1 /* Fluster.app */;
@@ -304,6 +307,7 @@
 				79C6BD3D2F6A0B0400916BE7 /* XCLocalSwiftPackageReference "../../packages/swift/FlusterData" */,
 				79C6BD402F6A0B2600916BE7 /* XCLocalSwiftPackageReference "../../packages/swift/FlusterSwift" */,
 				79C6BD432F6A0B3C00916BE7 /* XCLocalSwiftPackageReference "../../packages/swift/FlusterMdx" */,
+				7AA024F20219561E3149FE0C /* XCLocalSwiftPackageReference "../../packages/swift/ConundrumEditor" */,
 				792750792F8FE22C00357D75 /* XCRemoteSwiftPackageReference "starscream" */,
 				7934EDE72FA132BB005878D3 /* XCRemoteSwiftPackageReference "SwiftMath" */,
 				798F4B3F2FB4ED9000334EE7 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */,
@@ -784,6 +788,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../../../rust/projects/conundrum/packages/swift/conundrum_swift/ConundrumSwift;
 		};
+		7AA024F20219561E3149FE0C /* XCLocalSwiftPackageReference "../../packages/swift/ConundrumEditor" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../packages/swift/ConundrumEditor;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -865,6 +873,10 @@
 		79E6BEE02F19930200A82F5A /* FlusterData */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FlusterData;
+		};
+		7A61D62EF7C6985A36C66781 /* ConundrumEditor */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ConundrumEditor;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

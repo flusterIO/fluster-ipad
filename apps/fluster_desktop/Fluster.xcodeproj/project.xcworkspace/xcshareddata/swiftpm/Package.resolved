@@ -1,5 +1,5 @@
 {
-  "originHash" : "b6e0c9ead6271bd84d77eb244bf14b0154ba283ba48fd11bab5cae086c8680c6",
+  "originHash" : "a0267249b8b43592ad6025607223526df1ced9e3433a18945da426529366534c",
   "pins" : [
     {
       "identity" : "alerttoast",
@@ -20,12 +20,30 @@
       }
     },
     {
+      "identity" : "displaylink",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Lakr233/DisplayLink.git",
+      "state" : {
+        "revision" : "41bea2661e04bebcb1c4f15fc0b6197850100fdd",
+        "version" : "3.0.1"
+      }
+    },
+    {
       "identity" : "flatbuffers",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/google/flatbuffers.git",
       "state" : {
         "revision" : "187240970746d00bbd26b0f5873ed54d2477f9f3",
         "version" : "25.9.23"
+      }
+    },
+    {
+      "identity" : "libghostty-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Lakr233/libghostty-spm.git",
+      "state" : {
+        "revision" : "258187b35ae1c971bb443f4e94eebf2b71f898bf",
+        "version" : "2.2.2026113001"
       }
     },
     {

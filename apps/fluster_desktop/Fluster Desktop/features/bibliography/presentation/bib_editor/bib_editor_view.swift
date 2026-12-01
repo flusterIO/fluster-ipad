@@ -5,6 +5,7 @@
 //  Created by Andrew on 2/18/26.
 //
 
+import ConundrumEditor
 import FlusterBibliography
 import FlusterData
 import FlusterSwift
@@ -32,6 +33,10 @@ struct BibtexEditorWebview: View {
     CodeEditorTheme = .dracula
   @AppStorage(AppStorageKeys.editorThemeLight.rawValue) private var editorThemeLight:
     CodeEditorTheme = .materialLight
+  /// Experimental: when true, the Ghostty-based ConundrumEditor replaces the CodeMirror webview.
+  @AppStorage(AppStorageKeys.useGhosttyEditor.rawValue) private var useGhosttyEditor: Bool = false
+  /// The text shown in ConundrumEditor. Only used when `useGhosttyEditor` is true.
+  @State private var ghosttyEditorText: String
   /// If associateWithEditingNote == true, *new* BibEntryModel will be associated with the note currently being edited.
   var associateWithEditingNote: Bool = true
   @Query private var notes: [NoteModel]
@@ -47,6 +52,7 @@ struct BibtexEditorWebview: View {
     self.associateWithEditingNote = associateWithEditingNote
     self.editingNoteId = editingNoteId
     self.editingItem = editingBibEntry
+    self._ghosttyEditorText = State(initialValue: editingBibEntry?.data ?? "")
     if let id = editingNoteId {
       self._notes = Query(
         filter: #Predicate<NoteModel> { note in
@@ -63,20 +69,7 @@ struct BibtexEditorWebview: View {
   }
 
   var body: some View {
-    WebViewContainerView(
-      implementation: WebviewImplementation.bibEditor,
-      editingNoteId: editingNoteId,
-      webview: $webView,
-      url: URL.embeddedFlusterUrl(folder: "bibtex_editor_webview_mac", fileName: "index_mac.html"),
-      messageHandlerKeys: [
-        SplitviewEditorWebviewActions.onBibEditorChange.rawValue,
-        BibtexEditorWebviewActions.requestBibtexEditorData.rawValue,
-        BibtexEditorWebviewActions.setWebviewLoaded.rawValue
-      ],
-      messageHandler: messageHandler,
-      onLoad: onWebviewLoad,
-      mathjaxFontUrl: "/bibtex_editor_webview_mac"
-    )
+    editor
     .sheet(
       item: $warningMsg,
       content: { s in
@@ -111,17 +104,48 @@ struct BibtexEditorWebview: View {
     .onChange(
       of: editorKeymap,
       {
+        guard !useGhosttyEditor else { return }
         Task {
           try? await setEditorKeymap(editorKeymap: editorKeymap)
         }
       }
     )
     .task(priority: .high, {
-        if let ei = editingItem {
+        if let ei = editingItem, !useGhosttyEditor {
             await self.setBibEntryData(data: ei)
         }
     })
   }
+  /// The CodeMirror webview, or ConundrumEditor when the experimental Ghostty editor is enabled.
+  @ViewBuilder
+  private var editor: some View {
+    if useGhosttyEditor {
+      ConundrumEditor(text: $ghosttyEditorText, language: .bib, syntaxHighlighting: true)
+        .onChange(of: ghosttyEditorText) { _, newValue in
+          handleEditorChange(newValue: newValue)
+        }
+        .onAppear {
+          // Picks up the current text if the setting was switched on while this editor was open.
+          ghosttyEditorText = editingItem?.data ?? newItemData
+        }
+    } else {
+      WebViewContainerView(
+        implementation: WebviewImplementation.bibEditor,
+        editingNoteId: editingNoteId,
+        webview: $webView,
+        url: URL.embeddedFlusterUrl(folder: "bibtex_editor_webview_mac", fileName: "index_mac.html"),
+        messageHandlerKeys: [
+          SplitviewEditorWebviewActions.onBibEditorChange.rawValue,
+          BibtexEditorWebviewActions.requestBibtexEditorData.rawValue,
+          BibtexEditorWebviewActions.setWebviewLoaded.rawValue
+        ],
+        messageHandler: messageHandler,
+        onLoad: onWebviewLoad,
+        mathjaxFontUrl: "/bibtex_editor_webview_mac"
+      )
+    }
+  }
+
   func handleSave() {
     // Nothing to do if editingItem != nil, item should have been updated as the content was updated. Thanks to Apple's magic, that's all that needs to be done, which still blows my mind.
     if editingItem == nil {
@@ -140,11 +164,15 @@ struct BibtexEditorWebview: View {
           }
         }
 
-        Task(priority: .high) {
-          do {
-            try await EditorState.setEditorBibContent(content: "", eval: webView.evaluateJavaScript)
-          } catch {
-            print("Error: \(error.localizedDescription)")
+        if useGhosttyEditor {
+          ghosttyEditorText = ""
+        } else {
+          Task(priority: .high) {
+            do {
+              try await EditorState.setEditorBibContent(content: "", eval: webView.evaluateJavaScript)
+            } catch {
+              print("Error: \(error.localizedDescription)")
+            }
           }
         }
         dismiss()
