@@ -9,27 +9,55 @@ import SwiftUI
 
 /// A text editor drawn by Ghostty.
 ///
-/// It does one job for now: keep `text` in sync with the complete contents of the editor.
+/// It keeps `text` in sync with the complete contents of the editor.
 ///
 /// ```swift
 /// @State private var source = ""
 ///
 /// ConundrumEditor(text: $source, language: .bib, syntaxHighlighting: true)
+/// ConundrumEditor(text: $source, language: .bib, vimMode: true)  // Helix
 /// ```
 ///
-/// Setting `text` from outside replaces the document (undoably). When switching to a different document,
-/// give the view a new `.id(...)` as well if you want a fresh cursor and undo history.
+/// With `vimMode == false` (the default) this is the built-in modeless editor. With
+/// `vimMode == true` the document is edited in [Helix](https://helix-editor.com), running
+/// in-process, with BibLaTeX snippets.
+///
+/// Setting `text` from outside replaces the document (undoably). When switching to a different
+/// document, give the view a new `.id(...)` as well if you want a fresh cursor and undo history.
 public struct ConundrumEditor: View {
   @Binding private var text: String
   private let configuration: EditorConfiguration
-  @StateObject private var bridge: GhosttyEditorBridge
+  private let vimMode: Bool
+  private let helixConfiguration: String
+  private let terminalTheme: TerminalTheme
+  private let terminalConfiguration: TerminalConfiguration
+
+  /// The Helix `config.toml` used in vim mode unless another is passed. `base16_terminal` uses the
+  /// terminal's 16 ANSI colours, so it follows the Ghostty theme like the built-in editor does.
+  public static let defaultHelixConfiguration = """
+    theme = "base16_terminal"
+
+    [editor]
+    mouse = true
+    cursorline = true
+    bufferline = "never"
+    line-number = "absolute"
+
+    [editor.cursor-shape]
+    insert = "bar"
+    normal = "block"
+    select = "underline"
+    """
 
   /// - Parameters:
   ///   - text: Updated with the complete text after every edit.
   ///   - language: Which grammar applies to the text.
   ///   - syntaxHighlighting: When `false`, no grammar is loaded.
-  ///   - showLineNumbers: Shows a line-number gutter.
-  ///   - theme: Token colours. The default uses the terminal's 16 ANSI colours, so it follows `terminalTheme`.
+  ///   - showLineNumbers: Shows a line-number gutter (built-in editor).
+  ///   - theme: Token colours for the built-in editor. The default uses the terminal's 16 ANSI
+  ///     colours, so it follows `terminalTheme`.
+  ///   - vimMode: Edit in Helix instead of the built-in modeless editor.
+  ///   - helixConfiguration: Helix `config.toml` contents (theme, `[editor]`, `[keys]`) for vim mode.
   ///   - terminalTheme: Ghostty's light/dark configuration (background, foreground, palette). Read once.
   ///   - terminalConfiguration: Ghostty settings such as font family and size. Read once.
   public init(
@@ -38,6 +66,8 @@ public struct ConundrumEditor: View {
     syntaxHighlighting: Bool = true,
     showLineNumbers: Bool = true,
     theme: EditorTheme = .terminalPalette,
+    vimMode: Bool = false,
+    helixConfiguration: String = ConundrumEditor.defaultHelixConfiguration,
     terminalTheme: TerminalTheme = .default,
     terminalConfiguration: TerminalConfiguration = TerminalConfiguration()
   ) {
@@ -49,6 +79,8 @@ public struct ConundrumEditor: View {
         showLineNumbers: showLineNumbers,
         theme: theme
       ),
+      vimMode: vimMode,
+      helixConfiguration: helixConfiguration,
       terminalTheme: terminalTheme,
       terminalConfiguration: terminalConfiguration
     )
@@ -57,8 +89,53 @@ public struct ConundrumEditor: View {
   public init(
     text: Binding<String>,
     configuration: EditorConfiguration,
+    vimMode: Bool = false,
+    helixConfiguration: String = ConundrumEditor.defaultHelixConfiguration,
     terminalTheme: TerminalTheme = .default,
     terminalConfiguration: TerminalConfiguration = TerminalConfiguration()
+  ) {
+    _text = text
+    self.configuration = configuration
+    self.vimMode = vimMode
+    self.helixConfiguration = helixConfiguration
+    self.terminalTheme = terminalTheme
+    self.terminalConfiguration = terminalConfiguration
+  }
+
+  public var body: some View {
+    if vimMode {
+      HelixEditorView(
+        text: $text,
+        settings: HelixEditorSettings(
+          language: configuration.language,
+          syntaxHighlighting: configuration.syntaxHighlighting,
+          helixConfiguration: helixConfiguration
+        ),
+        terminalTheme: terminalTheme,
+        terminalConfiguration: terminalConfiguration
+      )
+    } else {
+      StandardEditorView(
+        text: $text,
+        configuration: configuration,
+        terminalTheme: terminalTheme,
+        terminalConfiguration: terminalConfiguration
+      )
+    }
+  }
+}
+
+/// The built-in modeless editor.
+struct StandardEditorView: View {
+  @Binding var text: String
+  let configuration: EditorConfiguration
+  @StateObject private var bridge: GhosttyEditorBridge
+
+  init(
+    text: Binding<String>,
+    configuration: EditorConfiguration,
+    terminalTheme: TerminalTheme,
+    terminalConfiguration: TerminalConfiguration
   ) {
     _text = text
     self.configuration = configuration
@@ -75,7 +152,7 @@ public struct ConundrumEditor: View {
     )
   }
 
-  public var body: some View {
+  var body: some View {
     TerminalSurfaceView(context: bridge.terminal)
       .onReceive(bridge.textChanges) { newText in
         if text != newText { text = newText }
@@ -88,6 +165,62 @@ public struct ConundrumEditor: View {
       }
       .onAppear {
         bridge.configure(configuration)
+        bridge.applyHostText(text)
+      }
+  }
+}
+
+struct HelixEditorSettings: Equatable {
+  var language: ConundrumEditorLanguage
+  var syntaxHighlighting: Bool
+  var helixConfiguration: String
+}
+
+/// Vim mode: Helix.
+struct HelixEditorView: View {
+  @Binding var text: String
+  let settings: HelixEditorSettings
+  @StateObject private var bridge: HelixEditorBridge
+
+  init(
+    text: Binding<String>,
+    settings: HelixEditorSettings,
+    terminalTheme: TerminalTheme,
+    terminalConfiguration: TerminalConfiguration
+  ) {
+    _text = text
+    self.settings = settings
+    let initialText = text.wrappedValue
+    _bridge = StateObject(
+      wrappedValue: MainActor.assumeIsolated {
+        HelixEditorBridge(
+          text: initialText,
+          language: settings.language,
+          syntaxHighlighting: settings.syntaxHighlighting,
+          helixConfiguration: settings.helixConfiguration,
+          terminalTheme: terminalTheme,
+          terminalConfiguration: terminalConfiguration
+        )
+      }
+    )
+  }
+
+  var body: some View {
+    TerminalSurfaceView(context: bridge.terminal)
+      .onReceive(bridge.textChanges) { newText in
+        if text != newText { text = newText }
+      }
+      .onChange(of: text) { _, newValue in
+        bridge.applyHostText(newValue)
+      }
+      .onChange(of: settings) { _, newValue in
+        bridge.configure(
+          language: newValue.language,
+          syntaxHighlighting: newValue.syntaxHighlighting,
+          helixConfiguration: newValue.helixConfiguration
+        )
+      }
+      .onAppear {
         bridge.applyHostText(text)
       }
   }

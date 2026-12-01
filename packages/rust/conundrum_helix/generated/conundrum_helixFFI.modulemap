@@ -1,0 +1,4 @@
+module conundrum_helixFFI {
+    header "conundrum_helixFFI.h"
+    export *
+}

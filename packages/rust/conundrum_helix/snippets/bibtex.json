@@ -1,0 +1,1052 @@
+[
+  {
+    "label": "@article",
+    "detail": "An article in a periodical.",
+    "body": "@article{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tjournaltitle = {${4:journaltitle}},\n\tdate = {${5:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${6:subtitle}},\n\tvolume = {${7:volume}},\n\tnumber = {${8:number}},\n\tpages = {${9:pages}},\n\teid = {${10:eid}},\n\tnote = {${11:note}},\n\tissn = {${12:issn}},\n\tdoi = {${13:doi}},\n\turl = {${14:url}},\n\teprint = {${15:eprint}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@book",
+    "detail": "A single-volume book.",
+    "body": "@book{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\teditor = {${3:editor}},\n\ttitle = {${4:title}},\n\tpublisher = {${5:publisher}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tedition = {${9:edition}},\n\tseries = {${10:series}},\n\tvolume = {${11:volume}},\n\tnumber = {${12:number}},\n\tisbn = {${13:isbn}},\n\tnote = {${14:note}},\n\tdoi = {${15:doi}},\n\turl = {${16:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@booklet",
+    "detail": "A book-like work without a formal publisher.",
+    "body": "@booklet{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\thowpublished = {${4:howpublished}},\n\tdate = {${5:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${6:subtitle}},\n\taddress = {${7:address}},\n\tedition = {${8:edition}},\n\tnote = {${9:note}},\n\turl = {${10:url}},\n\tdoi = {${11:doi}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@collection",
+    "detail": "A single-volume collection.",
+    "body": "@collection{${1:citationkey},\n\t% Recommended Fields:\n\teditor = {${2:editor}},\n\ttitle = {${3:title}},\n\tpublisher = {${4:publisher}},\n\tlocation = {${5:location}},\n\tdate = {${6:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${7:subtitle}},\n\tedition = {${8:edition}},\n\tseries = {${9:series}},\n\tvolume = {${10:volume}},\n\tnumber = {${11:number}},\n\tnote = {${12:note}},\n\tdoi = {${13:doi}},\n\turl = {${14:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@dataset",
+    "detail": "A data set or similar collection of raw data.",
+    "body": "@dataset{${1:citationkey},\n\t% Recommended Fields:\n\teditor = {${2:editor}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${5:subtitle}},\n\tversion = {${6:version}},\n\tdoi = {${7:doi}},\n\turl = {${8:url}},\n\tnote = {${9:note}},\n\tarchive = {${10:archive}},\n\tlocation = {${11:location}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@manual",
+    "detail": "Technical or other documentation.",
+    "body": "@manual{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${5:subtitle}},\n\tedition = {${6:edition}},\n\torganization = {${7:organization}},\n\taddress = {${8:address}},\n\tnote = {${9:note}},\n\tdoi = {${10:doi}},\n\turl = {${11:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@online",
+    "detail": "An online resource.",
+    "body": "@online{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\turl = {${5:url}},\n\n\t% Optional Fields:\n\tsubtitle = {${6:subtitle}},\n\torganization = {${7:organization}},\n\turldate = {${8:urldate}},\n\tnote = {${9:note}},\n\tdoi = {${10:doi}},\n\tlanguage = {${11:language}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@patent",
+    "detail": "A patent or patent request.",
+    "body": "@patent{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tnumber = {${4:number}},\n\tdate = {${5:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${6:subtitle}},\n\tholder = {${7:holder}},\n\tlocation = {${8:location}},\n\tday = {${9:day}},\n\tnote = {${10:note}},\n\tdoi = {${11:doi}},\n\turl = {${12:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@periodical",
+    "detail": "A complete issue of a periodical.",
+    "body": "@periodical{${1:citationkey},\n\t% Recommended Fields:\n\teditor = {${2:editor}},\n\ttitle = {${3:title}},\n\tpublisher = {${4:publisher}},\n\tlocation = {${5:location}},\n\tdate = {${6:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${7:subtitle}},\n\tvolume = {${8:volume}},\n\tnumber = {${9:number}},\n\tseries = {${10:series}},\n\tnote = {${11:note}},\n\tissn = {${12:issn}},\n\tdoi = {${13:doi}},\n\turl = {${14:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@proceedings",
+    "detail": "A single-volume conference proceedings.",
+    "body": "@proceedings{${1:citationkey},\n\t% Recommended Fields:\n\ttitle = {${2:title}},\n\tpublisher = {${3:publisher}},\n\tlocation = {${4:location}},\n\tdate = {${5:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${6:subtitle}},\n\teditor = {${7:editor}},\n\torganization = {${8:organization}},\n\tseries = {${9:series}},\n\tvolume = {${10:volume}},\n\tnumber = {${11:number}},\n\tedition = {${12:edition}},\n\tnote = {${13:note}},\n\tdoi = {${14:doi}},\n\turl = {${15:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@reference",
+    "detail": "A single-volume work of reference.",
+    "body": "@reference{${1:citationkey},\n\t% Recommended Fields:\n\teditor = {${2:editor}},\n\ttitle = {${3:title}},\n\tpublisher = {${4:publisher}},\n\tlocation = {${5:location}},\n\tdate = {${6:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${7:subtitle}},\n\tedition = {${8:edition}},\n\tseries = {${9:series}},\n\tvolume = {${10:volume}},\n\tnumber = {${11:number}},\n\tnote = {${12:note}},\n\tdoi = {${13:doi}},\n\turl = {${14:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@report",
+    "detail": "A report of some kind published by an institution.",
+    "body": "@report{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\ttype = {${4:type}},\n\tinstitution = {${5:institution}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tseries = {${9:series}},\n\tnumber = {${10:number}},\n\tnote = {${11:note}},\n\tdoi = {${12:doi}},\n\turl = {${13:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@software",
+    "detail": "A piece of computer software.",
+    "body": "@software{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tversion = {${4:version}},\n\tdate = {${5:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${6:subtitle}},\n\tpublisher = {${7:publisher}},\n\tlocation = {${8:location}},\n\tdoi = {${9:doi}},\n\turl = {${10:url}},\n\tnote = {${11:note}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@thesis",
+    "detail": "A thesis written for an educational institution.",
+    "body": "@thesis{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\ttype = {${4:type}},\n\tinstitution = {${5:institution}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tseries = {${9:series}},\n\taddress = {${10:address}},\n\tnote = {${11:note}},\n\tdoi = {${12:doi}},\n\turl = {${13:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@artwork",
+    "detail": "A work of the visual arts.",
+    "body": "@artwork{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${5:subtitle}},\n\tinstitution = {${6:institution}},\n\tlocation = {${7:location}},\n\turl = {${8:url}},\n\tnote = {${9:note}},\n\tdoi = {${10:doi}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@audio",
+    "detail": "An audio recording.",
+    "body": "@audio{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${5:subtitle}},\n\tmedium = {${6:medium}},\n\tpublisher = {${7:publisher}},\n\tlocation = {${8:location}},\n\tdoi = {${9:doi}},\n\turl = {${10:url}},\n\tnote = {${11:note}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@bookinbook",
+    "detail": "An <@inbook> that was originally published as its own work.",
+    "body": "@bookinbook{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tbooktitle = {${4:booktitle}},\n\tpublisher = {${5:publisher}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tseries = {${9:series}},\n\tvolume = {${10:volume}},\n\tnumber = {${11:number}},\n\tedition = {${12:edition}},\n\tnote = {${13:note}},\n\turl = {${14:url}},\n\tdoi = {${15:doi}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@commentary",
+    "detail": "A legal or other commentary.",
+    "body": "@commentary{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${5:subtitle}},\n\tjournaltitle = {${6:journaltitle}},\n\tvolume = {${7:volume}},\n\tnumber = {${8:number}},\n\tpages = {${9:pages}},\n\tnote = {${10:note}},\n\tdoi = {${11:doi}},\n\turl = {${12:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@image",
+    "detail": "An image or similar media.",
+    "body": "@image{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${5:subtitle}},\n\tmedium = {${6:medium}},\n\tlocation = {${7:location}},\n\turl = {${8:url}},\n\tdoi = {${9:doi}},\n\tnote = {${10:note}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@inbook",
+    "detail": "A part of a book which is its own titled work.",
+    "body": "@inbook{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tbooktitle = {${4:booktitle}},\n\tpublisher = {${5:publisher}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tvolume = {${9:volume}},\n\tpart = {${10:part}},\n\tpages = {${11:pages}},\n\tedition = {${12:edition}},\n\tseries = {${13:series}},\n\tdoi = {${14:doi}},\n\turl = {${15:url}},\n\tnote = {${16:note}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@incollection",
+    "detail": "A contribution to a collection which is its own titled work.",
+    "body": "@incollection{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\teditor = {${4:editor}},\n\tbooktitle = {${5:booktitle}},\n\tpublisher = {${6:publisher}},\n\tlocation = {${7:location}},\n\tdate = {${8:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${9:subtitle}},\n\tseries = {${10:series}},\n\tvolume = {${11:volume}},\n\tnumber = {${12:number}},\n\tedition = {${13:edition}},\n\tpages = {${14:pages}},\n\tnote = {${15:note}},\n\tdoi = {${16:doi}},\n\turl = {${17:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@inproceedings",
+    "detail": "An article in a conference proceedings.",
+    "body": "@inproceedings{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tbooktitle = {${4:booktitle}},\n\tpublisher = {${5:publisher}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\teditor = {${9:editor}},\n\tpages = {${10:pages}},\n\torganization = {${11:organization}},\n\tseries = {${12:series}},\n\tvolume = {${13:volume}},\n\tnumber = {${14:number}},\n\tnote = {${15:note}},\n\tdoi = {${16:doi}},\n\turl = {${17:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@inreference",
+    "detail": "An article in a work of reference.",
+    "body": "@inreference{${1:citationkey},\n\t% Recommended Fields:\n\teditor = {${2:editor}},\n\ttitle = {${3:title}},\n\tbooktitle = {${4:booktitle}},\n\tpublisher = {${5:publisher}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tseries = {${9:series}},\n\tvolume = {${10:volume}},\n\tnumber = {${11:number}},\n\tedition = {${12:edition}},\n\tpages = {${13:pages}},\n\tnote = {${14:note}},\n\tdoi = {${15:doi}},\n\turl = {${16:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@jurisdiction",
+    "detail": "A court decision, recording, or similar.",
+    "body": "@jurisdiction{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\tcourt = {${5:court}},\n\n\t% Optional Fields:\n\tvolume = {${6:volume}},\n\treporter = {${7:reporter}},\n\tpages = {${8:pages}},\n\turl = {${9:url}},\n\tnote = {${10:note}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@legal",
+    "detail": "A legal document such as a treaty.",
+    "body": "@legal{${1:citationkey},\n\t% Recommended Fields:\n\torganization = {${2:organization}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${5:subtitle}},\n\ttype = {${6:type}},\n\tlocation = {${7:location}},\n\tnumber = {${8:number}},\n\turl = {${9:url}},\n\tdoi = {${10:doi}},\n\tnote = {${11:note}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@legislation",
+    "detail": "A law, bill, proposal, or similar.",
+    "body": "@legislation{${1:citationkey},\n\t% Recommended Fields:\n\torganization = {${2:organization}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${5:subtitle}},\n\ttype = {${6:type}},\n\tnumber = {${7:number}},\n\tlocation = {${8:location}},\n\turl = {${9:url}},\n\tnote = {${10:note}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@letter",
+    "detail": "Personal correspondence.",
+    "body": "@letter{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\trecipient = {${5:recipient}},\n\tlocation = {${6:location}},\n\tvenue = {${7:venue}},\n\turl = {${8:url}},\n\tdoi = {${9:doi}},\n\tnote = {${10:note}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@misc",
+    "detail": "A fallback for entries which do not fit in other categories.",
+    "body": "@misc{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\thowpublished = {${5:howpublished}},\n\tnote = {${6:note}},\n\turl = {${7:url}},\n\tdoi = {${8:doi}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@movie",
+    "detail": "A motion picture.",
+    "body": "@movie{${1:citationkey},\n\t% Recommended Fields:\n\tpublisher = {${2:publisher}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tdirector = {${5:director}},\n\tproducer = {${6:producer}},\n\tlocation = {${7:location}},\n\tmedium = {${8:medium}},\n\tnote = {${9:note}},\n\turl = {${10:url}},\n\tdoi = {${11:doi}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@music",
+    "detail": "A musical recording.",
+    "body": "@music{${1:citationkey},\n\t% Recommended Fields:\n\tpublisher = {${2:publisher}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tcomposer = {${5:composer}},\n\tperformer = {${6:performer}},\n\tlocation = {${7:location}},\n\tmedium = {${8:medium}},\n\tnote = {${9:note}},\n\turl = {${10:url}},\n\tdoi = {${11:doi}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@mvbook",
+    "detail": "A multi-volume book.",
+    "body": "@mvbook{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tseries = {${4:series}},\n\tvolume = {${5:volume}},\n\tdate = {${6:date}},\n\n\t% Optional Fields:\n\tpublisher = {${7:publisher}},\n\tlocation = {${8:location}},\n\tedition = {${9:edition}},\n\tnote = {${10:note}},\n\tdoi = {${11:doi}},\n\turl = {${12:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@mvcollection",
+    "detail": "A multi-volume collection.",
+    "body": "@mvcollection{${1:citationkey},\n\t% Recommended Fields:\n\teditor = {${2:editor}},\n\ttitle = {${3:title}},\n\tseries = {${4:series}},\n\tvolume = {${5:volume}},\n\tdate = {${6:date}},\n\n\t% Optional Fields:\n\tpublisher = {${7:publisher}},\n\tlocation = {${8:location}},\n\tedition = {${9:edition}},\n\tnote = {${10:note}},\n\tdoi = {${11:doi}},\n\turl = {${12:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@mvproceedings",
+    "detail": "A multi-volume conference proceedings.",
+    "body": "@mvproceedings{${1:citationkey},\n\t% Recommended Fields:\n\ttitle = {${2:title}},\n\tseries = {${3:series}},\n\tvolume = {${4:volume}},\n\tdate = {${5:date}},\n\n\t% Optional Fields:\n\teditor = {${6:editor}},\n\tpublisher = {${7:publisher}},\n\tlocation = {${8:location}},\n\tedition = {${9:edition}},\n\torganization = {${10:organization}},\n\tnote = {${11:note}},\n\tdoi = {${12:doi}},\n\turl = {${13:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@mvreference",
+    "detail": "A multi-volume work of reference.",
+    "body": "@mvreference{${1:citationkey},\n\t% Recommended Fields:\n\teditor = {${2:editor}},\n\ttitle = {${3:title}},\n\tseries = {${4:series}},\n\tvolume = {${5:volume}},\n\tdate = {${6:date}},\n\n\t% Optional Fields:\n\tpublisher = {${7:publisher}},\n\tlocation = {${8:location}},\n\tedition = {${9:edition}},\n\tnote = {${10:note}},\n\tdoi = {${11:doi}},\n\turl = {${12:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@performance",
+    "detail": "A work of the performing arts.",
+    "body": "@performance{${1:citationkey},\n\t% Recommended Fields:\n\torganization = {${2:organization}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tlocation = {${5:location}},\n\tvenue = {${6:venue}},\n\tduration = {${7:duration}},\n\tmedium = {${8:medium}},\n\tnote = {${9:note}},\n\turl = {${10:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@review",
+    "detail": "A review of some other work.",
+    "body": "@review{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tjournaltitle = {${4:journaltitle}},\n\tdate = {${5:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${6:subtitle}},\n\tjournal = {${7:journal}},\n\tvolume = {${8:volume}},\n\tnumber = {${9:number}},\n\tpages = {${10:pages}},\n\tdoi = {${11:doi}},\n\turl = {${12:url}},\n\tnote = {${13:note}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@standard",
+    "detail": "A National or Institutional standard issued by a standards body.",
+    "body": "@standard{${1:citationkey},\n\t% Recommended Fields:\n\torganization = {${2:organization}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\tnumber = {${5:number}},\n\n\t% Optional Fields:\n\tseries = {${6:series}},\n\tedition = {${7:edition}},\n\turl = {${8:url}},\n\tdoi = {${9:doi}},\n\tnote = {${10:note}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@suppbook",
+    "detail": "Supplemental material in a book.",
+    "body": "@suppbook{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tbooktitle = {${4:booktitle}},\n\tpublisher = {${5:publisher}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tseries = {${9:series}},\n\tvolume = {${10:volume}},\n\tnumber = {${11:number}},\n\tedition = {${12:edition}},\n\tnote = {${13:note}},\n\tdoi = {${14:doi}},\n\turl = {${15:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@suppcollection",
+    "detail": "Supplemental material in a collection.",
+    "body": "@suppcollection{${1:citationkey},\n\t% Recommended Fields:\n\teditor = {${2:editor}},\n\ttitle = {${3:title}},\n\tpublisher = {${4:publisher}},\n\tlocation = {${5:location}},\n\tdate = {${6:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${7:subtitle}},\n\tseries = {${8:series}},\n\tvolume = {${9:volume}},\n\tnumber = {${10:number}},\n\tedition = {${11:edition}},\n\tnote = {${12:note}},\n\tdoi = {${13:doi}},\n\turl = {${14:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@suppperiodical",
+    "detail": "Supplemental material in a periodical.",
+    "body": "@suppperiodical{${1:citationkey},\n\t% Recommended Fields:\n\teditor = {${2:editor}},\n\ttitle = {${3:title}},\n\tjournaltitle = {${4:journaltitle}},\n\tvolume = {${5:volume}},\n\tnumber = {${6:number}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tseries = {${9:series}},\n\tnote = {${10:note}},\n\tdoi = {${11:doi}},\n\turl = {${12:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@unpublished",
+    "detail": "A work which has not been formally published.",
+    "body": "@unpublished{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\tnote = {${5:note}},\n\n\t% Optional Fields:\n\tsubtitle = {${6:subtitle}},\n\tlocation = {${7:location}},\n\turl = {${8:url}},\n\tdoi = {${9:doi}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@video",
+    "detail": "An audiovisual recording.",
+    "body": "@video{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\n\t% Optional Fields:\n\tdirector = {${5:director}},\n\tproducer = {${6:producer}},\n\tlocation = {${7:location}},\n\tmedium = {${8:medium}},\n\tduration = {${9:duration}},\n\tnote = {${10:note}},\n\turl = {${11:url}},\n\tdoi = {${12:doi}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@bibnote",
+    "detail": "Used by the `notes2bib` package (and others) to place notes within the bibliography.",
+    "body": "@bibnote{${1:citationkey},\n\t% Recommended Fields:\n\tnote = {${2:note}},\n\n\t% Optional Fields:\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@custom",
+    "detail": "Custom types for special bibliography styles.",
+    "body": "@custom{${1:citationkey},\n\t% Recommended Fields:,\n\n\t% Optional Fields:\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@set",
+    "detail": "An entry set.",
+    "body": "@set{${1:citationkey},\n\t% Recommended Fields:\n\tentryset = {${2:entryset}},\n\n\t% Optional Fields:\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@xdata",
+    "detail": "Holds data which may be inherited by other entries using the <xdata> field.",
+    "body": "@xdata{${1:citationkey},\n\t% Recommended Fields:,\n\n\t% Optional Fields:\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@conference",
+    "detail": "An alias for <@inproceedings>.",
+    "body": "@conference{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tbooktitle = {${4:booktitle}},\n\tpublisher = {${5:publisher}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\teditor = {${9:editor}},\n\tseries = {${10:series}},\n\tvolume = {${11:volume}},\n\tnumber = {${12:number}},\n\tedition = {${13:edition}},\n\tpages = {${14:pages}},\n\tmonth = {${15:month}},\n\tnote = {${16:note}},\n\tdoi = {${17:doi}},\n\turl = {${18:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@electronic",
+    "detail": "An alias for <@online>.",
+    "body": "@electronic{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\turl = {${5:url}},\n\n\t% Optional Fields:\n\tsubtitle = {${6:subtitle}},\n\torganization = {${7:organization}},\n\turldate = {${8:urldate}},\n\tnote = {${9:note}},\n\tdoi = {${10:doi}},\n\tlanguage = {${11:language}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@mastersthesis",
+    "detail": "An alias for <@thesis>.",
+    "body": "@mastersthesis{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\ttype = {${4:type}},\n\tinstitution = {${5:institution}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tseries = {${9:series}},\n\taddress = {${10:address}},\n\tmonth = {${11:month}},\n\tnote = {${12:note}},\n\tdoi = {${13:doi}},\n\turl = {${14:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@phdthesis",
+    "detail": "An alias for <@thesis>.",
+    "body": "@phdthesis{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\ttype = {${4:type}},\n\tinstitution = {${5:institution}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tseries = {${9:series}},\n\taddress = {${10:address}},\n\tmonth = {${11:month}},\n\tnote = {${12:note}},\n\tdoi = {${13:doi}},\n\turl = {${14:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@techreport",
+    "detail": "An alias for <@report>.",
+    "body": "@techreport{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\ttype = {${4:type}},\n\tinstitution = {${5:institution}},\n\tlocation = {${6:location}},\n\tdate = {${7:date}},\n\n\t% Optional Fields:\n\tsubtitle = {${8:subtitle}},\n\tseries = {${9:series}},\n\tnumber = {${10:number}},\n\tmonth = {${11:month}},\n\tnote = {${12:note}},\n\tdoi = {${13:doi}},\n\turl = {${14:url}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "@www",
+    "detail": "An alias for <@online>.",
+    "body": "@www{${1:citationkey},\n\t% Recommended Fields:\n\tauthor = {${2:author}},\n\ttitle = {${3:title}},\n\tdate = {${4:date}},\n\turl = {${5:url}},\n\n\t% Optional Fields:\n\tsubtitle = {${6:subtitle}},\n\torganization = {${7:organization}},\n\turldate = {${8:urldate}},\n\tnote = {${9:note}},\n\tdoi = {${10:doi}},\n\tlanguage = {${11:language}}\n}$0",
+    "context": "^\\s*(?P<replace>@[A-Za-z]*)$"
+  },
+  {
+    "label": "author",
+    "detail": "The author(s) of <title>.",
+    "body": "author = {${1:author}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "title",
+    "detail": "The title of the work.",
+    "body": "title = {${1:title}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "publisher",
+    "detail": "The name(s) of the publisher(s).",
+    "body": "publisher = {${1:publisher}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "date",
+    "detail": "The publication date.",
+    "body": "date = {${1:date}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "doi",
+    "detail": "The Digital Object Identifier of the work.",
+    "body": "doi = {${1:doi}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "url",
+    "detail": "The url of an online publication.",
+    "body": "url = {${1:url}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "urldate",
+    "detail": "The access date of the <url>.",
+    "body": "urldate = {${1:urldate}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "abstract",
+    "detail": "The abstract of the work being cited.",
+    "body": "abstract = {${1:abstract}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "addendum",
+    "detail": "Miscellaneous bibliographic data.",
+    "body": "addendum = {${1:addendum}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "afterword",
+    "detail": "The author(s) of an afterword to the work.",
+    "body": "afterword = {${1:afterword}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "annotation",
+    "detail": "An annotation for use in annotated bibliographies.",
+    "body": "annotation = {${1:annotation}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "annotator",
+    "detail": "The author(s) of annotations within the work.",
+    "body": "annotator = {${1:annotator}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "authortype",
+    "detail": "The type of <author>.",
+    "body": "authortype = {${1:authortype}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "bookauthor",
+    "detail": "The author(s) of <booktitle>",
+    "body": "bookauthor = {${1:bookauthor}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "bookpagination",
+    "detail": "The pagination scheme of the enclosing work.",
+    "body": "bookpagination = {${1:bookpagination}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "booksubtitle",
+    "detail": "The subtitle related to the <booktitle>.",
+    "body": "booksubtitle = {${1:booksubtitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "booktitle",
+    "detail": "The title of a work which is part of a larger publication.",
+    "body": "booktitle = {${1:booktitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "booktitleaddon",
+    "detail": "An annex to the <booktitle>.",
+    "body": "booktitleaddon = {${1:booktitleaddon}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "chapter",
+    "detail": "A chapter or section or any other unit of a work.",
+    "body": "chapter = {${1:chapter}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "commentator",
+    "detail": "The author(s) of a commentary to the work.",
+    "body": "commentator = {${1:commentator}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "edition",
+    "detail": "The edition of a printed publication, as an integer.",
+    "body": "edition = {${1:edition}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "editor",
+    "detail": "The editor(s) of the work.",
+    "body": "editor = {${1:editor}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "editora",
+    "detail": "The secondary editor(s), performing a different editorial role.",
+    "body": "editora = {${1:editora}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "editorb",
+    "detail": "More secondary editor(s), performing a different role.",
+    "body": "editorb = {${1:editorb}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "editorc",
+    "detail": "More secondary editor(s), performing a different role.",
+    "body": "editorc = {${1:editorc}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "editortype",
+    "detail": "The type of editorial role performed by <editor>.",
+    "body": "editortype = {${1:editortype}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "editoratype",
+    "detail": "The type of editorial role performed by <editora>.",
+    "body": "editoratype = {${1:editoratype}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "editorbtype",
+    "detail": "The type of editorial role performed by <editorb>.",
+    "body": "editorbtype = {${1:editorbtype}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "editorctype",
+    "detail": "The type of editorial role performed by <editorc>.",
+    "body": "editorctype = {${1:editorctype}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "eid",
+    "detail": "The Electronic Identifier of a section of a larger work.",
+    "body": "eid = {${1:eid}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "entrysubtype",
+    "detail": "The subtype of an entry type.",
+    "body": "entrysubtype = {${1:entrysubtype}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "eprint",
+    "detail": "The Electronic Identifier of an online publication.",
+    "body": "eprint = {${1:eprint}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "eprintclass",
+    "detail": "Additional information related to the <eprinttype>.",
+    "body": "eprintclass = {${1:eprintclass}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "eprinttype",
+    "detail": "The type of <eprint> identifier.",
+    "body": "eprinttype = {${1:eprinttype}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "eventdate",
+    "detail": "The date of an event in a <@proceedings> entry.",
+    "body": "eventdate = {${1:eventdate}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "eventtitle",
+    "detail": "The title of an event in a <@proceedings> entry.",
+    "body": "eventtitle = {${1:eventtitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "eventtitleaddon",
+    "detail": "An annex to the <eventtitle>.",
+    "body": "eventtitleaddon = {${1:eventtitleaddon}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "file",
+    "detail": "A local link to a file containing the work.",
+    "body": "file = {${1:file}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "foreword",
+    "detail": "The author(s) of a foreword to the work.",
+    "body": "foreword = {${1:foreword}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "holder",
+    "detail": "The holder(s) of a <@patent>.",
+    "body": "holder = {${1:holder}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "howpublished",
+    "detail": "A publication notice for unusual publications.",
+    "body": "howpublished = {${1:howpublished}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "indextitle",
+    "detail": "A title to use for indexing instead of the regular <title>.",
+    "body": "indextitle = {${1:indextitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "institution",
+    "detail": "The name of a university or some other institution.",
+    "body": "institution = {${1:institution}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "introduction",
+    "detail": "The author(s) of an introduction to the work.",
+    "body": "introduction = {${1:introduction}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "isan",
+    "detail": "The International Standard Audiovisual Number of an audiovisual work.",
+    "body": "isan = {${1:isan}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "isbn",
+    "detail": "The International Standard Book Number of a book.",
+    "body": "isbn = {${1:isbn}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "ismn",
+    "detail": "The International Standard Music Number of a piece of printed music.",
+    "body": "ismn = {${1:ismn}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "isrn",
+    "detail": "The International Standard Technical Report Number of a technical report.",
+    "body": "isrn = {${1:isrn}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "issn",
+    "detail": "The International Standard Serial Number of a periodical.",
+    "body": "issn = {${1:issn}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "issue",
+    "detail": "The issue of a journal or other periodical.",
+    "body": "issue = {${1:issue}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "issuesubtitle",
+    "detail": "The subtitle of a specific issue of a periodical.",
+    "body": "issuesubtitle = {${1:issuesubtitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "issuetitle",
+    "detail": "The title of a specific issue of a periodical.",
+    "body": "issuetitle = {${1:issuetitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "issuetitleaddon",
+    "detail": "An annex to the <issuetitle>.",
+    "body": "issuetitleaddon = {${1:issuetitleaddon}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "iswc",
+    "detail": "The International Standard Work Code of a musical work.",
+    "body": "iswc = {${1:iswc}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "journalsubtitle",
+    "detail": "The subtitle of a periodical.",
+    "body": "journalsubtitle = {${1:journalsubtitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "journaltitle",
+    "detail": "The title of a periodical.",
+    "body": "journaltitle = {${1:journaltitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "journaltitleaddon",
+    "detail": "An annex to the <journaltitle>.",
+    "body": "journaltitleaddon = {${1:journaltitleaddon}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "label",
+    "detail": "A fallback for the auto-generated label.",
+    "body": "label = {${1:label}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "language",
+    "detail": "The language(s) of the work.",
+    "body": "language = {${1:language}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "library",
+    "detail": "The library name and/or call number.",
+    "body": "library = {${1:library}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "location",
+    "detail": "The place(s) of publication.",
+    "body": "location = {${1:location}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "mainsubtitle",
+    "detail": "The subtitle related to the <maintitle>.",
+    "body": "mainsubtitle = {${1:mainsubtitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "maintitle",
+    "detail": "The main title of a multi-volume publication.",
+    "body": "maintitle = {${1:maintitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "maintitleaddon",
+    "detail": "An annex to the <maintitle>.",
+    "body": "maintitleaddon = {${1:maintitleaddon}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "nameaddon",
+    "detail": "An addon to be printed after the author name.",
+    "body": "nameaddon = {${1:nameaddon}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "note",
+    "detail": "Miscellaenous bibliographic data which does not fit into any other field.",
+    "body": "note = {${1:note}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "number",
+    "detail": "The number or volume number of a periodical or other work in a series.",
+    "body": "number = {${1:number}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "organization",
+    "detail": "The organization(s) that published or sponsored a work.",
+    "body": "organization = {${1:organization}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "origdate",
+    "detail": "The publication date of the original edition of a work.",
+    "body": "origdate = {${1:origdate}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "origlanguage",
+    "detail": "The language(s) of the original edition of a work.",
+    "body": "origlanguage = {${1:origlanguage}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "origlocation",
+    "detail": "The place(s) of publication of the original edition of a work.",
+    "body": "origlocation = {${1:origlocation}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "origpublisher",
+    "detail": "The publisher of the original edition of a work.",
+    "body": "origpublisher = {${1:origpublisher}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "origtitle",
+    "detail": "The title of the original edition of a work.",
+    "body": "origtitle = {${1:origtitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "pages",
+    "detail": "One or more page numbers or page ranges.",
+    "body": "pages = {${1:pages}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "pagetotal",
+    "detail": "The total number of pages of the work.",
+    "body": "pagetotal = {${1:pagetotal}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "pagination",
+    "detail": "The pagination of the work.",
+    "body": "pagination = {${1:pagination}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "part",
+    "detail": "The number of a partial volume.",
+    "body": "part = {${1:part}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "pubstate",
+    "detail": "The publication state of the work.",
+    "body": "pubstate = {${1:pubstate}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "reprinttitle",
+    "detail": "The title of a reprint of the work.",
+    "body": "reprinttitle = {${1:reprinttitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "series",
+    "detail": "The name of a publication series or the number of a periodical series.",
+    "body": "series = {${1:series}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "shortauthor",
+    "detail": "The author(s) of the work, given in an abbreviated form.",
+    "body": "shortauthor = {${1:shortauthor}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "shorteditor",
+    "detail": "The editor(s) of the work, given in an abbreviated form.",
+    "body": "shorteditor = {${1:shorteditor}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "shorthand",
+    "detail": "An override for the auto-generated label.",
+    "body": "shorthand = {${1:shorthand}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "shorthandintro",
+    "detail": "An override for the standard introduction for shorthand citations.",
+    "body": "shorthandintro = {${1:shorthandintro}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "shortjournal",
+    "detail": "A short version or acronym of the <journal title>.",
+    "body": "shortjournal = {${1:shortjournal}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "shortseries",
+    "detail": "A short version or acronym of the <series>.",
+    "body": "shortseries = {${1:shortseries}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "shorttitle",
+    "detail": "A short version or acronym of the <title>.",
+    "body": "shorttitle = {${1:shorttitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "subtitle",
+    "detail": "The subtitle of the work.",
+    "body": "subtitle = {${1:subtitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "titleaddon",
+    "detail": "An annex to the <title>.",
+    "body": "titleaddon = {${1:titleaddon}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "translator",
+    "detail": "The translator(s) of the work.",
+    "body": "translator = {${1:translator}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "type",
+    "detail": "The type of a work.",
+    "body": "type = {${1:type}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "venue",
+    "detail": "The location of an event in a <@proceedings> entry.",
+    "body": "venue = {${1:venue}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "version",
+    "detail": "The revision number of a work.",
+    "body": "version = {${1:version}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "volume",
+    "detail": "The volume number of a series or periodical, as an integer.",
+    "body": "volume = {${1:volume}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "volumes",
+    "detail": "The total number of volumes of a series, as an integer.",
+    "body": "volumes = {${1:volumes}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "crossref",
+    "detail": "An entry key for the cross-referencing feature.",
+    "body": "crossref = {${1:crossref}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "entryset",
+    "detail": "A set of entry keys.",
+    "body": "entryset = {${1:entryset}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "gender",
+    "detail": "The gender of the author(s) or editor(s).",
+    "body": "gender = {${1:gender}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "langid",
+    "detail": "The language id of the entry.",
+    "body": "langid = {${1:langid}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "langidopts",
+    "detail": "Specific language options for the entry.",
+    "body": "langidopts = {${1:langidopts}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "ids",
+    "detail": "Aliases for the main citation key.",
+    "body": "ids = {${1:ids}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "indexsorttitle",
+    "detail": "The title used when sorting the index.",
+    "body": "indexsorttitle = {${1:indexsorttitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "keywords",
+    "detail": "A separated list of keywords.",
+    "body": "keywords = {${1:keywords}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "options",
+    "detail": "A separated list of entry options.",
+    "body": "options = {${1:options}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "presort",
+    "detail": "Used to modify the sorting order of the bibliography. (Takes precedence over sortkey.)",
+    "body": "presort = {${1:presort}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "related",
+    "detail": "Citation keys of other related entries.",
+    "body": "related = {${1:related}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "relatedoptions",
+    "detail": "Per-type options to set for a related entry.",
+    "body": "relatedoptions = {${1:relatedoptions}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "relatedtype",
+    "detail": "The type of relationship for entry in <related>.",
+    "body": "relatedtype = {${1:relatedtype}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "relatedstring",
+    "detail": "An override for the bibliography string from <relatedtype>.",
+    "body": "relatedstring = {${1:relatedstring}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "sortkey",
+    "detail": "Used to modify the sorting order of the bibliography.",
+    "body": "sortkey = {${1:sortkey}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "sortname",
+    "detail": "A name used to modify the sorting order of the bibliography.",
+    "body": "sortname = {${1:sortname}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "sortshorthand",
+    "detail": "Used to modify the sorting order of the list of shorthands.",
+    "body": "sortshorthand = {${1:sortshorthand}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "sorttitle",
+    "detail": "A title used to modify the sorting order of the bibliography.",
+    "body": "sorttitle = {${1:sorttitle}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "xdata",
+    "detail": "Inherits data from one or more specified entry keys.",
+    "body": "xdata = {${1:xdata}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "xref",
+    "detail": "Cross-references from one or more specified entry keys.",
+    "body": "xref = {${1:xref}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "address",
+    "detail": "An alias for <location>.",
+    "body": "address = {${1:address}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "annote",
+    "detail": "An alias for <annotation>.",
+    "body": "annote = {${1:annote}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "archiveprefix",
+    "detail": "An alias for <eprinttype>.",
+    "body": "archiveprefix = {${1:archiveprefix}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "journal",
+    "detail": "An alias for <journaltitle>.",
+    "body": "journal = {${1:journal}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "key",
+    "detail": "An alias for <sortkey>.",
+    "body": "key = {${1:key}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "pdf",
+    "detail": "An alias for <file>.",
+    "body": "pdf = {${1:pdf}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "primaryclass",
+    "detail": "An alias for <eprintclass>.",
+    "body": "primaryclass = {${1:primaryclass}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  },
+  {
+    "label": "school",
+    "detail": "An alias for <institution>.",
+    "body": "school = {${1:school}}${2:,}\n$0",
+    "context": "^\\s+(?P<replace>[A-Za-z]+)$"
+  }
+]

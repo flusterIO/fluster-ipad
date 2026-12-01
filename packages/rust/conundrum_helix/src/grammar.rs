@@ -1,0 +1,27 @@
+//! Tree-sitter grammars compiled into the library by build.rs.
+
+use std::ffi::c_void;
+use std::ptr::NonNull;
+use std::sync::Once;
+
+use tree_house::tree_sitter::Grammar;
+
+extern "C" {
+    fn tree_sitter_bibtex() -> *const c_void;
+}
+
+/// Registers every compiled-in grammar with Helix's loader. Safe to call repeatedly.
+pub(crate) fn register_static_grammars() {
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| {
+        // SAFETY: `tree_sitter_bibtex` is the language function of the grammar compiled by
+        // build.rs. It returns a pointer to a static `TSLanguage`.
+        let language = unsafe { tree_sitter_bibtex() };
+        if let Some(language) = NonNull::new(language as *mut c_void) {
+            // SAFETY: `Grammar` is `#[repr(transparent)]` over a non-null `TSLanguage` pointer
+            // (tree-house-bindings), which is exactly what we have here.
+            let grammar = unsafe { std::mem::transmute::<NonNull<c_void>, Grammar>(language) };
+            helix_loader::grammar::register_static_grammar("bibtex", grammar);
+        }
+    });
+}

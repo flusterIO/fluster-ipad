@@ -8,6 +8,13 @@ members = [
     "packages/rust/uniffi_bindgen",
     "packages/rust/fluster_desktop_fs/",
     "packages/rust/fluster_bibliography",
+    "packages/rust/conundrum_helix",
+]
+# Vendored sources used by conundrum_helix (Helix is its own workspace; the bibtex grammar repo is
+# only a source of grammars/bibtex). Keep them out of this workspace. They must not live inside a
+# member's directory: Cargo treats anything under an explicit member as part of it, ignoring `exclude`.
+exclude = [
+    "packages/rust/vendor",
 ]
 
 

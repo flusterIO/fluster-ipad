@@ -120,7 +120,11 @@ struct BibtexEditorWebview: View {
   @ViewBuilder
   private var editor: some View {
     if useGhosttyEditor {
-      ConundrumEditor(text: $ghosttyEditorText, language: .bib, syntaxHighlighting: true)
+      // Vim keymap → Helix. Basic and Emacs → the built-in editor.
+      ConundrumEditor(
+        text: $ghosttyEditorText, language: .bib, syntaxHighlighting: true,
+        vimMode: editorKeymap == .vim
+      )
         .onChange(of: ghosttyEditorText) { _, newValue in
           handleEditorChange(newValue: newValue)
         }

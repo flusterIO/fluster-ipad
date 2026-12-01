@@ -90,7 +90,7 @@ struct EditorSettingSectionView: View {
           SwitchGroup(
             isOn: $useGhosttyEditor, title: "Ghostty Editor (Experimental)",
             desc:
-              "Edit bibliography entries in the new Ghostty-based editor. It only supports the basic keymap for now, so the Vim and Emacs keymaps don't apply to it. Note editing is unchanged."
+              "Edit bibliography entries in the new Ghostty-based editor. With the Vim keymap it runs Helix, with BibLaTeX snippets; otherwise it uses the basic keymap. Note editing is unchanged."
           )
           .padding(.top)
         }

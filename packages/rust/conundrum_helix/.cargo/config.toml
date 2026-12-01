@@ -1,0 +1,2 @@
+# The HELIX_DISABLE_AUTO_GRAMMAR_BUILD setting lives in the repo root's .cargo/config.toml now that
+# this crate is a member of the root workspace. build.sh also exports it.

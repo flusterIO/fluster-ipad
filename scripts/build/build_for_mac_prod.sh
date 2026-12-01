@@ -15,6 +15,11 @@ pnpm copy:scss_input
 cd "$CONUNDRUM_MONOREPO_ROOT/packages/swift/conundrum_swift"
 pnpm build:macSwiftProd
 
+# Helix (ConundrumEditor vim mode): vendored Helix + patch, bib snippets, Rust -> Swift (release).
+bash "$FLUSTER_IOS_ROOT/scripts/helix/setup_helix.sh"
+node "$FLUSTER_IOS_ROOT/packages/rust/conundrum_helix/scripts/generate_bibtex_snippets.mjs"
+"$FLUSTER_IOS_ROOT/packages/rust/conundrum_helix/build.sh" package
+
 cd "$CONUNDRUM_MONOREPO_ROOT/packages/typescript/conundrum_ts"
 pnpm build:macProd
 cd "$CONUNDRUM_MONOREPO_ROOT/packages/rust/wasm/conundrum_wasm"

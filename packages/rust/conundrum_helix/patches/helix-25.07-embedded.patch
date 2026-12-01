@@ -1,0 +1,751 @@
+diff --git a/helix-core/src/completion.rs b/helix-core/src/completion.rs
+index 29c86b738..5963bc5dd 100644
+--- a/helix-core/src/completion.rs
++++ b/helix-core/src/completion.rs
+@@ -10,12 +10,26 @@ pub struct CompletionItem {
+     /// Containing Markdown
+     pub documentation: Option<String>,
+     pub provider: CompletionProvider,
++    /// When set, accepting the item expands this snippet (with tabstops) instead of applying
++    /// `transaction`.
++    pub snippet: Option<SnippetCompletion>,
++}
++
++/// A snippet attached to a non-LSP completion item.
++#[derive(Debug, PartialEq, Clone)]
++pub struct SnippetCompletion {
++    /// Snippet body in LSP snippet syntax, e.g. `author = {${1:name}},$0`.
++    pub body: String,
++    /// Number of characters before the cursor (the typed prefix) that the snippet replaces.
++    pub replace_len: usize,
+ }
+ 
+ #[derive(Debug, PartialEq, Eq, Hash, Clone, Copy)]
+ pub enum CompletionProvider {
+     Lsp(LanguageServerId),
+     Path,
++    /// Snippets registered through `helix_term::snippets`.
++    Snippet,
+ }
+ 
+ impl From<LanguageServerId> for CompletionProvider {
+diff --git a/helix-loader/src/grammar.rs b/helix-loader/src/grammar.rs
+index 362d3ba09..d3c8e545d 100644
+--- a/helix-loader/src/grammar.rs
++++ b/helix-loader/src/grammar.rs
+@@ -65,8 +65,30 @@ pub fn get_language(name: &str) -> Result<Option<Grammar>> {
+     unimplemented!()
+ }
+ 
++/// Grammars compiled into the host binary (registered by an embedding application, e.g. on iOS
++/// where grammars can't be loaded as dynamic libraries). Checked before the runtime directory.
++static STATIC_GRAMMARS: once_cell::sync::Lazy<
++    std::sync::RwLock<std::collections::HashMap<String, Grammar>>,
++> = once_cell::sync::Lazy::new(Default::default);
++
++/// Registers a grammar that is linked into the binary, so `get_language(name)` returns it
++/// without looking for `grammars/<name>.so`.
++pub fn register_static_grammar(name: &str, grammar: Grammar) {
++    STATIC_GRAMMARS
++        .write()
++        .unwrap_or_else(|poisoned| poisoned.into_inner())
++        .insert(name.to_owned(), grammar);
++}
++
+ #[cfg(not(target_arch = "wasm32"))]
+ pub fn get_language(name: &str) -> Result<Option<Grammar>> {
++    if let Some(grammar) = STATIC_GRAMMARS
++        .read()
++        .unwrap_or_else(|poisoned| poisoned.into_inner())
++        .get(name)
++    {
++        return Ok(Some(*grammar));
++    }
+     let mut rel_library_path = PathBuf::new().join("grammars").join(name);
+     rel_library_path.set_extension(DYLIB_EXTENSION);
+     let library_path = crate::runtime_file(&rel_library_path);
+diff --git a/helix-term/Cargo.toml b/helix-term/Cargo.toml
+index 5e4367f00..107ef5837 100644
+--- a/helix-term/Cargo.toml
++++ b/helix-term/Cargo.toml
+@@ -34,6 +34,8 @@ assets = [
+ default = ["git"]
+ unicode-lines = ["helix-core/unicode-lines", "helix-view/unicode-lines"]
+ integration = ["helix-event/integration_test"]
++# Run inside a host application (no TTY, no signal handlers, host-provided terminal backend).
++embedded = []
+ git = ["helix-vcs/git"]
+ 
+ [[bin]]
+@@ -84,6 +86,9 @@ url = "2.5.4"
+ # config
+ toml = "0.8"
+ 
++# user snippets (`snippets` module)
++regex = "1"
++
+ serde_json = "1.0"
+ serde = { version = "1.0", features = ["derive"] }
+ 
+diff --git a/helix-term/src/application.rs b/helix-term/src/application.rs
+index cf09aac0d..5190dfe0d 100644
+--- a/helix-term/src/application.rs
++++ b/helix-term/src/application.rs
+@@ -30,29 +30,33 @@
+ };
+ 
+ use log::{debug, error, info, warn};
+-#[cfg(not(feature = "integration"))]
++#[cfg(not(any(feature = "integration", feature = "embedded")))]
+ use std::io::stdout;
+ use std::{io::stdin, path::Path, sync::Arc};
+ 
+-#[cfg(not(windows))]
++#[cfg(not(any(windows, feature = "embedded")))]
+ use anyhow::Context;
+ use anyhow::Error;
+ 
+ use crossterm::{event::Event as CrosstermEvent, tty::IsTty};
+-#[cfg(not(windows))]
++#[cfg(not(any(windows, feature = "embedded")))]
+ use {signal_hook::consts::signal, signal_hook_tokio::Signals};
+-#[cfg(windows)]
++// Embedded: never install process-wide signal handlers inside a host application.
++#[cfg(any(windows, feature = "embedded"))]
+ type Signals = futures_util::stream::Empty<()>;
+ 
+-#[cfg(not(feature = "integration"))]
++#[cfg(not(any(feature = "integration", feature = "embedded")))]
+ use tui::backend::CrosstermBackend;
+ 
+ #[cfg(feature = "integration")]
+ use tui::backend::TestBackend;
+ 
+-#[cfg(not(feature = "integration"))]
++#[cfg(not(any(feature = "integration", feature = "embedded")))]
+ type TerminalBackend = CrosstermBackend<std::io::Stdout>;
+ 
++#[cfg(all(feature = "embedded", not(feature = "integration")))]
++pub type TerminalBackend = tui::backend::EmbeddedBackend;
++
+ #[cfg(feature = "integration")]
+ type TerminalBackend = TestBackend;
+ 
+@@ -93,22 +97,34 @@ fn setup_integration_logging() {
+ }
+ 
+ impl Application {
++    #[cfg(not(feature = "embedded"))]
+     pub fn new(args: Args, config: Config, lang_loader: syntax::Loader) -> Result<Self, Error> {
+         #[cfg(feature = "integration")]
+         setup_integration_logging();
+ 
+-        use helix_view::editor::Action;
+-
+-        let mut theme_parent_dirs = vec![helix_loader::config_dir()];
+-        theme_parent_dirs.extend(helix_loader::runtime_dirs().iter().cloned());
+-        let theme_loader = theme::Loader::new(&theme_parent_dirs);
+-
+         #[cfg(not(feature = "integration"))]
+         let backend = CrosstermBackend::new(stdout(), &config.editor);
+ 
+         #[cfg(feature = "integration")]
+         let backend = TestBackend::new(120, 150);
+ 
++        Self::new_with_backend(args, config, lang_loader, backend)
++    }
++
++    /// Creates the application around an existing terminal backend. Used to embed Helix in a
++    /// host application with the `embedded` feature.
++    pub fn new_with_backend(
++        args: Args,
++        config: Config,
++        lang_loader: syntax::Loader,
++        backend: TerminalBackend,
++    ) -> Result<Self, Error> {
++        use helix_view::editor::Action;
++
++        let mut theme_parent_dirs = vec![helix_loader::config_dir()];
++        theme_parent_dirs.extend(helix_loader::runtime_dirs().iter().cloned());
++        let theme_loader = theme::Loader::new(&theme_parent_dirs);
++
+         let terminal = Terminal::new(backend)?;
+         let area = terminal.size().expect("couldn't get terminal size");
+         let mut compositor = Compositor::new(area);
+@@ -214,7 +230,7 @@ pub fn new(args: Args, config: Config, lang_loader: syntax::Loader) -> Result<Se
+             } else {
+                 editor.new_file(Action::VerticalSplit);
+             }
+-        } else if stdin().is_tty() || cfg!(feature = "integration") {
++        } else if stdin().is_tty() || cfg!(feature = "integration") || cfg!(feature = "embedded") {
+             editor.new_file(Action::VerticalSplit);
+         } else {
+             editor
+@@ -222,9 +238,9 @@ pub fn new(args: Args, config: Config, lang_loader: syntax::Loader) -> Result<Se
+                 .unwrap_or_else(|_| editor.new_file(Action::VerticalSplit));
+         }
+ 
+-        #[cfg(windows)]
++        #[cfg(any(windows, feature = "embedded"))]
+         let signals = futures_util::stream::empty();
+-        #[cfg(not(windows))]
++        #[cfg(not(any(windows, feature = "embedded")))]
+         let signals = Signals::new([
+             signal::SIGTSTP,
+             signal::SIGCONT,
+@@ -460,13 +476,13 @@ fn load_configured_theme(editor: &mut Editor, config: &Config) {
+         editor.set_theme(theme);
+     }
+ 
+-    #[cfg(windows)]
+-    // no signal handling available on windows
++    #[cfg(any(windows, feature = "embedded"))]
++    // no signal handling available on windows (or when embedded)
+     pub async fn handle_signals(&mut self, _signal: ()) -> bool {
+         true
+     }
+ 
+-    #[cfg(not(windows))]
++    #[cfg(not(any(windows, feature = "embedded")))]
+     pub async fn handle_signals(&mut self, signal: i32) -> bool {
+         match signal {
+             signal::SIGTSTP => {
+@@ -1120,15 +1136,19 @@ pub async fn run<S>(&mut self, input_stream: &mut S) -> Result<i32, Error>
+     {
+         self.claim_term().await?;
+ 
+-        // Exit the alternate screen and disable raw mode before panicking
+-        let hook = std::panic::take_hook();
+-        std::panic::set_hook(Box::new(move |info| {
+-            // We can't handle errors properly inside this closure.  And it's
+-            // probably not a good idea to `unwrap()` inside a panic handler.
+-            // So we just ignore the `Result`.
+-            let _ = TerminalBackend::force_restore();
+-            hook(info);
+-        }));
++        // Exit the alternate screen and disable raw mode before panicking.
++        // Embedded: the panic hook is process-wide and belongs to the host application.
++        #[cfg(not(feature = "embedded"))]
++        {
++            let hook = std::panic::take_hook();
++            std::panic::set_hook(Box::new(move |info| {
++                // We can't handle errors properly inside this closure.  And it's
++                // probably not a good idea to `unwrap()` inside a panic handler.
++                // So we just ignore the `Result`.
++                let _ = TerminalBackend::force_restore();
++                hook(info);
++            }));
++        }
+ 
+         self.event_loop(input_stream).await;
+ 
+diff --git a/helix-term/src/handlers/completion.rs b/helix-term/src/handlers/completion.rs
+index 5017399bd..b3a9904ab 100644
+--- a/helix-term/src/handlers/completion.rs
++++ b/helix-term/src/handlers/completion.rs
+@@ -30,6 +30,7 @@
+ mod path;
+ mod request;
+ mod resolve;
++mod snippet;
+ 
+ async fn handle_response(
+     requests: &mut JoinSet<CompletionResponse>,
+diff --git a/helix-term/src/handlers/completion/path.rs b/helix-term/src/handlers/completion/path.rs
+index c2ffa5efa..873f0118d 100644
+--- a/helix-term/src/handlers/completion/path.rs
++++ b/helix-term/src/handlers/completion/path.rs
+@@ -115,6 +115,7 @@ pub(crate) fn path_completion(
+                     transaction,
+                     documentation: Some(documentation),
+                     provider: CompletionProvider::Path,
++                    snippet: None,
+                 }))
+             })
+             .collect();
+diff --git a/helix-term/src/handlers/completion/request.rs b/helix-term/src/handlers/completion/request.rs
+index 51a3129a8..266417925 100644
+--- a/helix-term/src/handlers/completion/request.rs
++++ b/helix-term/src/handlers/completion/request.rs
+@@ -21,6 +21,7 @@
+ use crate::config::Config;
+ use crate::handlers::completion::item::CompletionResponse;
+ use crate::handlers::completion::path::path_completion;
++use crate::handlers::completion::snippet::snippet_completion;
+ use crate::handlers::completion::{
+     handle_response, replace_completions, show_completion, CompletionItems,
+ };
+@@ -238,6 +239,11 @@ fn request_completions(
+             savepoint.clone(),
+         ));
+     }
++    if let Some(snippet_completion_request) =
++        snippet_completion(doc.selection(view.id).clone(), doc, savepoint.clone())
++    {
++        requests.spawn_blocking(snippet_completion_request);
++    }
+     if let Some(path_completion_request) = path_completion(
+         doc.selection(view.id).clone(),
+         doc,
+diff --git a/helix-term/src/lib.rs b/helix-term/src/lib.rs
+index 75b67479b..f9d9040a9 100644
+--- a/helix-term/src/lib.rs
++++ b/helix-term/src/lib.rs
+@@ -10,6 +10,7 @@
+ pub mod health;
+ pub mod job;
+ pub mod keymap;
++pub mod snippets;
+ pub mod ui;
+ 
+ use std::path::Path;
+diff --git a/helix-term/src/ui/completion.rs b/helix-term/src/ui/completion.rs
+index e17762bfc..3b3ac5a19 100644
+--- a/helix-term/src/ui/completion.rs
++++ b/helix-term/src/ui/completion.rs
+@@ -193,8 +193,10 @@ macro_rules! language_server {
+                             );
+                             doc.apply_temporary(&transaction, view.id)
+                         }
+-                        CompletionItem::Other(core::CompletionItem { transaction, .. }) => {
+-                            doc.apply_temporary(transaction, view.id)
++                        CompletionItem::Other(item) => {
++                            let (transaction, _) =
++                                other_item_to_transaction(doc, view.id, item, replace_mode);
++                            doc.apply_temporary(&transaction, view.id)
+                         }
+                     };
+                 }
+@@ -245,8 +247,10 @@ macro_rules! language_server {
+                                 snippet,
+                             )
+                         }
+-                        CompletionItem::Other(core::CompletionItem { transaction, .. }) => {
+-                            (transaction, None, None)
++                        CompletionItem::Other(item) => {
++                            let (transaction, snippet) =
++                                other_item_to_transaction(doc, view.id, &item, replace_mode);
++                            (transaction, None, snippet)
+                         }
+                     };
+ 
+@@ -579,6 +583,32 @@ fn render(&mut self, area: Rect, surface: &mut Surface, cx: &mut Context) {
+         markdown_doc.render(doc_area, surface, cx);
+     }
+ }
++/// Builds the transaction for a non-LSP item, expanding its snippet (if any) through the same
++/// snippet engine LSP completions use, so tabstops work identically.
++fn other_item_to_transaction(
++    doc: &Document,
++    view_id: ViewId,
++    item: &core::CompletionItem,
++    replace_mode: bool,
++) -> (Transaction, Option<RenderedSnippet>) {
++    let Some(snippet_completion) = &item.snippet else {
++        return (item.transaction.clone(), None);
++    };
++    let Ok(snippet) = Snippet::parse(&snippet_completion.body) else {
++        log::error!("Failed to parse snippet: {:?}", snippet_completion.body);
++        return (item.transaction.clone(), None);
++    };
++    let (transaction, snippet) = util::generate_transaction_from_snippet(
++        doc.text(),
++        doc.selection(view_id),
++        Some((-(snippet_completion.replace_len as i128), 0)),
++        replace_mode,
++        snippet,
++        &mut doc.snippet_ctx(),
++    );
++    (transaction, Some(snippet))
++}
++
+ fn lsp_item_to_transaction(
+     doc: &Document,
+     view_id: ViewId,
+diff --git a/helix-tui/src/backend/mod.rs b/helix-tui/src/backend/mod.rs
+index d8b0555cb..4305deafd 100644
+--- a/helix-tui/src/backend/mod.rs
++++ b/helix-tui/src/backend/mod.rs
+@@ -10,6 +10,10 @@
+ mod crossterm;
+ #[cfg(feature = "crossterm")]
+ pub use self::crossterm::CrosstermBackend;
++#[cfg(feature = "crossterm")]
++mod embedded;
++#[cfg(feature = "crossterm")]
++pub use self::embedded::{EmbeddedBackend, EmbeddedTerminal, EmbeddedWriter};
+ 
+ mod test;
+ pub use self::test::TestBackend;
+diff --git a/helix-view/src/clipboard.rs b/helix-view/src/clipboard.rs
+index 1cf633487..450d09f9a 100644
+--- a/helix-view/src/clipboard.rs
++++ b/helix-view/src/clipboard.rs
+@@ -33,6 +33,8 @@ pub enum ClipboardError {
+ 
+ #[cfg(not(target_arch = "wasm32"))]
+ pub use external::ClipboardProvider;
++#[cfg(not(target_arch = "wasm32"))]
++pub use external::{set_embedded_clipboard, EmbeddedClipboard};
+ #[cfg(target_arch = "wasm32")]
+ pub use noop::ClipboardProvider;
+ 
+@@ -67,6 +69,28 @@ pub fn set_contents(&self, _content: &str, _clipboard_type: ClipboardType) -> Re
+ mod external {
+     use super::*;
+ 
++    /// Clipboard access supplied by an application that embeds Helix (the `embedded` provider).
++    pub trait EmbeddedClipboard: Send + Sync {
++        fn get_contents(&self) -> Option<String>;
++        fn set_contents(&self, content: &str);
++    }
++
++    static EMBEDDED_CLIPBOARD: std::sync::RwLock<Option<std::sync::Arc<dyn EmbeddedClipboard>>> =
++        std::sync::RwLock::new(None);
++
++    pub fn set_embedded_clipboard(clipboard: Option<std::sync::Arc<dyn EmbeddedClipboard>>) {
++        *EMBEDDED_CLIPBOARD
++            .write()
++            .unwrap_or_else(|poisoned| poisoned.into_inner()) = clipboard;
++    }
++
++    fn embedded_clipboard() -> Option<std::sync::Arc<dyn EmbeddedClipboard>> {
++        EMBEDDED_CLIPBOARD
++            .read()
++            .unwrap_or_else(|poisoned| poisoned.into_inner())
++            .clone()
++    }
++
+     #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+     pub struct Command {
+         command: Cow<'static, str>,
+@@ -99,6 +123,8 @@ pub enum ClipboardProvider {
+         #[cfg(feature = "term")]
+         Termcode,
+         Custom(CommandProvider),
++        /// Provided by the embedding application through [`set_embedded_clipboard`].
++        Embedded,
+         None,
+     }
+ 
+@@ -204,6 +230,7 @@ fn builtin_name<'a>(
+                     "custom ({}+{})",
+                     command_provider.yank.command, command_provider.paste.command
+                 )),
++                Self::Embedded => "embedded".into(),
+                 Self::None => "none".into(),
+             }
+         }
+@@ -250,6 +277,12 @@ fn yank_from_builtin(
+                     execute_command(&command_provider.yank, None, true)?
+                         .ok_or(ClipboardError::MissingStdout)
+                 }
++                Self::Embedded => match clipboard_type {
++                    ClipboardType::Clipboard => embedded_clipboard()
++                        .and_then(|clipboard| clipboard.get_contents())
++                        .ok_or(ClipboardError::MissingStdout),
++                    ClipboardType::Selection => Ok(String::new()),
++                },
+                 Self::None => Err(ClipboardError::ReadingNotSupported),
+             }
+         }
+@@ -310,6 +343,14 @@ fn paste_to_builtin(
+                         }
+                     }
+                 },
++                Self::Embedded => {
++                    if let (ClipboardType::Clipboard, Some(clipboard)) =
++                        (clipboard_type, embedded_clipboard())
++                    {
++                        clipboard.set_contents(content);
++                    }
++                    Ok(())
++                }
+                 Self::None => Ok(()),
+             }
+         }
+--- /dev/null
++++ b/helix-tui/src/backend/embedded.rs
+@@ -0,0 +1,166 @@
++//! A terminal backend for embedding Helix inside another application.
++//!
++//! Instead of talking to a TTY, output is collected into a buffer and handed to an
++//! [`EmbeddedTerminal`] on every flush, and the terminal size is reported by the host.
++//! Rendering itself reuses [`CrosstermBackend`]'s ANSI encoding.
++//!
++//! Added for the Fluster `conundrum_helix` integration (not part of upstream Helix).
++
++use std::io::{self, Write};
++use std::sync::Arc;
++
++use crossterm::{
++    event::{
++        DisableBracketedPaste, DisableFocusChange, DisableMouseCapture, EnableBracketedPaste,
++        EnableFocusChange, EnableMouseCapture, KeyboardEnhancementFlags,
++        PopKeyboardEnhancementFlags, PushKeyboardEnhancementFlags,
++    },
++    execute,
++    terminal::{self, Clear, ClearType},
++};
++use helix_view::{
++    editor::Config as EditorConfig,
++    graphics::{CursorKind, Rect},
++};
++
++use crate::{
++    backend::{Backend, CrosstermBackend},
++    buffer::Cell,
++    terminal::Config,
++};
++
++/// The host side of an embedded terminal.
++pub trait EmbeddedTerminal: Send + Sync {
++    /// Receives a chunk of VT output (one frame or one control sequence batch).
++    fn write(&self, bytes: &[u8]);
++    /// The current grid size as `(columns, rows)`.
++    fn size(&self) -> (u16, u16);
++}
++
++/// Buffers writes and hands them to the host on `flush`.
++pub struct EmbeddedWriter {
++    buffer: Vec<u8>,
++    terminal: Arc<dyn EmbeddedTerminal>,
++}
++
++impl Write for EmbeddedWriter {
++    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
++        self.buffer.extend_from_slice(buf);
++        Ok(buf.len())
++    }
++
++    fn flush(&mut self) -> io::Result<()> {
++        if !self.buffer.is_empty() {
++            self.terminal.write(&self.buffer);
++            self.buffer.clear();
++        }
++        Ok(())
++    }
++}
++
++pub struct EmbeddedBackend {
++    inner: CrosstermBackend<EmbeddedWriter>,
++    terminal: Arc<dyn EmbeddedTerminal>,
++    mouse_capture_enabled: bool,
++}
++
++impl EmbeddedBackend {
++    pub fn new(terminal: Arc<dyn EmbeddedTerminal>, config: &EditorConfig) -> Self {
++        let writer = EmbeddedWriter {
++            buffer: Vec::with_capacity(64 * 1024),
++            terminal: terminal.clone(),
++        };
++        Self {
++            inner: CrosstermBackend::new(writer, config),
++            terminal,
++            mouse_capture_enabled: false,
++        }
++    }
++}
++
++impl Backend for EmbeddedBackend {
++    fn claim(&mut self, config: Config) -> io::Result<()> {
++        // No raw mode or TTY queries here: the host terminal (Ghostty) is already set up for us.
++        execute!(
++            self.inner,
++            terminal::EnterAlternateScreen,
++            EnableFocusChange,
++            EnableBracketedPaste,
++            // The host understands the kitty protocol, so Escape and Alt combinations are unambiguous.
++            PushKeyboardEnhancementFlags(KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES),
++            Clear(ClearType::All)
++        )?;
++        if config.enable_mouse_capture {
++            execute!(self.inner, EnableMouseCapture)?;
++            self.mouse_capture_enabled = true;
++        }
++        Ok(())
++    }
++
++    fn reconfigure(&mut self, config: Config) -> io::Result<()> {
++        if self.mouse_capture_enabled != config.enable_mouse_capture {
++            if config.enable_mouse_capture {
++                execute!(self.inner, EnableMouseCapture)?;
++            } else {
++                execute!(self.inner, DisableMouseCapture)?;
++            }
++            self.mouse_capture_enabled = config.enable_mouse_capture;
++        }
++        Ok(())
++    }
++
++    fn restore(&mut self, _config: Config) -> io::Result<()> {
++        self.inner.write_all(b"\x1B[0 q")?;
++        if self.mouse_capture_enabled {
++            execute!(self.inner, DisableMouseCapture)?;
++            self.mouse_capture_enabled = false;
++        }
++        execute!(
++            self.inner,
++            PopKeyboardEnhancementFlags,
++            DisableBracketedPaste,
++            DisableFocusChange,
++            terminal::LeaveAlternateScreen
++        )
++    }
++
++    fn force_restore() -> io::Result<()> {
++        Ok(())
++    }
++
++    fn draw<'a, I>(&mut self, content: I) -> io::Result<()>
++    where
++        I: Iterator<Item = (u16, u16, &'a Cell)>,
++    {
++        self.inner.draw(content)
++    }
++
++    fn hide_cursor(&mut self) -> io::Result<()> {
++        self.inner.hide_cursor()
++    }
++
++    fn show_cursor(&mut self, kind: CursorKind) -> io::Result<()> {
++        self.inner.show_cursor(kind)
++    }
++
++    fn get_cursor(&mut self) -> io::Result<(u16, u16)> {
++        Ok((0, 0))
++    }
++
++    fn set_cursor(&mut self, x: u16, y: u16) -> io::Result<()> {
++        self.inner.set_cursor(x, y)
++    }
++
++    fn clear(&mut self) -> io::Result<()> {
++        self.inner.clear()
++    }
++
++    fn size(&self) -> io::Result<Rect> {
++        let (width, height) = self.terminal.size();
++        Ok(Rect::new(0, 0, width.max(1), height.max(1)))
++    }
++
++    fn flush(&mut self) -> io::Result<()> {
++        Backend::flush(&mut self.inner)
++    }
++}
+--- /dev/null
++++ b/helix-term/src/snippets.rs
+@@ -0,0 +1,47 @@
++//! User-defined snippets, offered by the built-in `snippet` completion source and expanded with
++//! Helix's snippet engine (tabstops, placeholders, choices).
++//!
++//! Snippets are registered per language id (as in `languages.toml`) by the embedding application.
++//! Added for the Fluster `conundrum_helix` integration (not part of upstream Helix).
++
++use std::collections::HashMap;
++use std::sync::{Arc, RwLock};
++
++use once_cell::sync::Lazy;
++use regex::Regex;
++
++/// One snippet.
++#[derive(Debug, Clone)]
++pub struct UserSnippet {
++    /// Shown in the completion menu and used for fuzzy filtering, e.g. `@article`.
++    pub label: String,
++    /// Short description shown next to the label.
++    pub detail: String,
++    /// Body in LSP snippet syntax, e.g. `author = {${1:name}},$0`.
++    pub body: String,
++    /// Must match the text between the start of the line and the cursor for the snippet to be
++    /// offered. The named group `replace` (or nothing) marks the typed text the snippet replaces,
++    /// e.g. `(?P<replace>@[A-Za-z]*)$`.
++    pub context: Regex,
++}
++
++static SNIPPETS: Lazy<RwLock<HashMap<String, Arc<Vec<UserSnippet>>>>> =
++    Lazy::new(Default::default);
++
++/// Replaces the snippets for a language id.
++pub fn set_snippets(language_id: &str, snippets: Vec<UserSnippet>) {
++    SNIPPETS
++        .write()
++        .unwrap_or_else(|poisoned| poisoned.into_inner())
++        .insert(language_id.to_owned(), Arc::new(snippets));
++}
++
++/// The snippets registered for a language id, if any.
++pub fn snippets_for(language_id: &str) -> Option<Arc<Vec<UserSnippet>>> {
++    SNIPPETS
++        .read()
++        .unwrap_or_else(|poisoned| poisoned.into_inner())
++        .get(language_id)
++        .filter(|snippets| !snippets.is_empty())
++        .cloned()
++}
+--- /dev/null
++++ b/helix-term/src/handlers/completion/snippet.rs
+@@ -0,0 +1,63 @@
++//! Completion source for snippets registered through [`crate::snippets`].
++
++use std::borrow::Cow;
++use std::sync::Arc;
++
++use helix_core::completion::{CompletionProvider, SnippetCompletion};
++use helix_core::{self as core, Selection, Transaction};
++use helix_view::{document::SavePoint, handlers::completion::ResponseContext, Document};
++
++use crate::handlers::completion::{item::CompletionResponse, CompletionItem, CompletionItems};
++
++pub(crate) fn snippet_completion(
++    selection: Selection,
++    doc: &Document,
++    savepoint: Arc<SavePoint>,
++) -> Option<impl FnOnce() -> CompletionResponse> {
++    let snippets = crate::snippets::snippets_for(doc.language_name()?)?;
++
++    let text = doc.text().clone();
++    let cursor = selection.primary().cursor(text.slice(..));
++    let line_start = text.line_to_char(text.char_to_line(cursor));
++    let before_cursor = text.slice(line_start..cursor).to_string();
++
++    // Sort after LSP completions, like path completions.
++    const PRIORITY: i8 = 1;
++    let future = move || {
++        let items: Vec<_> = snippets
++            .iter()
++            .filter_map(|snippet| {
++                let captures = snippet.context.captures(&before_cursor)?;
++                let replace_len = captures
++                    .name("replace")
++                    .map(|typed| typed.as_str().chars().count())
++                    .unwrap_or(0);
++                Some(CompletionItem::Other(core::CompletionItem {
++                    // Only used if the snippet fails to parse: leave the document unchanged.
++                    transaction: Transaction::new(&text),
++                    label: Cow::Owned(snippet.label.clone()),
++                    kind: Cow::Borrowed("snippet"),
++                    documentation: Some(format!(
++                        "{}\n\n```\n{}\n```",
++                        snippet.detail, snippet.body
++                    )),
++                    provider: CompletionProvider::Snippet,
++                    snippet: Some(SnippetCompletion {
++                        body: snippet.body.clone(),
++                        replace_len,
++                    }),
++                }))
++            })
++            .collect();
++        CompletionResponse {
++            items: CompletionItems::Other(items),
++            provider: CompletionProvider::Snippet,
++            context: ResponseContext {
++                is_incomplete: false,
++                priority: PRIORITY,
++                savepoint,
++            },
++        }
++    };
++    Some(future)
++}

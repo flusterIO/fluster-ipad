@@ -1,0 +1,4 @@
+[env]
+# helix-term's build script (packages/rust/vendor/helix) would otherwise clone and
+# compile every tree-sitter grammar. conundrum_helix compiles the grammars it needs in build.rs.
+HELIX_DISABLE_AUTO_GRAMMAR_BUILD = "1"

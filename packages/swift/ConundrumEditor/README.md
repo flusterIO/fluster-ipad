@@ -62,40 +62,18 @@ TerminalInputDecoder → EditorInputHandler → EditorEngine → renderFrame()
 * `InMemoryTerminalViewport`'s fields aren't documented upstream. The bridge reads `columns`/`rows` in one
   place (`ghostty_editor_bridge.swift`); adjust it there if the names differ.
 
-## Vim mode: plan (not implemented)
+## Vim mode (Helix)
 
-Vim mode will come from **Neovim**, not from a hand-written keymap. Helix was considered too.
+`vimMode: true` swaps the built-in editor for [Helix](https://helix-editor.com), running in-process
+through `packages/rust/conundrum_helix` (Rust, exposed with uniffi as `ConundrumHelix`). The Ghostty
+surface, input decoding and the `text` binding work the same way; Helix renders and edits.
 
-Why Neovim over Helix:
+* Works on macOS and iPadOS: no child process, no PTY. Grammars are compiled in.
+* Helix's keymap is Kakoune-style (selection first) rather than vim's. `helixConfiguration` takes a
+  Helix `config.toml`, so a more vim-like `[keys]` section can be passed later.
+* BibLaTeX snippets (the same set as the CodeMirror editor) expand with Tab-navigable placeholders.
+* Yank/paste use the system pasteboard. `:q` restarts the editor with the current text.
+* Requires the generated package: run `packages/rust/conundrum_helix/build.sh package` (the
+  `scripts/build/build_for_*.sh` scripts do this) before building the app.
 
-1. **It has an embedding API.** `nvim --embed` speaks msgpack-RPC. `nvim_buf_attach` streams every buffer
-   change, which is exactly the "keep `text` in sync" contract, and `nvim_input` takes keys. Helix has no
-   embedding or RPC interface. Getting its text out would mean scraping its screen or saving to disk.
-2. **It's actual vim.** Helix is modal but selection-first (Kakoune-style), so vim muscle memory doesn't carry over.
-3. **It's proven in Swift on macOS.** VimR's `NvimView` SwiftPM module bundles the `nvim` binary and runtime files.
-4. Neovim isn't a Lua library. It's a C program with an embedded Lua runtime. We'd run it with `--clean` so
-   no user config or plugins are needed.
-
-How it plugs in (behind a `vimMode: Bool` on the view):
-
-* A `NeovimBackend` replaces `EditorEngine` for that view. Ghostty's input still goes through
-  `TerminalInputDecoder`, and the resulting events are translated to Neovim key notation (`<C-x>`,
-  `<Esc>`, `<Up>`) for `nvim_input`.
-* `nvim_buf_attach` `on_lines` events update the text, and the binding is published exactly as today.
-* For drawing, either:
-  * (a) attach as a UI (`nvim_ui_attach` with `ext_linegrid`) and convert `grid_line` events into VT
-    output for the same in-memory session, or
-  * (b) on macOS, run Neovim's own TUI on a PTY and pipe the PTY bytes into the session, with a second RPC
-    connection (`--listen`) just for `nvim_buf_attach`. Option (b) is less code, but (a) is the only one
-    that also works on iPad.
-* Highlighting in vim mode comes from Neovim (its bundled `bib` syntax, or a tree-sitter parser).
-
-Platform reality:
-
-* **macOS:** bundle `nvim` and its runtime in the app as a signed helper and launch it as a child process.
-  The sandbox allows this for executables inside the app bundle.
-* **iPadOS:** apps can't launch child processes, so Neovim would have to run in-process, linked as
-  `libnvim`. That's a porting job: the libuv loop runs on its own thread, there's one instance per
-  process because of global state, and `exit()` paths have to be trapped. Helix would hit the same wall,
-  plus it loads tree-sitter grammars as dynamic libraries. Ship macOS first and keep vim mode off on iPad
-  until the in-process build is proven.
+See `packages/rust/conundrum_helix/README.md` for details.
