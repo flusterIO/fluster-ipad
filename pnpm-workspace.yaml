@@ -34,4 +34,4 @@ overrides:
   # "typescript": "*" now resolves to TypeScript 7 (the native compiler), which has no
   # JavaScript API; vite-plugin-dts, Next.js and typescript-eslint need one. The native
   # compiler stays available as @typescript/native.
-  "typescript": '*'
+  "typescript": "npm:@typescript/typescript6@6.0.2"

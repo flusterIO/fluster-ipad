@@ -28,7 +28,7 @@
         "@lezer/common": "^1.0.0",
         "@lezer/generator": "1.8.0",
         "@lezer/markdown": "^1.0.0",
-        "typescript": "*",
+        "typescript": "npm:@typescript/typescript6@6.0.2",
         "@typescript/native": "npm:typescript@7.0.2"
     },
     "peerDependencies": {

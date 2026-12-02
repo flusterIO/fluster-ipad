@@ -57,6 +57,16 @@ const config = {
   },
   versionGroups: [
     {
+      // "typescript": "*" resolves to TypeScript 7 (the native compiler), which has no
+      // JavaScript API; vite-plugin-dts, Next.js and typescript-eslint need one. Exact
+      // version, so the "exact version numbers" rule above leaves it alone. TS 7 stays
+      // available as @typescript/native.
+      dependencies: ["typescript"],
+      packages: ["**"],
+      pinVersion: "npm:@typescript/typescript6@6.0.2",
+      label: "Pin typescript to 6 (TS 7 has no JS API)",
+    },
+    {
       label: "Ignore local pnpm links and workspace protocols",
       dependencies: ["@conundrum/ts", "@conundrum/*"],
       specifierTypes: ["link"],

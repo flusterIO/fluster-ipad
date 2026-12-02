@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  typescript: npm:@typescript/typescript6@^6.0.2
+  typescript: npm:@typescript/typescript6@6.0.2
 
 importers:
 
@@ -136,7 +136,7 @@ importers:
         specifier: 2.9.16
         version: 2.9.16
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       typescript-eslint:
         specifier: 8.63.0
@@ -186,9 +186,6 @@ importers:
       '@conundrum/web-assets':
         specifier: latest
         version: 0.0.1
-      '@fluster/wasm':
-        specifier: workspace:*
-        version: link:../../packages/rust/wasm/fluster_wasm
       '@fluster/webview_utils':
         specifier: workspace:*
         version: link:../../packages/webview_utils
@@ -506,7 +503,7 @@ importers:
         specifier: 1.0.7
         version: 1.0.7(tailwindcss@4.2.1)
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       wireit:
         specifier: 0.14.12
@@ -532,7 +529,7 @@ importers:
         specifier: 10.9.2
         version: 10.9.2(@swc/core@1.15.18(@swc/helpers@0.5.18))(@swc/wasm@1.15.18)(@types/node@24.10.1)(@typescript/typescript6@6.0.2)
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       webpack:
         specifier: 5.105.4
@@ -626,7 +623,7 @@ importers:
         specifier: 2.8.1
         version: 2.8.1
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
 
   packages/typescript/fluster_dev_scripts:
@@ -687,7 +684,7 @@ importers:
         specifier: npm:typescript@7.0.2
         version: typescript@7.0.2
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
 
   packages/webview_utils:
@@ -1105,7 +1102,7 @@ importers:
         specifier: 1.89.0
         version: 1.89.0
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       typescript-eslint:
         specifier: 8.63.0
@@ -1169,7 +1166,7 @@ importers:
         specifier: 16.5.0
         version: 16.5.0
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       typescript-eslint:
         specifier: 8.63.0
@@ -1239,7 +1236,7 @@ importers:
         specifier: 16.5.0
         version: 16.5.0
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       typescript-eslint:
         specifier: 8.63.0
@@ -1312,7 +1309,7 @@ importers:
         specifier: 16.5.0
         version: 16.5.0
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       typescript-eslint:
         specifier: 8.63.0
@@ -1391,7 +1388,7 @@ importers:
         specifier: 1.89.0
         version: 1.89.0
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       typescript-eslint:
         specifier: 8.63.0
@@ -1479,7 +1476,7 @@ importers:
         specifier: 1.89.0
         version: 1.89.0
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       typescript-eslint:
         specifier: 8.63.0
@@ -1549,7 +1546,7 @@ importers:
         specifier: 16.5.0
         version: 16.5.0
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       typescript-eslint:
         specifier: 8.63.0
@@ -1616,7 +1613,7 @@ importers:
         specifier: 16.5.0
         version: 16.5.0
       typescript:
-        specifier: npm:@typescript/typescript6@^6.0.2
+        specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       typescript-eslint:
         specifier: 8.63.0

@@ -265,3 +265,4 @@ packages/rust/conundrum_db/tests/seed_questions.json
 packages/rust/vendor/
 packages/rust/conundrum_helix/ConundrumHelix
 packages/rust/conundrum_helix/build.log
+.vercel
