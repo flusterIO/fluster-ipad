@@ -30,8 +30,6 @@ packages:
   - packages/rust/conundrum_swift
   - packages/rust/conundrum_frontend
 
-overrides:
-  # "typescript": "*" now resolves to TypeScript 7 (the native compiler), which has no
-  # JavaScript API; vite-plugin-dts, Next.js and typescript-eslint need one. The native
-  # compiler stays available as @typescript/native.
-  "typescript": "npm:@typescript/typescript6@6.0.2"
+# Overrides live in the root package.json ("pnpm.overrides"), not here: Vercel installs
+# existing projects with pnpm 9, which ignores overrides in this file and then refuses the
+# lockfile (ERR_PNPM_LOCKFILE_CONFIG_MISMATCH). pnpm 9 and 10 both read package.json.
