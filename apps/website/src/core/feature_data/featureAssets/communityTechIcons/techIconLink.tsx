@@ -33,7 +33,7 @@ export type TechIconType =
     | "google"
     | "latex"
     | "shad"
-    | "mdx";
+    | "cdrm";
 
 const icons: { [k in TechIconType]: typeof cssIcon } = {
     next: nextIcon,
@@ -48,7 +48,7 @@ const icons: { [k in TechIconType]: typeof cssIcon } = {
     google: googleIcon,
     googleCalendar: googleCalIcon,
     latex: latexIcon,
-    mdx: mdxIcon,
+    cdrm: "/assets/logo/conundrum/conundrum_app_icon.svg",
     shad: shadIcon,
 };
 
@@ -63,7 +63,7 @@ const alt: { [k in TechIconType]: typeof cssIcon } = {
     redux: "Redux",
     jupyter: "Jupyter",
     latex: "Latex",
-    mdx: "MDX",
+    cdrm: "Conundrum",
     google: "Google",
     googleCalendar: "Google Calendar",
     shad: "shadcn",
@@ -85,7 +85,7 @@ const docs: { [k in TechIconType]: string } = {
         "https://developers.google.com/identity/protocols/oauth://developers.google.com/identity/protocols/oauth2/",
     latex:
         "https://www.latex-project.org/help/documentation://www.latex-project.org/help/documentation/",
-    mdx: "https://mdxjs.com/docs://mdxjs.com/docs/",
+    cdrm: "/blog/by_path/conundrum/syntax",
     shad: "https://ui.shadcn.com/docs",
 };
 
@@ -107,7 +107,7 @@ export const TechIconLink = ({
             href={docs[icon]}
             className={clsx(
                 "relative tech-icon-link max-w-[80px] max-h-[80px]",
-                className
+                className,
             )}
             initial="hide"
             animate={show ? "show" : "hide"}
@@ -126,7 +126,7 @@ export const TechIconLink = ({
                 },
             }}
         >
-            <Image src={icons[icon]} alt={alt[icon]} />
+            <Image src={icons[icon]} alt={alt[icon]} width={120} height={120} />
         </motion.a>
     );
 };

@@ -38,7 +38,7 @@ export const integrationsFeature: FeaturedContainerPropsRequired = {
                         "w-full px-8 flex flex-row items-center justify-center mt-4 md:mt-0",
                         orientation === "rtl"
                             ? "justify-start md:justify-end"
-                            : "justify-start"
+                            : "justify-start",
                     )}
                 >
                     <Link href="/coming_soon" className={buttonVariants()}>
@@ -61,7 +61,7 @@ export const integrationsFeature: FeaturedContainerPropsRequired = {
                     show={isInView}
                     index={2}
                     className={techIconClasses}
-                    icon="mdx"
+                    icon="cdrm"
                 />
                 <TechIconLink
                     show={isInView}
