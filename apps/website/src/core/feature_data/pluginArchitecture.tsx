@@ -1,33 +1,25 @@
-import Link from "next/link";
 import { TechIconLink } from "./featureAssets/communityTechIcons/techIconLink";
 import clsx from "clsx";
 import { type FeaturedContainerPropsRequired } from "#/features/landing_page/sections/feature_section/types";
-import Image from "next/image";
 
 export const techIconClasses = "max-w-[20%] h-auto";
 
 export const pluginArchitectureFeature: FeaturedContainerPropsRequired = {
     title: (
-        <>
-            <Image
-                src="/assets/logo/conundrum/conundrum_mid_light.svg"
-                width={200}
-                height={220}
-                alt="Conundrum Logo"
-                className="inline ml-1"
-            />
-        </>
+        <div>
+            All about the <span className="italic font-serif">vibes</span>
+        </div>
     ),
-    label: "For those that expect more",
+    label: "Built to be built upon",
     desc: () => {
         return (
             <span>
-                Fluster is powered by Conundrum, a Rust powered superset of markdown
-                with a syntax designed after mdx.
+                Conundrum is shipping an extensible set of starter applications, built
+                to be built by you. With a shared data architecture that stays on your
+                machine, you're free to choose an application that suites you best.{" "}
                 <br />
-                Conundrum features a very intentional context per token that is
-                unrivaled by other formats, making this the ideal language for the AI
-                era.
+                If one doesn't exist,{" "}
+                <span className="italic font-serif">build it</span>.
             </span>
         );
     },
