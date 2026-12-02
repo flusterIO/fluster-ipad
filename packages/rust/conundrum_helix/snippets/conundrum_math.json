@@ -1,0 +1,1168 @@
+[
+  {
+    "label": "\\alpha",
+    "detail": "Greek lower",
+    "body": "\\\\alpha$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\beta",
+    "detail": "Greek lower",
+    "body": "\\\\beta$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\gamma",
+    "detail": "Greek lower",
+    "body": "\\\\gamma$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\delta",
+    "detail": "Greek lower",
+    "body": "\\\\delta$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\epsilon",
+    "detail": "Greek lower",
+    "body": "\\\\epsilon$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\zeta",
+    "detail": "Greek lower",
+    "body": "\\\\zeta$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\eta",
+    "detail": "Greek lower",
+    "body": "\\\\eta$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\theta",
+    "detail": "Greek lower",
+    "body": "\\\\theta$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\iota",
+    "detail": "Greek lower",
+    "body": "\\\\iota$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\kappa",
+    "detail": "Greek lower",
+    "body": "\\\\kappa$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\lambda",
+    "detail": "Greek lower",
+    "body": "\\\\lambda$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mu",
+    "detail": "Greek lower",
+    "body": "\\\\mu$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\nu",
+    "detail": "Greek lower",
+    "body": "\\\\nu$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\xi",
+    "detail": "Greek lower",
+    "body": "\\\\xi$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\omicron",
+    "detail": "Greek lower",
+    "body": "\\\\omicron$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\pi",
+    "detail": "Greek lower",
+    "body": "\\\\pi$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\rho",
+    "detail": "Greek lower",
+    "body": "\\\\rho$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\sigma",
+    "detail": "Greek lower",
+    "body": "\\\\sigma$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\tau",
+    "detail": "Greek lower",
+    "body": "\\\\tau$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\upsilon",
+    "detail": "Greek lower",
+    "body": "\\\\upsilon$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\phi",
+    "detail": "Greek lower",
+    "body": "\\\\phi$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\chi",
+    "detail": "Greek lower",
+    "body": "\\\\chi$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\psi",
+    "detail": "Greek lower",
+    "body": "\\\\psi$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\omega",
+    "detail": "Greek lower",
+    "body": "\\\\omega$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Gamma",
+    "detail": "Greek upper",
+    "body": "\\\\Gamma$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Delta",
+    "detail": "Greek upper",
+    "body": "\\\\Delta$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Theta",
+    "detail": "Greek upper",
+    "body": "\\\\Theta$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Lambda",
+    "detail": "Greek upper",
+    "body": "\\\\Lambda$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Xi",
+    "detail": "Greek upper",
+    "body": "\\\\Xi$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Pi",
+    "detail": "Greek upper",
+    "body": "\\\\Pi$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Sigma",
+    "detail": "Greek upper",
+    "body": "\\\\Sigma$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Upsilon",
+    "detail": "Greek upper",
+    "body": "\\\\Upsilon$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Phi",
+    "detail": "Greek upper",
+    "body": "\\\\Phi$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Psi",
+    "detail": "Greek upper",
+    "body": "\\\\Psi$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Omega",
+    "detail": "Greek upper",
+    "body": "\\\\Omega$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\varepsilon",
+    "detail": "Greek variation",
+    "body": "\\\\varepsilon$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\varphi",
+    "detail": "Greek variation",
+    "body": "\\\\varphi$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\varrho",
+    "detail": "Greek variation",
+    "body": "\\\\varrho$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\vartheta",
+    "detail": "Greek variation",
+    "body": "\\\\vartheta$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\varsigma",
+    "detail": "Greek variation",
+    "body": "\\\\varsigma$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathbb",
+    "detail": "Blackboard bold (R, Z, C)",
+    "body": "\\\\mathbb{${1:R}}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathcal",
+    "detail": "Calligraphic",
+    "body": "\\\\mathcal{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathfrak",
+    "detail": "Fraktur",
+    "body": "\\\\mathfrak{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathbf",
+    "detail": "Bold face",
+    "body": "\\\\mathbf{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathrm",
+    "detail": "Roman / upright",
+    "body": "\\\\mathrm{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathsf",
+    "detail": "Sans serif",
+    "body": "\\\\mathsf{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathtt",
+    "detail": "Typewriter",
+    "body": "\\\\mathtt{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\text",
+    "detail": "Text",
+    "body": "\\\\text{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\cdot",
+    "detail": "Dot product",
+    "body": "\\\\cdot$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\times",
+    "detail": "Cross product",
+    "body": "\\\\times$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\div",
+    "detail": "Division",
+    "body": "\\\\div$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\pm",
+    "detail": "Plus-minus",
+    "body": "\\\\pm$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mp",
+    "detail": "Minus-plus",
+    "body": "\\\\mp$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\leq",
+    "detail": "Less than or equal",
+    "body": "\\\\leq$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\geq",
+    "detail": "Greater than or equal",
+    "body": "\\\\geq$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\neq",
+    "detail": "Not equal",
+    "body": "\\\\neq$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\approx",
+    "detail": "Approximately",
+    "body": "\\\\approx$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\equiv",
+    "detail": "Equivalent",
+    "body": "\\\\equiv$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\propto",
+    "detail": "Proportional to",
+    "body": "\\\\propto$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\sim",
+    "detail": "Similar",
+    "body": "\\\\sim$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\ll",
+    "detail": "Much less than",
+    "body": "\\\\ll$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\gg",
+    "detail": "Much greater than",
+    "body": "\\\\gg$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\in",
+    "detail": "Element of",
+    "body": "\\\\in$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\subset",
+    "detail": "Subset",
+    "body": "\\\\subset$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\supset",
+    "detail": "Superset",
+    "body": "\\\\supset$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\cup",
+    "detail": "Union",
+    "body": "\\\\cup$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\cap",
+    "detail": "Intersection",
+    "body": "\\\\cap$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\forall",
+    "detail": "For all",
+    "body": "\\\\forall$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\exists",
+    "detail": "Exists",
+    "body": "\\\\exists$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\nabla",
+    "detail": "Del / gradient",
+    "body": "\\\\nabla$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\partial",
+    "detail": "Partial derivative",
+    "body": "\\\\partial$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\infty",
+    "detail": "Infinity",
+    "body": "\\\\infty$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\hbar",
+    "detail": "Reduced Planck constant",
+    "body": "\\\\hbar$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\ell",
+    "detail": "Cursive l",
+    "body": "\\\\ell$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Im",
+    "detail": "Imaginary part",
+    "body": "\\\\Im$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\Re",
+    "detail": "Real part",
+    "body": "\\\\Re$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\oplus",
+    "detail": "Direct sum (also Earth)",
+    "body": "\\\\oplus$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\odot",
+    "detail": "Hadamard product (also Sun)",
+    "body": "\\\\odot$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\vec",
+    "detail": "Vector",
+    "body": "\\\\vec{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\hat",
+    "detail": "Unit vector / operator",
+    "body": "\\\\hat{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\bar",
+    "detail": "Bar / mean",
+    "body": "\\\\bar{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\dot",
+    "detail": "Time derivative",
+    "body": "\\\\dot{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\ddot",
+    "detail": "Second time derivative",
+    "body": "\\\\ddot{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\tilde",
+    "detail": "Tilde",
+    "body": "\\\\tilde{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\overline",
+    "detail": "Overline",
+    "body": "\\\\overline{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\frac",
+    "detail": "Fraction",
+    "body": "\\\\frac{${1:num}}{${2:den}}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\dfrac",
+    "detail": "Display-style fraction",
+    "body": "\\\\dfrac{${1:num}}{${2:den}}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\dv",
+    "detail": "Derivative",
+    "body": "\\\\frac{d ${1:f}}{d ${2:x}}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\pdv",
+    "detail": "Partial derivative",
+    "body": "\\\\frac{\\\\partial ${1:f}}{\\\\partial ${2:x}}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\sqrt",
+    "detail": "Square root",
+    "body": "\\\\sqrt{$1}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\sum",
+    "detail": "Summation",
+    "body": "\\\\sum_{${1:i=0}}^{${2:n}} $0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\prod",
+    "detail": "Product",
+    "body": "\\\\prod_{${1:i=0}}^{${2:n}} $0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\int",
+    "detail": "Definite integral",
+    "body": "\\\\int_{${1:a}}^{${2:b}} $3 \\\\,d${4:x}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\oint",
+    "detail": "Contour integral",
+    "body": "\\\\oint_{${1:C}} $2 \\\\,d${3:s}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\lim",
+    "detail": "Limit",
+    "body": "\\\\lim_{${1:x} \\\\to ${2:0}} $0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\underbrace",
+    "detail": "Underbrace",
+    "body": "\\\\underbrace{$1}_{${2:label}}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\binom",
+    "detail": "Binomial",
+    "body": "\\\\binom{${1:n}}{${2:k}}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "matrix",
+    "detail": "Matrix",
+    "body": "\\\\begin{matrix}\n\t$1\n\\\\end{matrix}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "pmatrix",
+    "detail": "( Matrix )",
+    "body": "\\\\begin{pmatrix}\n\t$1\n\\\\end{pmatrix}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "bmatrix",
+    "detail": "[ Matrix ]",
+    "body": "\\\\begin{bmatrix}\n\t$1\n\\\\end{bmatrix}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "vmatrix",
+    "detail": "| Determinant |",
+    "body": "\\\\begin{vmatrix}\n\t$1\n\\\\end{vmatrix}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "cases",
+    "detail": "Piecewise",
+    "body": "\\\\begin{cases}\n\t$1 & \\\\text{if } $2 \\\\\\\\\n\t$3 & \\\\text{otherwise}\n\\\\end{cases}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "align",
+    "detail": "Aligned equations",
+    "body": "\\\\begin{aligned}\n\t$1 &= $2 \\\\\\\\\n\t$3 &= $4\n\\\\end{aligned}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\left(",
+    "detail": "Auto-sizing ( )",
+    "body": "\\\\left( $1 \\\\right)$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\left[",
+    "detail": "Auto-sizing [ ]",
+    "body": "\\\\left[ $1 \\\\right]$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\left{",
+    "detail": "Auto-sizing { }",
+    "body": "\\\\left\\\\{ $1 \\\\right\\\\}$0",
+    "context": "(?P<replace>\\\\?[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  }
+]

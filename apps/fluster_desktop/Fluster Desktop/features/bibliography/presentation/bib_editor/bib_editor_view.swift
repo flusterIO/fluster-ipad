@@ -125,7 +125,8 @@ struct BibtexEditorWebview: View {
       // Vim keymap → Helix. Basic and Emacs → the built-in editor.
       ConundrumEditor(
         text: $ghosttyEditorText, language: .bib, syntaxHighlighting: true,
-        showLineNumbers: editorShowLineNumbers, vimMode: editorKeymap == .vim
+        showLineNumbers: editorShowLineNumbers, vimMode: editorKeymap == .vim,
+        helixThemes: HelixThemes(light: editorThemeLight, dark: editorThemeDark)
       )
         .onChange(of: ghosttyEditorText) { _, newValue in
           handleEditorChange(newValue: newValue)

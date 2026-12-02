@@ -29,6 +29,7 @@ public struct ConundrumEditor: View {
   private let configuration: EditorConfiguration
   private let vimMode: Bool
   private let helixConfiguration: String
+  private let helixThemes: HelixThemes?
   private let terminalTheme: TerminalTheme
   private let terminalConfiguration: TerminalConfiguration
 
@@ -58,6 +59,8 @@ public struct ConundrumEditor: View {
   ///     colours, so it follows `terminalTheme`.
   ///   - vimMode: Edit in Helix instead of the built-in modeless editor.
   ///   - helixConfiguration: Helix `config.toml` contents (theme, `[editor]`, `[keys]`) for vim mode.
+  ///   - helixThemes: Vim mode's light and dark themes. Replaces the configuration's `theme` and
+  ///     matches the terminal background to it (overriding `terminalTheme` in vim mode).
   ///   - terminalTheme: Ghostty's light/dark configuration (background, foreground, palette). Read once.
   ///   - terminalConfiguration: Ghostty settings such as font family and size. Read once.
   public init(
@@ -68,6 +71,7 @@ public struct ConundrumEditor: View {
     theme: EditorTheme = .terminalPalette,
     vimMode: Bool = false,
     helixConfiguration: String = ConundrumEditor.defaultHelixConfiguration,
+    helixThemes: HelixThemes? = nil,
     terminalTheme: TerminalTheme = .default,
     terminalConfiguration: TerminalConfiguration = TerminalConfiguration()
   ) {
@@ -81,6 +85,7 @@ public struct ConundrumEditor: View {
       ),
       vimMode: vimMode,
       helixConfiguration: helixConfiguration,
+      helixThemes: helixThemes,
       terminalTheme: terminalTheme,
       terminalConfiguration: terminalConfiguration
     )
@@ -91,6 +96,7 @@ public struct ConundrumEditor: View {
     configuration: EditorConfiguration,
     vimMode: Bool = false,
     helixConfiguration: String = ConundrumEditor.defaultHelixConfiguration,
+    helixThemes: HelixThemes? = nil,
     terminalTheme: TerminalTheme = .default,
     terminalConfiguration: TerminalConfiguration = TerminalConfiguration()
   ) {
@@ -98,6 +104,7 @@ public struct ConundrumEditor: View {
     self.configuration = configuration
     self.vimMode = vimMode
     self.helixConfiguration = helixConfiguration
+    self.helixThemes = helixThemes
     self.terminalTheme = terminalTheme
     self.terminalConfiguration = terminalConfiguration
   }
@@ -118,6 +125,24 @@ public struct ConundrumEditor: View {
     return configuration + "\n[editor]\n" + gutters + "\n"
   }
 
+  @Environment(\.colorScheme) private var colorScheme
+
+  /// The default Helix theme paints its chrome for a dark background. In light mode, swap in
+  /// its light variant. Configurations that choose their own theme are left as they are.
+  static func helixConfiguration(_ configuration: String, colorScheme: ColorScheme) -> String {
+    guard colorScheme == .light else { return configuration }
+    return configuration.replacingOccurrences(
+      of: #"theme = "base16_terminal""#, with: #"theme = "base16_terminal_light""#)
+  }
+
+  /// Vim mode's Helix configuration for the current appearance.
+  private var themedHelixConfiguration: String {
+    if let helixThemes {
+      return helixThemes.helixConfiguration(helixConfiguration, colorScheme: colorScheme)
+    }
+    return Self.helixConfiguration(helixConfiguration, colorScheme: colorScheme)
+  }
+
   public var body: some View {
     if vimMode {
       HelixEditorView(
@@ -126,12 +151,15 @@ public struct ConundrumEditor: View {
           language: configuration.language,
           syntaxHighlighting: configuration.syntaxHighlighting,
           helixConfiguration: Self.helixConfiguration(
-            helixConfiguration, showLineNumbers: configuration.showLineNumbers
+            themedHelixConfiguration,
+            showLineNumbers: configuration.showLineNumbers
           )
         ),
-        terminalTheme: terminalTheme,
+        terminalTheme: helixThemes?.terminalTheme ?? terminalTheme,
         terminalConfiguration: terminalConfiguration
       )
+      // The terminal reads its theme once; a new pair of themes needs a new terminal.
+      .id(helixThemes)
     } else {
       StandardEditorView(
         text: $text,

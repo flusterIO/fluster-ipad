@@ -172,6 +172,8 @@ struct MdxEditorWebview: View {
           // Doing things this way will make the task automatically cancellable
           // when the next change event is fired.
           if usesHelixEditor {
+            // On-save: every keystroke is still saved; the preview waits for cmd+s.
+            if editorSaveMethod == .onSave { return }
             // Helix reports every keystroke: parse at most once per `previewInterval`, and at least
             // that often while typing continues. A newer keystroke cancels this task's wait.
             if let last = lastPreviewParse {
@@ -235,6 +237,11 @@ struct MdxEditorWebview: View {
       .onChange(
         of: editorSaveMethod,
         {
+          if usesHelixEditor {
+            // The webview editor isn't on screen; bring the preview up to date when leaving on-save.
+            if editorSaveMethod == .onChange { renderHelixPreview() }
+            return
+          }
           Task {
             try? await setEditorSaveMethod(saveMethod: editorSaveMethod)
           }
@@ -256,11 +263,21 @@ struct MdxEditorWebview: View {
       HSplitView {
         ConundrumEditor(
           text: noteBody, language: .cdrm, syntaxHighlighting: true,
-          showLineNumbers: editorShowLineNumbers, vimMode: true
+          showLineNumbers: editorShowLineNumbers, vimMode: true,
+          helixThemes: HelixThemes(light: editorThemeLight, dark: editorThemeDark)
         )
         // A new Helix session per note, so undo history never crosses notes.
         .id(editingNoteId)
         .frame(minWidth: 280, maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+          // cmd+s re-renders the preview (what "save" means in on-save mode; the note itself is
+          // saved on every keystroke). Invisible: it only carries the shortcut.
+          Button("Render Preview") { renderHelixPreview() }
+            .keyboardShortcut("s", modifiers: .command)
+            .opacity(0)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
         MdxContentWebview(editingNoteId: editingNoteId, showsToolbar: false, followsEditor: true)
           .frame(minWidth: 280, maxWidth: .infinity, maxHeight: .infinity)
       }
@@ -286,6 +303,24 @@ struct MdxEditorWebview: View {
   }
 
   func onWebviewLoad() async {
+  }
+
+  /// Re-renders the preview from the note's current body. The Helix editor's cmd+s.
+  private func renderHelixPreview() {
+    guard let en = editingNote else { return }
+    lastPreviewParse = .now
+    Task {
+      do {
+        try await en.preParse(
+          modelContext: modelContext,
+          uiParams: UiParams(
+            darkMode: colorScheme == .dark, fontScalar: Float(webviewFontScale),
+            mathFontScalar: Float(webviewMathFontScale),
+            syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight))
+      } catch {
+        print("Error rendering preview: \(error.localizedDescription)")
+      }
+    }
   }
   public func setEditorError(error: any Error) {
     // Errors are shown by the webview editor; ConundrumEditor has nowhere to show them yet.

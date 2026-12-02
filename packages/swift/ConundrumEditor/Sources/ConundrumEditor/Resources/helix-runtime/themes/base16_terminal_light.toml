@@ -1,0 +1,20 @@
+# base16_terminal for a light terminal palette. ConundrumEditor switches to it in light mode.
+#
+# The original paints the gutter, status line and popups with ANSI "black" and draws the cursor
+# as a light-gray block: right on a dark background, but a dark frame and an invisible cursor on
+# a light one. Everything else (the syntax colours) is inherited unchanged.
+inherits = "base16_terminal"
+
+"ui.gutter" = {}
+"ui.linenr" = { fg = "gray" }
+"ui.linenr.selected" = { fg = "black", modifiers = ["bold"] }
+"ui.statusline" = { fg = "black", bg = "light-gray" }
+"ui.statusline.inactive" = { fg = "gray", bg = "light-gray" }
+"ui.cursor" = { fg = "black", modifiers = ["reversed"] }
+"ui.cursor.primary" = { fg = "black", modifiers = ["reversed"] }
+"ui.menu" = { fg = "black", bg = "light-gray" }
+"ui.popup" = { bg = "white" }
+"ui.window" = { bg = "white" }
+"ui.help" = { fg = "black", bg = "white" }
+"ui.virtual.ruler" = { bg = "light-gray" }
+"comment" = { fg = "gray", modifiers = ["italic"] }
