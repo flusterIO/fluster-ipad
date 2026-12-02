@@ -5,6 +5,7 @@
 //  Created by Andrew on 1/20/26.
 //
 
+import ConundrumEditor
 import ConundrumSwift
 import FlatBuffers
 import FlusterData
@@ -50,6 +51,32 @@ struct MdxEditorWebview: View {
     SupportedCodeBlockTheme = .monokaiExtendedLight
   @AppStorage(AppStorageKeys.webviewFontScale.rawValue) var webviewFontScale: Double = 1
   @AppStorage(AppStorageKeys.webviewMathFontScale.rawValue) var webviewMathFontScale: Double = 1
+  /// Experimental: with the Vim keymap, notes are edited in the Ghostty/Helix ConundrumEditor,
+  /// next to the standalone preview, instead of the split-view webview.
+  @AppStorage(AppStorageKeys.useGhosttyEditor.rawValue) private var useGhosttyEditor: Bool = false
+  @AppStorage(AppStorageKeys.editorShowLineNumbers.rawValue) private var editorShowLineNumbers:
+    Bool = true
+  @AppStorage(AppStorageKeys.editorPreviewInterval.rawValue) private var previewInterval: Double =
+    150
+  /// When the last throttled parse started (ConundrumEditor only).
+  @State private var lastPreviewParse: ContinuousClock.Instant?
+
+  private var usesHelixEditor: Bool {
+    useGhosttyEditor && editorKeymap == .vim
+  }
+
+  /// The note's body, for ConundrumEditor. Writes go through the same path as the webview editor's
+  /// change events.
+  private var noteBody: Binding<String> {
+    Binding(
+      get: { editingNote?.markdown.body ?? "" },
+      set: { newValue in
+        if let en = editingNote {
+          handleEditorChange(event: EditorChangeEvent(note_id: en.id, content: newValue))
+        }
+      }
+    )
+  }
 
   init(editingNoteId: String?, webView: Binding<WKWebView>) {
     self.editingNoteId = editingNoteId
@@ -69,23 +96,7 @@ struct MdxEditorWebview: View {
     if editingNoteId == nil {
       NoNoteSelectedView()
     } else {
-      WebViewContainerView(
-        implementation: WebviewImplementation.mdxEditor,
-        editingNoteId: editingNoteId,
-        webview: $webView,
-        url: URL.embeddedFlusterUrl(folder: "splitview_mdx_editor_mac", fileName: "index_mac.html"),
-        messageHandlerKeys: [
-          MdxPreviewWebviewActions.onTagClick.rawValue,
-          MdxPreviewWebviewActions.requestNoteData.rawValue,
-          SplitviewEditorWebviewActions.onEditorChange.rawValue,
-          SplitviewEditorWebviewActions.setWebviewLoaded.rawValue,
-          SplitviewEditorWebviewActions.requestSplitviewEditorData.rawValue,
-          SplitviewEditorWebviewActions.manualSaveRequest.rawValue
-        ],
-        messageHandler: messageHandler,
-        onLoad: onWebviewLoad,
-        mathjaxFontUrl: "/splitview_mdx_editor_mac"
-      )
+      noteEditor
       .confirmationDialog(
         "Delete this note", isPresented: $showDeleteConfirmation, titleVisibility: .visible,
         actions: {
@@ -160,6 +171,21 @@ struct MdxEditorWebview: View {
           // Parse editing note body every time body is changed.
           // Doing things this way will make the task automatically cancellable
           // when the next change event is fired.
+          if usesHelixEditor {
+            // Helix reports every keystroke: parse at most once per `previewInterval`, and at least
+            // that often while typing continues. A newer keystroke cancels this task's wait.
+            if let last = lastPreviewParse {
+              let wait = Duration.milliseconds(Int(previewInterval)) - (ContinuousClock.now - last)
+              if wait > .zero {
+                do {
+                  try await Task.sleep(for: wait)
+                } catch {
+                  return
+                }
+              }
+            }
+            lastPreviewParse = .now
+          }
           if let en = editingNote {
             do {
               try await en.preParse(
@@ -225,9 +251,45 @@ struct MdxEditorWebview: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
   }
+  @ViewBuilder private var noteEditor: some View {
+    if usesHelixEditor {
+      HSplitView {
+        ConundrumEditor(
+          text: noteBody, language: .cdrm, syntaxHighlighting: true,
+          showLineNumbers: editorShowLineNumbers, vimMode: true
+        )
+        // A new Helix session per note, so undo history never crosses notes.
+        .id(editingNoteId)
+        .frame(minWidth: 280, maxWidth: .infinity, maxHeight: .infinity)
+        MdxContentWebview(editingNoteId: editingNoteId, showsToolbar: false, followsEditor: true)
+          .frame(minWidth: 280, maxWidth: .infinity, maxHeight: .infinity)
+      }
+    } else {
+      WebViewContainerView(
+        implementation: WebviewImplementation.mdxEditor,
+        editingNoteId: editingNoteId,
+        webview: $webView,
+        url: URL.embeddedFlusterUrl(folder: "splitview_mdx_editor_mac", fileName: "index_mac.html"),
+        messageHandlerKeys: [
+          MdxPreviewWebviewActions.onTagClick.rawValue,
+          MdxPreviewWebviewActions.requestNoteData.rawValue,
+          SplitviewEditorWebviewActions.onEditorChange.rawValue,
+          SplitviewEditorWebviewActions.setWebviewLoaded.rawValue,
+          SplitviewEditorWebviewActions.requestSplitviewEditorData.rawValue,
+          SplitviewEditorWebviewActions.manualSaveRequest.rawValue
+        ],
+        messageHandler: messageHandler,
+        onLoad: onWebviewLoad,
+        mathjaxFontUrl: "/splitview_mdx_editor_mac"
+      )
+    }
+  }
+
   func onWebviewLoad() async {
   }
   public func setEditorError(error: any Error) {
+    // Errors are shown by the webview editor; ConundrumEditor has nowhere to show them yet.
+    if usesHelixEditor { return }
     if let conundrumErrorVariant = error as? ConundrumErrorVariant {
       print("Found one of them shits...")
       if let cError = conundrumErrorVariant.toConundrumError() {

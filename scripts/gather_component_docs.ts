@@ -2,15 +2,18 @@ import { embeddableComponentConfigs } from "../packages/webview_utils/src/featur
 import fs from "fs";
 import path from "path";
 import { markdownContentToDocumentationPair } from "./documentation/markdown_content_to_documentation_pair";
+import { conundrumRoot, flusterRoot } from "./documentation/repo_roots";
 
-const monoRepoRoot = path.resolve(__dirname, "../");
+// Component docs are written here (docsPath is relative to this repo) and embedded by the
+// Conundrum crate, which lives in its own repository.
+const monoRepoRoot = flusterRoot;
 const outputDir = path.resolve(
-    monoRepoRoot,
+    conundrumRoot,
     "./packages/rust/conundrum/src/embedded/component_docs/",
 );
 
 if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir);
+    fs.mkdirSync(outputDir, { recursive: true });
 }
 
 for (const config of embeddableComponentConfigs) {

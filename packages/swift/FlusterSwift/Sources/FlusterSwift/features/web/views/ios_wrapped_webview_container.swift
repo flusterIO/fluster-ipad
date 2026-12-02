@@ -5,6 +5,7 @@
 //  Created by Andrew on 3/12/26.
 //
 
+import ConundrumSwift
 import FlusterData
 import FoundationModels
 import FlusterAI
@@ -47,6 +48,28 @@ import WebKit
     @AppStorage(AppStorageKeys.theme.rawValue) private var theme: FlusterTheme = .fluster
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Binding public var show: Bool
+    @AppStorage(AppStorageKeys.codeBlockThemeDark.rawValue) private var codeBlockThemeDark:
+      SupportedCodeBlockTheme = .dracula
+    @AppStorage(AppStorageKeys.codeBlockThemeLight.rawValue) private var codeBlockThemeLight:
+      SupportedCodeBlockTheme = .monokaiExtendedLight
+    @AppStorage(AppStorageKeys.webviewFontScale.rawValue) private var webviewFontScale: Double = 1
+    @AppStorage(AppStorageKeys.webviewMathFontScale.rawValue) private var webviewMathFontScale:
+      Double = 1.2
+    /// The settings last sent to the webview. Settings changed on another tab (the Settings
+    /// page) don't trigger this view's `onChange` handlers, since it isn't on screen then, so
+    /// they're compared against this when it comes back.
+    @State private var syncedSettings: String?
+
+    /// Every setting the editor or the preview depends on.
+    private var currentSettings: String {
+      [
+        editorKeymap.rawValue, editorThemeDark.rawValue, editorThemeLight.rawValue,
+        String(lockEditorScrollToPreview), editorSaveMethod.rawValue, cslFile.rawValue,
+        flusterTheme.rawValue, String(includeEmojiSnippets), equationNumberingStrategy.rawValue,
+        codeBlockThemeDark.rawValue, codeBlockThemeLight.rawValue, String(webviewFontScale),
+        String(webviewMathFontScale), colorScheme == .dark ? "dark" : "light"
+      ].joined(separator: "|")
+    }
 
     public init(
       implementation: WebviewImplementation,
@@ -140,6 +163,15 @@ import WebKit
     }
     public var body: some View {
       baseContent
+      .onAppear {
+        // Catch up on settings changed while this view was off screen: resend the whole
+        // editor state and re-parse the note, so the editor and the preview both update.
+        if show, let synced = syncedSettings, synced != currentSettings {
+          Task(priority: .high) {
+            await handleInitialState()
+          }
+        }
+      }
       .onChange(of: flusterTheme) {
         Task(priority: .high) {
           try? await EditorState.setFlusterTheme(
@@ -211,6 +243,7 @@ import WebKit
       )
     }
     public func handleInitialState() async {
+      syncedSettings = currentSettings
       if let en = editingNote {
         Task(priority: .high) {
           do {

@@ -20,6 +20,10 @@ struct EditorSettingSectionView: View {
   @AppStorage(AppStorageKeys.editorSaveMethod.rawValue) private var saveMethod: EditorSaveMethod =
     .onChange
   @AppStorage(AppStorageKeys.useGhosttyEditor.rawValue) private var useGhosttyEditor: Bool = false
+  @AppStorage(AppStorageKeys.editorShowLineNumbers.rawValue) private var editorShowLineNumbers:
+    Bool = true
+  @AppStorage(AppStorageKeys.editorPreviewInterval.rawValue) private var previewInterval: Double =
+    150
 
   var body: some View {
     SettingsSection(
@@ -90,9 +94,31 @@ struct EditorSettingSectionView: View {
           SwitchGroup(
             isOn: $useGhosttyEditor, title: "Ghostty Editor (Experimental)",
             desc:
-              "Edit bibliography entries in the new Ghostty-based editor. With the Vim keymap it runs Helix, with BibLaTeX snippets; otherwise it uses the basic keymap. Note editing is unchanged."
+              "Edit bibliography entries in the new Ghostty-based editor. With the Vim keymap it runs Helix, with BibLaTeX snippets, and notes are edited in Helix too (Conundrum highlighting and snippets), next to the preview. With the basic keymap, note editing is unchanged."
           )
           .padding(.top)
+          if useGhosttyEditor {
+            SwitchGroup(
+              isOn: $editorShowLineNumbers, title: "Line Numbers",
+              desc: "Show line numbers in the Ghostty editor. Turn this off for more room."
+            )
+            .padding(.top)
+            VStack(alignment: .leading) {
+              Text("Preview Update Interval")
+                .font(.title3)
+              HStack {
+                Slider(value: $previewInterval, in: 0...1000, step: 25)
+                Text("\(Int(previewInterval)) ms")
+                  .monospacedDigit()
+                  .frame(minWidth: 64, alignment: .trailing)
+              }
+              Text(
+                "How often the preview re-renders while you type in the Ghostty editor. Lower is more responsive; raise it if typing in long notes feels heavy."
+              )
+              .foregroundStyle(.secondary)
+            }
+            .padding(.top)
+          }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       })

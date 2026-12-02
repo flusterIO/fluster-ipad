@@ -24,7 +24,11 @@ public final class AppDataContainer {
     return instance
   }
 
-  public var sharedModelContainer: ModelContainer {
+  /// Created once and shared by the UI and sync. (It used to be a computed property,
+  /// which built a new container, on the same store, on every access.)
+  public private(set) lazy var sharedModelContainer: ModelContainer = Self.makeSharedModelContainer()
+
+  private static func makeSharedModelContainer() -> ModelContainer {
     let schema = Schema(AppSchemaV1.models)
     let modelConfiguration = ModelConfiguration(
       schema: schema,
@@ -58,7 +62,8 @@ public final class AppDataContainer {
           )!
           let noteData = try Data(contentsOf: url)
           if let s = String(data: noteData, encoding: .utf8) {
-            let noteModel = NoteModel.fromNoteBody(noteBody: s)
+            let noteModel = NoteModel.fromNoteBody(
+              noteBody: s, id: SeedIDs.note(path: notePath))
             try noteModel.preParseSync(
               modelContext: container.mainContext,
               uiParams: UiParams(
@@ -189,6 +194,7 @@ public final class AppDataContainer {
               """, notes: articleWithCitations == nil ? [] : [articleWithCitations!])
         ]
         for bibEntry in initialBibliographyEntries {
+          bibEntry.id = SeedIDs.bibEntry(citationKey: bibEntry.citationKey ?? bibEntry.id)
           container.mainContext.insert(bibEntry)
         }
         for note in notes {

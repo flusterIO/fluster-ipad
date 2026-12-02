@@ -24,6 +24,13 @@ struct SettingsPageView: View {
     @AppStorage(AppStorageKeys.codeBlockThemeDark.rawValue) private var codeBlockThemeDark: SupportedCodeBlockTheme = .dracula
     @AppStorage(AppStorageKeys.codeBlockThemeLight.rawValue) private var codeBlockThemeLight: SupportedCodeBlockTheme = .onehalflight
     @AppStorage(AppStorageKeys.editorSaveMethod.rawValue) private var editorSaveMethod: EditorSaveMethod = .onChange
+  /// Experimental: with the Vim keymap, notes are edited in ConundrumEditor (Helix) next to a
+  /// live preview instead of the split-view webview editor.
+  @AppStorage(AppStorageKeys.useGhosttyEditor.rawValue) private var useGhosttyEditor: Bool = false
+  @AppStorage(AppStorageKeys.editorShowLineNumbers.rawValue) private var editorShowLineNumbers:
+    Bool = true
+  @AppStorage(AppStorageKeys.editorPreviewInterval.rawValue) private var previewInterval: Double =
+    150
   @Environment(ThemeManager.self) private var themeManager: ThemeManager
 
   var body: some View {
@@ -55,6 +62,34 @@ struct SettingsPageView: View {
         EditorKeymapPickerView()
       }
       .listRowSeparator(.hidden)
+      Section(
+        header: Text("Ghostty Editor (Experimental)"),
+        footer: Text(
+          "With the Vim keymap, notes are edited in Helix, with Conundrum syntax highlighting, next to a live preview. Works best with a hardware keyboard. With the base keymap, note editing is unchanged."
+        )
+      ) {
+        Toggle(isOn: $useGhosttyEditor) {
+          Text("Use the Ghostty editor")
+        }
+        .tint(themeManager.theme.primary)
+        if useGhosttyEditor {
+          Toggle(isOn: $editorShowLineNumbers) {
+            Text("Line numbers")
+          }
+          .tint(themeManager.theme.primary)
+          VStack(alignment: .leading) {
+            HStack {
+              Text("Preview update interval")
+              Spacer()
+              Text("\(Int(previewInterval)) ms")
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+            }
+            Slider(value: $previewInterval, in: 0...1000, step: 25)
+              .tint(themeManager.theme.primary)
+          }
+        }
+      }
         Section(header: Text("Save Method"), footer: Text("Set this to 'on-save' and use cmd+s to save to avoid jittery re-renders.")) {
             Picker(selection: $editorSaveMethod, label: Text("Render Method")) {
                 Text("On Save").tag(EditorSaveMethod.onSave)

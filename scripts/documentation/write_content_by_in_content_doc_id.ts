@@ -7,18 +7,24 @@ import {
     type InContentDocumentationFormat,
 } from "../../packages/webview_utils/src/core/code_gen/typeshare/conundrum";
 import { execFile } from "child_process";
+import { conundrumRoot, flusterRoot } from "./repo_roots";
 
-const root = path.resolve(__dirname, "../../");
+// The docs are written in this repo and embedded by the Conundrum crate, in its own repository.
+const root = flusterRoot;
 const inputDir = path.resolve(root, "docs/in_content_docs");
 const outputDir = path.resolve(
-    root,
+    conundrumRoot,
     "packages/rust/conundrum/src/embedded/in_content_docs/",
 );
 
 const componentOutDir = path.resolve(
-    root,
+    conundrumRoot,
     "packages/rust/conundrum/src/embedded/component_docs/"
 )
+
+for (const dir of [outputDir, componentOutDir]) {
+    fs.mkdirSync(dir, { recursive: true });
+}
 
 const formatText = async (
     inputPath: string,

@@ -35,6 +35,8 @@ struct BibtexEditorWebview: View {
     CodeEditorTheme = .materialLight
   /// Experimental: when true, the Ghostty-based ConundrumEditor replaces the CodeMirror webview.
   @AppStorage(AppStorageKeys.useGhosttyEditor.rawValue) private var useGhosttyEditor: Bool = false
+  @AppStorage(AppStorageKeys.editorShowLineNumbers.rawValue) private var editorShowLineNumbers:
+    Bool = true
   /// The text shown in ConundrumEditor. Only used when `useGhosttyEditor` is true.
   @State private var ghosttyEditorText: String
   /// If associateWithEditingNote == true, *new* BibEntryModel will be associated with the note currently being edited.
@@ -123,7 +125,7 @@ struct BibtexEditorWebview: View {
       // Vim keymap → Helix. Basic and Emacs → the built-in editor.
       ConundrumEditor(
         text: $ghosttyEditorText, language: .bib, syntaxHighlighting: true,
-        vimMode: editorKeymap == .vim
+        showLineNumbers: editorShowLineNumbers, vimMode: editorKeymap == .vim
       )
         .onChange(of: ghosttyEditorText) { _, newValue in
           handleEditorChange(newValue: newValue)

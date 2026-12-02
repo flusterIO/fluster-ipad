@@ -8,11 +8,19 @@
 set -euo pipefail
 
 export FLUSTER_IOS_ROOT="${FLUSTER_IOS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
-export CONUNDRUM_MONOREPO_ROOT="${CONUNDRUM_MONOREPO_ROOT:-$FLUSTER_IOS_ROOT}"
+# Conundrum lives in its own repository, by default next to this one.
+export CONUNDRUM_MONOREPO_ROOT="${CONUNDRUM_MONOREPO_ROOT:-$(cd "$FLUSTER_IOS_ROOT/../../rust/projects/conundrum" 2>/dev/null && pwd)}"
+if [ -z "$CONUNDRUM_MONOREPO_ROOT" ] || [ ! -d "$CONUNDRUM_MONOREPO_ROOT/packages/rust/conundrum" ]; then
+  echo "Couldn't find the Conundrum repository. Set CONUNDRUM_MONOREPO_ROOT to its path." >&2
+  exit 1
+fi
+
 
 # 1. Generate types first so every later step sees the latest Rust types.
-cd "$FLUSTER_IOS_ROOT"
+cd "$CONUNDRUM_MONOREPO_ROOT"
+just clean_both_repos
 turbo docgen --force
+cargo clean
 
 # 2. Conundrum web assets that the Rust crate embeds.
 cd "$CONUNDRUM_MONOREPO_ROOT/packages/rust/conundrum/"

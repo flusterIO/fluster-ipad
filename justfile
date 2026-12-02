@@ -4,6 +4,7 @@ export BRANCH := `git rev-parse --abbrev-rev HEAD`
 export BUILD_DATE := `date -u +"%Y-%m-%d%H:%M:%SZ"`
 # Set env variables
 export RUST_BACKTRACE := "1"
+cdrm_root := env("CONUNDRUM_MONOREPO_ROOT")
 
 set dotenv-required
 set dotenv-path := ".env.local"
@@ -14,25 +15,14 @@ set dotenv-load := true
 build_for_mac:
     ./scripts/build/build_for_mac.sh
 
-generate_readmes:
-	cd {{justfile_directory()}}/apps/conundrum_dashboard/src-tauri; cargo readme -o ../README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_macro_traits; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_logic; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_macros; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_workspace; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_docgen; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_fs; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_db; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_lsp; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_cli; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_swift; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_server_rs; cargo readme -o README.md
-	cd {{justfile_directory()}}/packages/rust/conundrum_config; cargo readme -o README.md
 
-docgen: generate_readmes
-	cargo run --bin conundrum_docgen
+docgen:
+	{{justfile_directory()}}/scripts/documentation/docgen.sh
+
+
+clean_both_repos:
+    cd {{justfile_directory()}}; cargo clean
+    cd {{cdrm_root}}; cargo clean
 
 compile_website_conundrum:
 	cd {{justfile_directory()}}/apps/website; cargo run --bin cdrm compile-directory
@@ -255,7 +245,7 @@ build_fluster_language_lezer:
 
 build_all_webviews: build_cross_language_all build_webview_utils build_splitview_mdx_editor build_bibtex_editor_webview build_note_detail_webview build_dictionary_webview
 
-pre_ipad_build: generate_initial_launch_data write_zod_schema_docs build_conundrum_swift build_cross_language_all  build_fluster_bibliography generate_initial_note_paths build_splitview_mdx_editor_ipad build_bibtex_editor_webview_ipad build_note_detail_webview_ipad build_dictionary_webview_ipad
+pre_ipad_build: generate_initial_launch_data write_zod_schema_docs build_conundrum_swift build_cross_language_all  build_fluster_bibliography generate_initial_note_paths build_splitview_mdx_editor_ipad build_standalone_mdx_preview_webview_ipad build_bibtex_editor_webview_ipad build_note_detail_webview_ipad build_dictionary_webview_ipad
 
 generate_shiki_themes:
 	tsx scripts/write_bundled_themes.ts

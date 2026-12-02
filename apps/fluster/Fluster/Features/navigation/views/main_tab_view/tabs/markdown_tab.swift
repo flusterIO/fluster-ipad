@@ -31,11 +31,9 @@ struct MarkdownTabView: View {
   var body: some View {
     if let editingNoteBinding = Binding($editingNote) {
       NavigationStack {
-        MdxEditorWebview(
+        NoteEditorView(
           editingNote: editingNoteBinding,
-          fullScreenCover: $fullScreenCover,
-          onNavigateToNote: { _ in
-          }
+          fullScreenCover: $fullScreenCover
         )
         //        .toolbarVisibility(.hidden, for: .navigationBar)
         //        .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -52,4 +52,8 @@ public enum AppStorageKeys: String {
   case webviewMathFontScale
   /// Experimental: edit bibliography entries in the Ghostty-based ConundrumEditor instead of the CodeMirror webview. Defaults to false.
   case useGhosttyEditor
+  /// Line-number gutter in ConundrumEditor (built-in editor and Helix). Defaults to true.
+  case editorShowLineNumbers
+  /// Milliseconds between preview re-renders while typing in ConundrumEditor. Defaults to 150.
+  case editorPreviewInterval
 }

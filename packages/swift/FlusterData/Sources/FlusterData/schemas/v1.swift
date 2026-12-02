@@ -348,8 +348,11 @@ extension AppSchemaV1 {
         ? false : title!.localizedCaseInsensitiveContains(query)
     }
 
-    public static func fromNoteBody(noteBody: String) -> NoteModel {
+    /// - Parameter id: A fixed id, e.g. for seed notes, which must have the same id on
+    ///   every device so that sync sees them as one note. Random when nil.
+    public static func fromNoteBody(noteBody: String, id: String? = nil) -> NoteModel {
       let note = NoteModel(
+        id: id,
         markdown: MarkdownNote(body: noteBody)
       )
       note.updateTitleGroup()
@@ -559,6 +562,7 @@ extension AppSchemaV1 {
     public func preParse(modelContext: ModelContext, uiParams: UiParams) async throws {
       let _id = self.id
       let _body = self.markdown.body
+      let generation = NoteParseGenerations.begin(noteId: _id)
       let task: Task<MdxParsingResult?, any Error> = try await Task.detached {
         let res = try await ConundrumSwift.runConundrum(
           options: ParseConundrumOptions(
@@ -570,10 +574,19 @@ extension AppSchemaV1 {
       let res = await task.result
 
       if let parsedMdx = try await res.get() {
+        // Parses aren't cancelled and can finish out of order. Skip a result only when a parse
+        // started later has already been applied, so an older render never replaces a newer one.
+        // A result that is merely behind the current text is still shown, so the preview keeps
+        // moving while typing.
+        guard NoteParseGenerations.shouldApply(noteId: _id, generation: generation) else { return }
         self.applyMdxParsingResults(
           results: parsedMdx,
           modelContext: modelContext
         )
+        if self.markdown.body != _body {
+          // The text changed during this parse: keep it marked as edited so it's parsed again.
+          self.markdown.isEdited = true
+        }
       }  // No need for else block, get() already throws.
     }
     @MainActor

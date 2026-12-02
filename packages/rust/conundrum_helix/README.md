@@ -23,6 +23,10 @@ Ghostty surface ── key/mouse bytes ──▶ TerminalInputDecoder (Swift) �
   `set_text` as a single undoable diff.
 * `:q` ends the session; the Swift side immediately starts a new one with the current text.
 * Grammars are compiled in (`build.rs`, `grammars/`), not loaded as `.so` files.
+* `grammars/conundrum` and the runtime's `queries/conundrum` are copied from the conundrum repo's
+  `packages/rust/tree_sitter_conundrum` by `scripts/helix/sync_conundrum_grammar.sh` (run by `build.sh`;
+  regenerates `parser.c` first if `grammar.js` is newer). Without a generated `parser.c` the crate builds
+  without Conundrum highlighting (`cfg(has_conundrum_grammar)`).
 * Clipboard: Helix's `embedded` provider calls back into Swift (NSPasteboard / UIPasteboard).
 * Language servers and formatters are disabled (sandbox, and iOS can't spawn processes).
 
@@ -39,6 +43,13 @@ Shift-Tab and placeholders behave exactly like LSP snippets. Upstream Helix has 
 (only LSP-provided snippets), and an LSP isn't an option on iPadOS.
 
 Type `@art` (or `au` inside an entry) in insert mode; `Ctrl-x` opens completion manually.
+
+`snippets/conundrum.json` is hand-written. Besides `context` (a regex on the text before the
+cursor), a snippet can list syntax-tree node kinds from the Conundrum grammar in `inside` and
+`outside`: the LaTeX snippets (`\frac`, `\int`, `\aligned`, …) only appear inside `math_block`,
+`inline_math` and `display_math`; the block (`math`, `mathid`, `code`, `codetitle`, `section`, typed
+at the start of a line) and component (`<Card`, `<Hint`, …) snippets never appear in math or code.
+Inline math only counts once its closing `$` is typed.
 
 ## Building
 

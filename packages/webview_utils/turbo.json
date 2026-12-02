@@ -44,8 +44,7 @@
         },
         "build": {
             "dependsOn": [
-                "build:website",
-                "@fluster/bib_lezer#build"
+                "build:website"
             ]
         }
     }

@@ -53,7 +53,7 @@ public struct ConundrumEditor: View {
   ///   - text: Updated with the complete text after every edit.
   ///   - language: Which grammar applies to the text.
   ///   - syntaxHighlighting: When `false`, no grammar is loaded.
-  ///   - showLineNumbers: Shows a line-number gutter (built-in editor).
+  ///   - showLineNumbers: Shows the line-number gutter, in both the built-in editor and Helix.
   ///   - theme: Token colours for the built-in editor. The default uses the terminal's 16 ANSI
   ///     colours, so it follows `terminalTheme`.
   ///   - vimMode: Edit in Helix instead of the built-in modeless editor.
@@ -102,6 +102,22 @@ public struct ConundrumEditor: View {
     self.terminalConfiguration = terminalConfiguration
   }
 
+  /// `configuration` with the line-number gutter hidden when `showLineNumbers` is false. A
+  /// configuration that sets its own `gutters` is left as it is.
+  public static func helixConfiguration(_ configuration: String, showLineNumbers: Bool) -> String {
+    guard !showLineNumbers, !configuration.contains("gutters") else { return configuration }
+    // A one-column spacer keeps the text off the window edge.
+    let gutters = #"gutters = ["spacer"]"#
+    var lines = configuration.components(separatedBy: "\n")
+    if let editorTable = lines.firstIndex(where: {
+      $0.trimmingCharacters(in: .whitespaces) == "[editor]"
+    }) {
+      lines.insert(gutters, at: editorTable + 1)
+      return lines.joined(separator: "\n")
+    }
+    return configuration + "\n[editor]\n" + gutters + "\n"
+  }
+
   public var body: some View {
     if vimMode {
       HelixEditorView(
@@ -109,7 +125,9 @@ public struct ConundrumEditor: View {
         settings: HelixEditorSettings(
           language: configuration.language,
           syntaxHighlighting: configuration.syntaxHighlighting,
-          helixConfiguration: helixConfiguration
+          helixConfiguration: Self.helixConfiguration(
+            helixConfiguration, showLineNumbers: configuration.showLineNumbers
+          )
         ),
         terminalTheme: terminalTheme,
         terminalConfiguration: terminalConfiguration

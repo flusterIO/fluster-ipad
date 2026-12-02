@@ -20,6 +20,10 @@ public class WebContextManager {
     let config = WKWebViewConfiguration()
     config.processPool = WebContextManager.shared.sharedProcessPool
     config.websiteDataStore = WebContextManager.shared.dataStore
+    #if os(iOS)
+      // Embedded videos (the Youtube component) play in the note, not in fullscreen.
+      config.allowsInlineMediaPlayback = true
+    #endif
     return config
   }
 }

@@ -1,4 +1,5 @@
 import { initializeConundrumWeb, attachConundrumWasm } from "@conundrum/ts";
+import { replaceYoutubeEmbedsInApp } from "./youtube_embed_fallback";
 
 declare global {
     interface WindowEventMap {
@@ -9,4 +10,5 @@ declare global {
 export const initializeWebView = () => {
     initializeConundrumWeb();
     attachConundrumWasm();
+    replaceYoutubeEmbedsInApp();
 }

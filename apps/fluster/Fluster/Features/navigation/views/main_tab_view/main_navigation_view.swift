@@ -117,13 +117,10 @@ struct MainView: View {
       ) {
         Group {
           if let en = Binding($editingNote) {
-            MdxEditorWebview(
+            NoteEditorView(
               editingNote: en,
-              fullScreenCover: $fullScreenCover,
-              onNavigateToNote: { _ in
-              }
+              fullScreenCover: $fullScreenCover
             )
-            .scrollDisabled(true)
           } else {
             SelectNoteToContinueView()
           }

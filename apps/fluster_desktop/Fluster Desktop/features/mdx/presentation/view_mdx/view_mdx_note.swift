@@ -15,6 +15,10 @@ import WebKit
 
 struct MdxContentWebview: View {
   var editingNoteId: String?
+  /// False when embedded next to an editor that has its own toolbar.
+  var showsToolbar: Bool = true
+  /// True when shown next to ConundrumEditor: every new parse of the note is shown immediately.
+  var followsEditor: Bool = false
   @State private var mdxWebview: WKWebView = WKWebView(
     frame: .zero, configuration: getWebViewConfig()
   )
@@ -36,8 +40,10 @@ struct MdxContentWebview: View {
     notes.isEmpty ? nil : notes.first!
   }
 
-  init(editingNoteId: String?) {
+  init(editingNoteId: String?, showsToolbar: Bool = true, followsEditor: Bool = false) {
     self.editingNoteId = editingNoteId
+    self.showsToolbar = showsToolbar
+    self.followsEditor = followsEditor
     if let _id = editingNoteId {
       let predicate = #Predicate<NoteModel> { $0.id == _id }
       _notes = Query(filter: predicate)
@@ -67,34 +73,37 @@ struct MdxContentWebview: View {
         ],
         messageHandler: messageHandler,
         onLoad: onWebviewLoad,
-        mathjaxFontUrl: "/standalone_mdx_preview_mac"
+        mathjaxFontUrl: "/standalone_mdx_preview_mac",
+        followsExternalEditor: followsEditor
       )
       .toolbar {
-        ToolbarItem(
-          placement: .primaryAction,
-          content: {
-            Button(
-              action: {
-                if let en = editingNote {
-                  en.bookmarked = !en.bookmarked
+        if showsToolbar {
+          ToolbarItem(
+            placement: .primaryAction,
+            content: {
+              Button(
+                action: {
+                  if let en = editingNote {
+                    en.bookmarked = !en.bookmarked
+                  }
+                },
+                label: {
+                  Label(
+                    title: {
+                      Text("Bookmark")
+                    },
+                    icon: {
+                      if let en = editingNote, en.bookmarked {
+                        Image(systemName: "bookmark.fill")
+                          .foregroundStyle(.primary)
+                      } else {
+                        Image(systemName: "bookmark")
+                      }
+                    })
                 }
-              },
-              label: {
-                Label(
-                  title: {
-                    Text("Bookmark")
-                  },
-                  icon: {
-                    if let en = editingNote, en.bookmarked {
-                      Image(systemName: "bookmark.fill")
-                        .foregroundStyle(.primary)
-                    } else {
-                      Image(systemName: "bookmark")
-                    }
-                  })
-              }
-            )
-          })
+              )
+            })
+        }
       }
       .onAppear {
         if let en = editingNote {

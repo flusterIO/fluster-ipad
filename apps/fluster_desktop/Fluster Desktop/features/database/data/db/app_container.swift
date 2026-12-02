@@ -62,7 +62,8 @@ public final class AppDataContainer {
           )!
           let noteData = try Data(contentsOf: url)
           if let s = String(data: noteData, encoding: .utf8) {
-            let noteModel = NoteModel.fromNoteBody(noteBody: s)
+            let noteModel = NoteModel.fromNoteBody(
+              noteBody: s, id: SeedIDs.note(path: notePath))
             try noteModel.preParseSync(
               modelContext: container.mainContext,
               uiParams: UiParams(
@@ -193,6 +194,7 @@ public final class AppDataContainer {
               """, notes: articleWithCitations == nil ? [] : [articleWithCitations!])
         ]
         for bibEntry in initialBibliographyEntries {
+          bibEntry.id = SeedIDs.bibEntry(citationKey: bibEntry.citationKey ?? bibEntry.id)
           container.mainContext.insert(bibEntry)
         }
         for note in notes {

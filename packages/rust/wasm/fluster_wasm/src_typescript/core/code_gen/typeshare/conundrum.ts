@@ -1963,6 +1963,7 @@ export enum CopyToClipboardSource {
 
 export enum DatabaseTable {
 	EcosystemLog = "ecosystem_log",
+	ApplicationTheme = "application_theme",
 	Tag = "tag",
 	Topic = "topic",
 	Subject = "subject",

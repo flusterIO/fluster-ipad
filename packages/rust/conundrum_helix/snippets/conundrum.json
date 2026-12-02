@@ -1,0 +1,674 @@
+[
+  {
+    "label": "math",
+    "detail": "Math block",
+    "body": "\\$\\$\n$1\n\\$\\$\n$0",
+    "context": "^(?P<replace>[a-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "mathid",
+    "detail": "Math block with an id",
+    "body": "\\$\\$ {#${1:id}}\n$2\n\\$\\$\n$0",
+    "context": "^(?P<replace>[a-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "code",
+    "detail": "Fenced code block",
+    "body": "```${1:language}\n$2\n```\n$0",
+    "context": "^(?P<replace>[a-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "codetitle",
+    "detail": "Fenced code block with a title",
+    "body": "```${1:language} -- title=\"${2:title}\"\n$3\n```\n$0",
+    "context": "^(?P<replace>[a-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "section",
+    "detail": "Section rule with text",
+    "body": "--- ${1:Title} ---\n$0",
+    "context": "^(?P<replace>[a-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Admonition>",
+    "detail": "Admonition",
+    "body": "<Admonition title=\"${1:Title}\">\n$0\n</Admonition>",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Card>",
+    "detail": "Card",
+    "body": "<Card title=\"${1:Title}\" desc=\"${2:Description}\">\n$0\n</Card>",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Hint>",
+    "detail": "Hint",
+    "body": "<Hint label=\"${1:Label}\">\n$0\n</Hint>",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Quote>",
+    "detail": "Quote",
+    "body": "<Quote source=\"${1:Source}\" centerContent>\n$0\n</Quote>",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Tabs>",
+    "detail": "Tabs with one tab",
+    "body": "<Tabs>\n<Tab label=\"${1:Label}\">\n$0\n</Tab>\n</Tabs>",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Tab>",
+    "detail": "Tab",
+    "body": "<Tab label=\"${1:Label}\">\n$0\n</Tab>",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Grid>",
+    "detail": "Grid",
+    "body": "<Grid large={${1:2}}>\n$0\n</Grid>",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Container>",
+    "detail": "Container",
+    "body": "<Container>\n$0\n</Container>",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Image />",
+    "detail": "Image",
+    "body": "<Image src=\"${1:path}\" caption=\"${2:Caption}\" />$0",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Emoji />",
+    "detail": "Inline emoji",
+    "body": "<Emoji name=\"${1:rocket}\" inline smedium />$0",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<EqRef />",
+    "detail": "Equation reference",
+    "body": "<EqRef id=\"${1:id}\" />$0",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Hl>",
+    "detail": "Highlight",
+    "body": "<Hl>${1:text}</Hl>$0",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Ul>",
+    "detail": "Underline",
+    "body": "<Ul>${1:text}</Ul>$0",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "<Toc />",
+    "detail": "Table of contents",
+    "body": "<Toc />$0",
+    "context": "(?P<replace><[A-Za-z]*)$",
+    "outside": [
+      "fenced_code_block",
+      "code_span",
+      "math_block",
+      "inline_math",
+      "display_math",
+      "comment",
+      "front_matter",
+      "start_tag",
+      "self_closing_tag",
+      "end_tag"
+    ]
+  },
+  {
+    "label": "\\frac",
+    "detail": "Fraction",
+    "body": "\\\\frac{${1:num}}{${2:den}}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\dfrac",
+    "detail": "Display-style fraction",
+    "body": "\\\\dfrac{${1:num}}{${2:den}}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\dv",
+    "detail": "Derivative",
+    "body": "\\\\frac{d ${1:f}}{d ${2:x}}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\pdv",
+    "detail": "Partial derivative",
+    "body": "\\\\frac{\\\\partial ${1:f}}{\\\\partial ${2:x}}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\sqrt",
+    "detail": "Square root",
+    "body": "\\\\sqrt{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\sum",
+    "detail": "Sum",
+    "body": "\\\\sum_{${1:i=1}}^{${2:n}} $0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\prod",
+    "detail": "Product",
+    "body": "\\\\prod_{${1:i=1}}^{${2:n}} $0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\int",
+    "detail": "Definite integral",
+    "body": "\\\\int_{${1:a}}^{${2:b}} $3 \\\\,d${4:x}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\oint",
+    "detail": "Contour integral",
+    "body": "\\\\oint_{${1:C}} $2 \\\\,d${3:s}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\lim",
+    "detail": "Limit",
+    "body": "\\\\lim_{${1:x} \\\\to ${2:\\\\infty}} $0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\left(",
+    "detail": "Sized parentheses",
+    "body": "\\\\left( $1 \\\\right)$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\left[",
+    "detail": "Sized brackets",
+    "body": "\\\\left[ $1 \\\\right]$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\left{",
+    "detail": "Sized braces",
+    "body": "\\\\left\\\\{ $1 \\\\right\\\\\\}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\aligned",
+    "detail": "Aligned equations",
+    "body": "\\\\begin{aligned}\n\t$1 &= $2 \\\\\\\\\n\t$3 &= $4\n\\\\end{aligned}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\cases",
+    "detail": "Cases",
+    "body": "\\\\begin{cases}\n\t$1 & \\\\text{if } $2 \\\\\\\\\n\t$3 & \\\\text{otherwise}\n\\\\end{cases}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\pmatrix",
+    "detail": "Matrix (parentheses)",
+    "body": "\\\\begin{pmatrix}\n\t$1\n\\\\end{pmatrix}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\bmatrix",
+    "detail": "Matrix (brackets)",
+    "body": "\\\\begin{bmatrix}\n\t$1\n\\\\end{bmatrix}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\text",
+    "detail": "Text",
+    "body": "\\\\text{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathbf",
+    "detail": "Bold",
+    "body": "\\\\mathbf{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathrm",
+    "detail": "Upright",
+    "body": "\\\\mathrm{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathcal",
+    "detail": "Calligraphic",
+    "body": "\\\\mathcal{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\mathbb",
+    "detail": "Blackboard bold",
+    "body": "\\\\mathbb{${1:R}}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\vec",
+    "detail": "Vector",
+    "body": "\\\\vec{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\hat",
+    "detail": "Hat",
+    "body": "\\\\hat{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\bar",
+    "detail": "Bar",
+    "body": "\\\\bar{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\dot",
+    "detail": "Dot",
+    "body": "\\\\dot{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\ddot",
+    "detail": "Double dot",
+    "body": "\\\\ddot{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\overline",
+    "detail": "Overline",
+    "body": "\\\\overline{$1}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\underbrace",
+    "detail": "Underbrace",
+    "body": "\\\\underbrace{$1}_{${2:label}}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  },
+  {
+    "label": "\\binom",
+    "detail": "Binomial",
+    "body": "\\\\binom{${1:n}}{${2:k}}$0",
+    "context": "(?P<replace>\\\\[A-Za-z]*)$",
+    "inside": [
+      "math_block",
+      "inline_math",
+      "display_math"
+    ]
+  }
+]

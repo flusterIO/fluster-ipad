@@ -22,7 +22,7 @@ struct BibSourceView: View {
 | `text` | Updated with the complete text after every edit. Setting it from outside replaces the document. |
 | `language` | `ConundrumEditorLanguage`: `.cdrm` or `.bib`. New parsable file types are added to this enum. |
 | `syntaxHighlighting` | When `false`, no grammar is loaded at all. |
-| `showLineNumbers` | Line-number gutter (default `true`). |
+| `showLineNumbers` | Line-number gutter (default `true`), in the built-in editor and in Helix. |
 | `theme` | Token → style map. The default uses the 16 ANSI colours, so it follows the Ghostty theme. |
 | `terminalTheme`, `terminalConfiguration` | Passed to Ghostty (`TerminalTheme`, `TerminalConfiguration`: font, size, colours). |
 

@@ -18,11 +18,13 @@ fi
   set -e
   case "$mode" in
     check)
+      bash ../../../scripts/helix/sync_conundrum_grammar.sh
       cargo test --lib
       cargo check --lib --target aarch64-apple-darwin
       cargo check --lib --target aarch64-apple-ios
       ;;
     package)
+      bash ../../../scripts/helix/sync_conundrum_grammar.sh
       cargo swift package -y --release --xcframework-name HelixFFI
       # Helix's runtime files (highlight queries, themes) ship as a resource of ConundrumEditor.
       runtime=../../swift/ConundrumEditor/Sources/ConundrumEditor/Resources/helix-runtime

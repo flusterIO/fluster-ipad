@@ -38,6 +38,17 @@ public struct ProPaywallView: View {
     }
   }
 
+  /// What Pro includes. Kept per platform so it only lists what this app actually offers.
+  private var pitch: String {
+    #if os(iOS)
+      return
+        "If you see the potential in Fluster and Conundrum, please consider subscribing. You'll get unlimited notes, and you'll be supporting the future growth of the Conundrum ecosystem."
+    #else
+      return
+        "If you see the potential in Fluster and Conundrum, please consider subscribing. You'll get unlimited notes, file system sync, the mobile app, and you'll be supporting the future growth of the Conundrum ecosystem."
+    #endif
+  }
+
   public var body: some View {
     SubscriptionStoreView(groupID: PRO_SUBSCRIPTION_GROUP) {
       VStack(spacing: 12) {
@@ -49,9 +60,7 @@ public struct ProPaywallView: View {
           .font(.title2)
           .fontWeight(.semibold)
           .multilineTextAlignment(.center)
-        Text(
-          "If you see the potential in Fluster and Conundrum, please consider subscribing. You'll get unlimited notes, file system sync, the mobile app, and you'll be supporting the future growth of the Conundrum ecosystem."
-        )
+        Text(pitch)
         .frame(maxWidth: 450)
         .multilineTextAlignment(.center)
         .foregroundStyle(.secondary)

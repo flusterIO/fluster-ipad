@@ -97,6 +97,8 @@ struct PaperKitView: View {
         let data = try await markup.dataRepresentation()
         print("Saving editing note markup as data representation...")
         sortedPages[focusedPageIndex].markup = data
+        // Sync uses this to decide which device's drawing is newer.
+        sortedPages[focusedPageIndex].utime = .now
       } catch {
         print("Error: \(error.localizedDescription)")
       }

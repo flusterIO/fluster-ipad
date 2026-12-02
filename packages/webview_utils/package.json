@@ -81,7 +81,7 @@
         "@conundrum/main": "link:../../../../rust/projects/conundrum/packages/rust/conundrum",
         "@conundrum/ts": "link:../../../../rust/projects/conundrum/packages/typescript/conundrum_ts",
         "@conundrum/wasm": "link:../../../../rust/projects/conundrum/packages/rust/wasm/conundrum_wasm",
-        "@conundrum/webAssets": "link:../../../../rust/projects/conundrum/packages/typescript/conundrum_web_assets",
+        "@conundrum/web-assets": "link:../../../../rust/projects/conundrum/packages/typescript/conundrum_web_assets",
         "@ddietr/codemirror-themes": "1.5.2",
         "@emotion/is-prop-valid": "1.4.0",
         "@fluster/bib_lezer": "workspace:*",

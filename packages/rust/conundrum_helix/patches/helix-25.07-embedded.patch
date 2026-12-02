@@ -287,6 +287,96 @@ index 51a3129a8..266417925 100644
      if let Some(path_completion_request) = path_completion(
          doc.selection(view.id).clone(),
          doc,
+diff --git a/helix-term/src/handlers/completion/snippet.rs b/helix-term/src/handlers/completion/snippet.rs
+new file mode 100644
+index 000000000..20f9cac8e
+--- /dev/null
++++ b/helix-term/src/handlers/completion/snippet.rs
+@@ -0,0 +1,84 @@
++//! Completion source for snippets registered through [`crate::snippets`].
++
++use std::borrow::Cow;
++use std::sync::Arc;
++
++use helix_core::completion::{CompletionProvider, SnippetCompletion};
++use helix_core::{self as core, Selection, Transaction};
++use helix_view::{document::SavePoint, handlers::completion::ResponseContext, Document};
++
++use crate::handlers::completion::{item::CompletionResponse, CompletionItem, CompletionItems};
++
++pub(crate) fn snippet_completion(
++    selection: Selection,
++    doc: &Document,
++    savepoint: Arc<SavePoint>,
++) -> Option<impl FnOnce() -> CompletionResponse> {
++    let snippets = crate::snippets::snippets_for(doc.language_name()?)?;
++
++    let text = doc.text().clone();
++    let cursor = selection.primary().cursor(text.slice(..));
++    let line_start = text.line_to_char(text.char_to_line(cursor));
++    let before_cursor = text.slice(line_start..cursor).to_string();
++    let enclosing_kinds = enclosing_node_kinds(doc, cursor);
++
++    // Sort after LSP completions, like path completions.
++    const PRIORITY: i8 = 1;
++    let future = move || {
++        let items: Vec<_> = snippets
++            .iter()
++            .filter(|snippet| snippet.applies_within(&enclosing_kinds))
++            .filter_map(|snippet| {
++                let captures = snippet.context.captures(&before_cursor)?;
++                let replace_len = captures
++                    .name("replace")
++                    .map(|typed| typed.as_str().chars().count())
++                    .unwrap_or(0);
++                Some(CompletionItem::Other(core::CompletionItem {
++                    // Only used if the snippet fails to parse: leave the document unchanged.
++                    transaction: Transaction::new(&text),
++                    label: Cow::Owned(snippet.label.clone()),
++                    kind: Cow::Borrowed("snippet"),
++                    documentation: Some(format!(
++                        "{}\n\n```\n{}\n```",
++                        snippet.detail, snippet.body
++                    )),
++                    provider: CompletionProvider::Snippet,
++                    snippet: Some(SnippetCompletion {
++                        body: snippet.body.clone(),
++                        replace_len,
++                    }),
++                }))
++            })
++            .collect();
++        CompletionResponse {
++            items: CompletionItems::Other(items),
++            provider: CompletionProvider::Snippet,
++            context: ResponseContext {
++                is_incomplete: false,
++                priority: PRIORITY,
++                savepoint,
++            },
++        }
++    };
++    Some(future)
++}
++
++/// Kinds of the syntax nodes that strictly contain the cursor (start before it, end after it), from
++/// the innermost out, in the document's own language (not injected ones). A node that ends at the
++/// cursor doesn't count: after `$x$` the cursor is no longer in the math.
++fn enclosing_node_kinds(doc: &Document, cursor: usize) -> Vec<String> {
++    let Some(syntax) = doc.syntax() else {
++        return Vec::new();
++    };
++    let byte = doc.text().char_to_byte(cursor) as u32;
++    let mut kinds = Vec::new();
++    let mut node = syntax.tree().root_node().descendant_for_byte_range(byte, byte);
++    while let Some(current) = node {
++        if current.start_byte() < byte && byte < current.end_byte() {
++            kinds.push(current.kind().to_owned());
++        }
++        node = current.parent();
++    }
++    kinds
++}
 diff --git a/helix-term/src/lib.rs b/helix-term/src/lib.rs
 index 75b67479b..f9d9040a9 100644
 --- a/helix-term/src/lib.rs
@@ -299,6 +389,72 @@ index 75b67479b..f9d9040a9 100644
  pub mod ui;
  
  use std::path::Path;
+diff --git a/helix-term/src/snippets.rs b/helix-term/src/snippets.rs
+new file mode 100644
+index 000000000..57805bba8
+--- /dev/null
++++ b/helix-term/src/snippets.rs
+@@ -0,0 +1,60 @@
++//! User-defined snippets, offered by the built-in `snippet` completion source and expanded with
++//! Helix's snippet engine (tabstops, placeholders, choices).
++//!
++//! Snippets are registered per language id (as in `languages.toml`) by the embedding application.
++//! Added for the Fluster `conundrum_helix` integration (not part of upstream Helix).
++
++use std::collections::HashMap;
++use std::sync::{Arc, RwLock};
++
++use once_cell::sync::Lazy;
++use regex::Regex;
++
++/// One snippet.
++#[derive(Debug, Clone)]
++pub struct UserSnippet {
++    /// Shown in the completion menu and used for fuzzy filtering, e.g. `@article`.
++    pub label: String,
++    /// Short description shown next to the label.
++    pub detail: String,
++    /// Body in LSP snippet syntax, e.g. `author = {${1:name}},$0`.
++    pub body: String,
++    /// Must match the text between the start of the line and the cursor for the snippet to be
++    /// offered. The named group `replace` (or nothing) marks the typed text the snippet replaces,
++    /// e.g. `(?P<replace>@[A-Za-z]*)$`.
++    pub context: Regex,
++    /// Syntax-tree node kinds (of the document's own language) the cursor must be inside for the
++    /// snippet to be offered, e.g. `["math_block", "inline_math"]`. Empty: anywhere.
++    pub inside: Vec<String>,
++    /// Node kinds the cursor must not be inside, e.g. `["fenced_code_block"]`.
++    pub outside: Vec<String>,
++}
++
++impl UserSnippet {
++    /// Whether the snippet applies given the kinds of the nodes enclosing the cursor.
++    pub fn applies_within(&self, enclosing_kinds: &[String]) -> bool {
++        let is_inside = |kinds: &[String]| kinds.iter().any(|kind| enclosing_kinds.contains(kind));
++        (self.inside.is_empty() || is_inside(&self.inside)) && !is_inside(&self.outside)
++    }
++}
++
++static SNIPPETS: Lazy<RwLock<HashMap<String, Arc<Vec<UserSnippet>>>>> =
++    Lazy::new(Default::default);
++
++/// Replaces the snippets for a language id.
++pub fn set_snippets(language_id: &str, snippets: Vec<UserSnippet>) {
++    SNIPPETS
++        .write()
++        .unwrap_or_else(|poisoned| poisoned.into_inner())
++        .insert(language_id.to_owned(), Arc::new(snippets));
++}
++
++/// The snippets registered for a language id, if any.
++pub fn snippets_for(language_id: &str) -> Option<Arc<Vec<UserSnippet>>> {
++    SNIPPETS
++        .read()
++        .unwrap_or_else(|poisoned| poisoned.into_inner())
++        .get(language_id)
++        .filter(|snippets| !snippets.is_empty())
++        .cloned()
++}
 diff --git a/helix-term/src/ui/completion.rs b/helix-term/src/ui/completion.rs
 index e17762bfc..3b3ac5a19 100644
 --- a/helix-term/src/ui/completion.rs
@@ -362,108 +518,9 @@ index e17762bfc..3b3ac5a19 100644
  fn lsp_item_to_transaction(
      doc: &Document,
      view_id: ViewId,
-diff --git a/helix-tui/src/backend/mod.rs b/helix-tui/src/backend/mod.rs
-index d8b0555cb..4305deafd 100644
---- a/helix-tui/src/backend/mod.rs
-+++ b/helix-tui/src/backend/mod.rs
-@@ -10,6 +10,10 @@
- mod crossterm;
- #[cfg(feature = "crossterm")]
- pub use self::crossterm::CrosstermBackend;
-+#[cfg(feature = "crossterm")]
-+mod embedded;
-+#[cfg(feature = "crossterm")]
-+pub use self::embedded::{EmbeddedBackend, EmbeddedTerminal, EmbeddedWriter};
- 
- mod test;
- pub use self::test::TestBackend;
-diff --git a/helix-view/src/clipboard.rs b/helix-view/src/clipboard.rs
-index 1cf633487..450d09f9a 100644
---- a/helix-view/src/clipboard.rs
-+++ b/helix-view/src/clipboard.rs
-@@ -33,6 +33,8 @@ pub enum ClipboardError {
- 
- #[cfg(not(target_arch = "wasm32"))]
- pub use external::ClipboardProvider;
-+#[cfg(not(target_arch = "wasm32"))]
-+pub use external::{set_embedded_clipboard, EmbeddedClipboard};
- #[cfg(target_arch = "wasm32")]
- pub use noop::ClipboardProvider;
- 
-@@ -67,6 +69,28 @@ pub fn set_contents(&self, _content: &str, _clipboard_type: ClipboardType) -> Re
- mod external {
-     use super::*;
- 
-+    /// Clipboard access supplied by an application that embeds Helix (the `embedded` provider).
-+    pub trait EmbeddedClipboard: Send + Sync {
-+        fn get_contents(&self) -> Option<String>;
-+        fn set_contents(&self, content: &str);
-+    }
-+
-+    static EMBEDDED_CLIPBOARD: std::sync::RwLock<Option<std::sync::Arc<dyn EmbeddedClipboard>>> =
-+        std::sync::RwLock::new(None);
-+
-+    pub fn set_embedded_clipboard(clipboard: Option<std::sync::Arc<dyn EmbeddedClipboard>>) {
-+        *EMBEDDED_CLIPBOARD
-+            .write()
-+            .unwrap_or_else(|poisoned| poisoned.into_inner()) = clipboard;
-+    }
-+
-+    fn embedded_clipboard() -> Option<std::sync::Arc<dyn EmbeddedClipboard>> {
-+        EMBEDDED_CLIPBOARD
-+            .read()
-+            .unwrap_or_else(|poisoned| poisoned.into_inner())
-+            .clone()
-+    }
-+
-     #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-     pub struct Command {
-         command: Cow<'static, str>,
-@@ -99,6 +123,8 @@ pub enum ClipboardProvider {
-         #[cfg(feature = "term")]
-         Termcode,
-         Custom(CommandProvider),
-+        /// Provided by the embedding application through [`set_embedded_clipboard`].
-+        Embedded,
-         None,
-     }
- 
-@@ -204,6 +230,7 @@ fn builtin_name<'a>(
-                     "custom ({}+{})",
-                     command_provider.yank.command, command_provider.paste.command
-                 )),
-+                Self::Embedded => "embedded".into(),
-                 Self::None => "none".into(),
-             }
-         }
-@@ -250,6 +277,12 @@ fn yank_from_builtin(
-                     execute_command(&command_provider.yank, None, true)?
-                         .ok_or(ClipboardError::MissingStdout)
-                 }
-+                Self::Embedded => match clipboard_type {
-+                    ClipboardType::Clipboard => embedded_clipboard()
-+                        .and_then(|clipboard| clipboard.get_contents())
-+                        .ok_or(ClipboardError::MissingStdout),
-+                    ClipboardType::Selection => Ok(String::new()),
-+                },
-                 Self::None => Err(ClipboardError::ReadingNotSupported),
-             }
-         }
-@@ -310,6 +343,14 @@ fn paste_to_builtin(
-                         }
-                     }
-                 },
-+                Self::Embedded => {
-+                    if let (ClipboardType::Clipboard, Some(clipboard)) =
-+                        (clipboard_type, embedded_clipboard())
-+                    {
-+                        clipboard.set_contents(content);
-+                    }
-+                    Ok(())
-+                }
-                 Self::None => Ok(()),
-             }
-         }
+diff --git a/helix-tui/src/backend/embedded.rs b/helix-tui/src/backend/embedded.rs
+new file mode 100644
+index 000000000..d9dc79cbb
 --- /dev/null
 +++ b/helix-tui/src/backend/embedded.rs
 @@ -0,0 +1,166 @@
@@ -633,119 +690,105 @@ index 1cf633487..450d09f9a 100644
 +        Backend::flush(&mut self.inner)
 +    }
 +}
---- /dev/null
-+++ b/helix-term/src/snippets.rs
-@@ -0,0 +1,47 @@
-+//! User-defined snippets, offered by the built-in `snippet` completion source and expanded with
-+//! Helix's snippet engine (tabstops, placeholders, choices).
-+//!
-+//! Snippets are registered per language id (as in `languages.toml`) by the embedding application.
-+//! Added for the Fluster `conundrum_helix` integration (not part of upstream Helix).
+diff --git a/helix-tui/src/backend/mod.rs b/helix-tui/src/backend/mod.rs
+index d8b0555cb..4305deafd 100644
+--- a/helix-tui/src/backend/mod.rs
++++ b/helix-tui/src/backend/mod.rs
+@@ -10,6 +10,10 @@
+ mod crossterm;
+ #[cfg(feature = "crossterm")]
+ pub use self::crossterm::CrosstermBackend;
++#[cfg(feature = "crossterm")]
++mod embedded;
++#[cfg(feature = "crossterm")]
++pub use self::embedded::{EmbeddedBackend, EmbeddedTerminal, EmbeddedWriter};
+ 
+ mod test;
+ pub use self::test::TestBackend;
+diff --git a/helix-view/src/clipboard.rs b/helix-view/src/clipboard.rs
+index 1cf633487..450d09f9a 100644
+--- a/helix-view/src/clipboard.rs
++++ b/helix-view/src/clipboard.rs
+@@ -33,6 +33,8 @@ pub enum ClipboardError {
+ 
+ #[cfg(not(target_arch = "wasm32"))]
+ pub use external::ClipboardProvider;
++#[cfg(not(target_arch = "wasm32"))]
++pub use external::{set_embedded_clipboard, EmbeddedClipboard};
+ #[cfg(target_arch = "wasm32")]
+ pub use noop::ClipboardProvider;
+ 
+@@ -67,6 +69,28 @@ pub fn set_contents(&self, _content: &str, _clipboard_type: ClipboardType) -> Re
+ mod external {
+     use super::*;
+ 
++    /// Clipboard access supplied by an application that embeds Helix (the `embedded` provider).
++    pub trait EmbeddedClipboard: Send + Sync {
++        fn get_contents(&self) -> Option<String>;
++        fn set_contents(&self, content: &str);
++    }
 +
-+use std::collections::HashMap;
-+use std::sync::{Arc, RwLock};
++    static EMBEDDED_CLIPBOARD: std::sync::RwLock<Option<std::sync::Arc<dyn EmbeddedClipboard>>> =
++        std::sync::RwLock::new(None);
 +
-+use once_cell::sync::Lazy;
-+use regex::Regex;
++    pub fn set_embedded_clipboard(clipboard: Option<std::sync::Arc<dyn EmbeddedClipboard>>) {
++        *EMBEDDED_CLIPBOARD
++            .write()
++            .unwrap_or_else(|poisoned| poisoned.into_inner()) = clipboard;
++    }
 +
-+/// One snippet.
-+#[derive(Debug, Clone)]
-+pub struct UserSnippet {
-+    /// Shown in the completion menu and used for fuzzy filtering, e.g. `@article`.
-+    pub label: String,
-+    /// Short description shown next to the label.
-+    pub detail: String,
-+    /// Body in LSP snippet syntax, e.g. `author = {${1:name}},$0`.
-+    pub body: String,
-+    /// Must match the text between the start of the line and the cursor for the snippet to be
-+    /// offered. The named group `replace` (or nothing) marks the typed text the snippet replaces,
-+    /// e.g. `(?P<replace>@[A-Za-z]*)$`.
-+    pub context: Regex,
-+}
++    fn embedded_clipboard() -> Option<std::sync::Arc<dyn EmbeddedClipboard>> {
++        EMBEDDED_CLIPBOARD
++            .read()
++            .unwrap_or_else(|poisoned| poisoned.into_inner())
++            .clone()
++    }
 +
-+static SNIPPETS: Lazy<RwLock<HashMap<String, Arc<Vec<UserSnippet>>>>> =
-+    Lazy::new(Default::default);
-+
-+/// Replaces the snippets for a language id.
-+pub fn set_snippets(language_id: &str, snippets: Vec<UserSnippet>) {
-+    SNIPPETS
-+        .write()
-+        .unwrap_or_else(|poisoned| poisoned.into_inner())
-+        .insert(language_id.to_owned(), Arc::new(snippets));
-+}
-+
-+/// The snippets registered for a language id, if any.
-+pub fn snippets_for(language_id: &str) -> Option<Arc<Vec<UserSnippet>>> {
-+    SNIPPETS
-+        .read()
-+        .unwrap_or_else(|poisoned| poisoned.into_inner())
-+        .get(language_id)
-+        .filter(|snippets| !snippets.is_empty())
-+        .cloned()
-+}
---- /dev/null
-+++ b/helix-term/src/handlers/completion/snippet.rs
-@@ -0,0 +1,63 @@
-+//! Completion source for snippets registered through [`crate::snippets`].
-+
-+use std::borrow::Cow;
-+use std::sync::Arc;
-+
-+use helix_core::completion::{CompletionProvider, SnippetCompletion};
-+use helix_core::{self as core, Selection, Transaction};
-+use helix_view::{document::SavePoint, handlers::completion::ResponseContext, Document};
-+
-+use crate::handlers::completion::{item::CompletionResponse, CompletionItem, CompletionItems};
-+
-+pub(crate) fn snippet_completion(
-+    selection: Selection,
-+    doc: &Document,
-+    savepoint: Arc<SavePoint>,
-+) -> Option<impl FnOnce() -> CompletionResponse> {
-+    let snippets = crate::snippets::snippets_for(doc.language_name()?)?;
-+
-+    let text = doc.text().clone();
-+    let cursor = selection.primary().cursor(text.slice(..));
-+    let line_start = text.line_to_char(text.char_to_line(cursor));
-+    let before_cursor = text.slice(line_start..cursor).to_string();
-+
-+    // Sort after LSP completions, like path completions.
-+    const PRIORITY: i8 = 1;
-+    let future = move || {
-+        let items: Vec<_> = snippets
-+            .iter()
-+            .filter_map(|snippet| {
-+                let captures = snippet.context.captures(&before_cursor)?;
-+                let replace_len = captures
-+                    .name("replace")
-+                    .map(|typed| typed.as_str().chars().count())
-+                    .unwrap_or(0);
-+                Some(CompletionItem::Other(core::CompletionItem {
-+                    // Only used if the snippet fails to parse: leave the document unchanged.
-+                    transaction: Transaction::new(&text),
-+                    label: Cow::Owned(snippet.label.clone()),
-+                    kind: Cow::Borrowed("snippet"),
-+                    documentation: Some(format!(
-+                        "{}\n\n```\n{}\n```",
-+                        snippet.detail, snippet.body
-+                    )),
-+                    provider: CompletionProvider::Snippet,
-+                    snippet: Some(SnippetCompletion {
-+                        body: snippet.body.clone(),
-+                        replace_len,
-+                    }),
-+                }))
-+            })
-+            .collect();
-+        CompletionResponse {
-+            items: CompletionItems::Other(items),
-+            provider: CompletionProvider::Snippet,
-+            context: ResponseContext {
-+                is_incomplete: false,
-+                priority: PRIORITY,
-+                savepoint,
-+            },
-+        }
-+    };
-+    Some(future)
-+}
+     #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+     pub struct Command {
+         command: Cow<'static, str>,
+@@ -99,6 +123,8 @@ pub enum ClipboardProvider {
+         #[cfg(feature = "term")]
+         Termcode,
+         Custom(CommandProvider),
++        /// Provided by the embedding application through [`set_embedded_clipboard`].
++        Embedded,
+         None,
+     }
+ 
+@@ -204,6 +230,7 @@ fn builtin_name<'a>(
+                     "custom ({}+{})",
+                     command_provider.yank.command, command_provider.paste.command
+                 )),
++                Self::Embedded => "embedded".into(),
+                 Self::None => "none".into(),
+             }
+         }
+@@ -250,6 +277,12 @@ fn yank_from_builtin(
+                     execute_command(&command_provider.yank, None, true)?
+                         .ok_or(ClipboardError::MissingStdout)
+                 }
++                Self::Embedded => match clipboard_type {
++                    ClipboardType::Clipboard => embedded_clipboard()
++                        .and_then(|clipboard| clipboard.get_contents())
++                        .ok_or(ClipboardError::MissingStdout),
++                    ClipboardType::Selection => Ok(String::new()),
++                },
+                 Self::None => Err(ClipboardError::ReadingNotSupported),
+             }
+         }
+@@ -310,6 +343,14 @@ fn paste_to_builtin(
+                         }
+                     }
+                 },
++                Self::Embedded => {
++                    if let (ClipboardType::Clipboard, Some(clipboard)) =
++                        (clipboard_type, embedded_clipboard())
++                    {
++                        clipboard.set_contents(content);
++                    }
++                    Ok(())
++                }
+                 Self::None => Ok(()),
+             }
+         }

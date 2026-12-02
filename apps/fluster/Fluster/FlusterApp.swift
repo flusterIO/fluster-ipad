@@ -31,7 +31,9 @@ struct FlusterApp: App {
     SchemeRegistration.registerCustomScheme()
     AppDataContainer.setup()
     self.appData = AppDataContainer.shared
-    _ = self.appData.cloudKitModelContainer
+    // Syncs notes with the user's other devices through iCloud.
+    CloudSync.shared.start(
+      local: appData.sharedModelContainer, cloud: appData.cloudKitModelContainer)
   }
 
   var body: some Scene {

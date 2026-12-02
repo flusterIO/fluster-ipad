@@ -313,6 +313,10 @@ struct WebViewContainerView: View {
   public let messageHandler: ((String, Any) -> Void)?
   public let onLoad: (@Sendable () async -> Void)?
   public let mathjaxFontUrl: String
+  /// True for a preview shown next to an editor that writes the note directly (ConundrumEditor).
+  /// That editor re-parses the note itself on every change, so this view only forwards each new
+  /// parse to the webview, whatever the save method: there is no separate save step to wait for.
+  public let followsExternalEditor: Bool
 
   @Query private var notes: [NoteModel]
 
@@ -332,9 +336,11 @@ struct WebViewContainerView: View {
     messageHandler: ((String, Any) -> Void)?,
     onLoad: (@Sendable () async -> Void)?,
     mathjaxFontUrl: String,
+    followsExternalEditor: Bool = false,
   ) {
     self.implementation = implementation
     self.mathjaxFontUrl = mathjaxFontUrl
+    self.followsExternalEditor = followsExternalEditor
     self._webview = webview
     self.url = url
     self.messageHandlerKeys = messageHandlerKeys
@@ -385,6 +391,15 @@ struct WebViewContainerView: View {
     }
     // WITH_WIFI: Figure out how to move this back to a background thread _immediately._ It's causing a memory issue right now but that's crucial for performance, as the plain text results are only useful for search related features.
     .task(id: editingNote?.markdown._body, priority: .low) {
+      if followsExternalEditor {
+        // Next to ConundrumEditor this would run on every keystroke and compete with the preview's
+        // parse. It's only for search, so wait until typing stops.
+        do {
+          try await Task.sleep(for: .seconds(1))
+        } catch {
+          return
+        }
+      }
       if let en = editingNote, storePlainText {
         do {
           try await en.markdown.parsePlainText(
@@ -411,7 +426,9 @@ struct WebViewContainerView: View {
     .onChange(
       of: editingNote?.markdown.preParsedBody,
       {
-        if editorSaveMethod == .onChange {
+        if followsExternalEditor {
+          sendParsedContent()
+        } else if editorSaveMethod == .onChange {
           updateParsedEditorValue()
         }
       }
@@ -552,6 +569,22 @@ struct WebViewContainerView: View {
           citations: citations,
           eval: webview.evaluateJavaScript)
       }
+    }
+  }
+
+  /// Sends the note's current parsed content to the webview, without parsing again.
+  func sendParsedContent() {
+    guard let en = editingNote, let parsed = en.markdown.preParsedBody else { return }
+    var idx: UInt32 = 0
+    let citations: [EditorCitation] = en.citations.compactMap { cit in
+      idx += 1
+      return cit.toEditorCitation(activeCslFile: cslFile, idx: idx)
+    }
+    Task(priority: .high) {
+      try? await EditorState.setParsedMdxContent(
+        parsedMdxContent: parsed,
+        citations: citations,
+        eval: webview.evaluateJavaScript)
     }
   }
 
