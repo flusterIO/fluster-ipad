@@ -33,7 +33,6 @@
                 "build:tailwind"
             ],
             "dependsOn": [
-                "@conundrum/ts#build",
                 "@fluster/lezer#build:website"
             ]
         },
