@@ -7,7 +7,7 @@ export const techIconClasses = "max-w-[20%] h-auto";
 export const pluginArchitectureFeature: FeaturedContainerPropsRequired = {
     title: (
         <div>
-            All about the <span className="italic font-serif">vibes</span>
+            All about the <span className="italic font-serif">vibes...</span>
         </div>
     ),
     label: "Built to be built upon",
