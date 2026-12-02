@@ -1,27 +1,33 @@
 import Link from "next/link";
 import { TechIconLink } from "./featureAssets/communityTechIcons/techIconLink";
 import clsx from "clsx";
-import { FeaturedContainerPropsRequired } from "#/features/landing_page/sections/feature_section/types";
+import { type FeaturedContainerPropsRequired } from "#/features/landing_page/sections/feature_section/types";
+import Image from "next/image";
 
 export const techIconClasses = "max-w-[20%] h-auto";
 
 export const pluginArchitectureFeature: FeaturedContainerPropsRequired = {
-    title: "Built for a community",
-    label: "Awesome now, better with time",
+    title: (
+        <>
+            <Image
+                src="/assets/logo/conundrum/conundrum_mid_light.svg"
+                width={200}
+                height={220}
+                alt="Conundrum Logo"
+                className="inline ml-1"
+            />
+        </>
+    ),
+    label: "For those that expect more",
     desc: () => {
         return (
             <span>
-                Fluster utilizes a plugin focused, slot style architecture with the most
-                popular tech among developers to create an environment that encourages
-                growth. If a{" "}
-                <Link href="/coming_soon" className={"text-link"}>
-                    core plugin
-                </Link>{" "}
-                {"doesn't suite your needs, swap it out for a "}
-                <Link className={"text-link"} href="/coming_soon">
-                    community plugin
-                </Link>
-                .
+                Fluster is powered by Conundrum, a Rust powered superset of markdown
+                with a syntax designed after mdx.
+                <br />
+                Conundrum features a very intentional context per token that is
+                unrivaled by other formats, making this the ideal language for the AI
+                era.
             </span>
         );
     },
@@ -37,7 +43,7 @@ export const pluginArchitectureFeature: FeaturedContainerPropsRequired = {
                     index={1}
                     className={clsx(
                         techIconClasses,
-                        "bg-background [&_svg]:fill-white rounded-lg"
+                        "bg-background [&_svg]:fill-white rounded-lg",
                     )}
                     icon="rust"
                 />

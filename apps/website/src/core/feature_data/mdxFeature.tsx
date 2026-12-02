@@ -6,7 +6,18 @@ import { buttonVariants } from "../shad/ui/button";
 import { staticContent } from "../static_content";
 
 export const mdxFeature: FeaturedContainerPropsRequired = {
-    label: "Write in MDX",
+    label: (
+        <>
+            Write in{" "}
+            <Image
+                src="/assets/logo/conundrum/conundrum_mid_light.svg"
+                width={200}
+                height={200}
+                alt="Conundrum Logo"
+                className="inline ml-1"
+            />
+        </>
+    ),
     title: "Markdown... Xtended",
     displayContainerClasses: "max-h-fit",
     /* expandDisplay: true, */
@@ -14,15 +25,13 @@ export const mdxFeature: FeaturedContainerPropsRequired = {
         return (
             <div className={"w-full h-fit flex flex-col gap-4 md:gap-6"}>
                 <div>
-                    <span className={"text-primary font-semibold"}> Mdx </span>{" "}
-                    {
-                        "takes all of the simplicity of markdown and extends it to support React components directly in your notes. Plots, modals, whiteboards, and more are right at your fingertips, in a language that anyone can learn in a single day."
-                    }
+                    <span className={"text-[#1da5e5] font-semibold"}> Conundrum </span>{" "}
+                    takes all the simplicity of markdown, and extends it to meet the needs
+                    of academics, students and more advanced note-takers.
                 </div>
                 <div>
-                    <a className={buttonVariants()} href={staticContent.links.videoDemo}>
-                        Video Demo
-                    </a>
+                    Scared of the learning curve? Don't be. Documentation is embedded
+                    directly into the compiler, available right in your note.
                 </div>
             </div>
         );
@@ -30,8 +39,10 @@ export const mdxFeature: FeaturedContainerPropsRequired = {
     component: () => {
         return (
             <Image
-                src={splitViewImg}
+                src="/assets/images/mockups/ipad/mockups/ghostty_editor_ipad.png"
                 alt="Fluster mdx & code editor split view"
+                width={640}
+                height={400}
                 className={
                     "max-[600px]:pt-[8rem] min-[600px]:w-auto min-[600px]:max-w-full min-[600px]:h-auto w-full h-auto object-contain"
                 }
