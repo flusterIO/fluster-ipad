@@ -5,6 +5,7 @@
 //  Created by Andrew on 10/28/25.
 //
 
+import ConundrumEditor
 import FlusterData
 import FlusterSwift
 import SwiftData
@@ -28,6 +29,8 @@ struct FlusterApp: App {
     Bool = false
 
   init() {
+    // Must run before any Ghostty editor exists. See `ConundrumEditor.prepareProcessEnvironment()`.
+    ConundrumEditor.prepareProcessEnvironment()
     SchemeRegistration.registerCustomScheme()
     AppDataContainer.setup()
     self.appData = AppDataContainer.shared

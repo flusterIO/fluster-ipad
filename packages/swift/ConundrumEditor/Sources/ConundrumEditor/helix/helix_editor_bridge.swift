@@ -201,6 +201,14 @@ final class HelixEditorBridge: ObservableObject {
     Bundle.module.url(forResource: "helix-runtime", withExtension: nil)?.path ?? ""
   }
 
+  /// Exports `HELIX_RUNTIME` ahead of Helix. See `ConundrumEditor.prepareProcessEnvironment()`.
+  static func exportRuntimeDirectory() {
+    let path = runtimeDirectory
+    guard !path.isEmpty else { return }
+    if let current = getenv("HELIX_RUNTIME"), String(cString: current) == path { return }
+    setenv("HELIX_RUNTIME", path, 1)
+  }
+
   private static var stateDirectory: String {
     let caches =
       FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first

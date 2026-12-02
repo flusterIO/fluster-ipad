@@ -5,6 +5,7 @@
 //  Created by Andrew on 1/14/26.
 //
 
+import ConundrumEditor
 import FlusterData
 import FlusterSwift
 import SwiftData
@@ -36,7 +37,21 @@ struct Fluster_DesktopApp: App {
   @State private var fsSyncController = FsSyncController(
     modelContainer: AppDataContainer.shared.sharedModelContainer)
   init() {
+    // Must run before any Ghostty editor exists. See `ConundrumEditor.prepareProcessEnvironment()`.
+    ConundrumEditor.prepareProcessEnvironment()
     SchemeRegistration.registerCustomScheme()
+    #if DEBUG
+      // Run once with the `-InitCloudKitSchema` launch argument before deploying the
+      // CloudKit schema to Production. See `CKModels.initializeDevelopmentSchema()`.
+      if ProcessInfo.processInfo.arguments.contains("-InitCloudKitSchema") {
+        do {
+          try CKModels.initializeDevelopmentSchema()
+          print("CloudKit Development schema initialized.")
+        } catch {
+          print("CloudKit schema initialization failed: \(error)")
+        }
+      }
+    #endif
     // Syncs notes with the user's other devices through iCloud.
     CloudSync.shared.start(
       local: AppDataContainer.shared.sharedModelContainer,

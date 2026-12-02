@@ -61,11 +61,23 @@ public enum ImageSync: SyncRecordType {
   /// Hashes the raw bytes rather than the JSON payload, which would base64 the image
   /// on every sync.
   public static func fingerprint(of image: ImageModel) throws -> String {
-    let metadata = [
-      image.name ?? "", image.format.rawValue, image.sourceFormat.rawValue, image.sourceHash,
-      image.width.map(String.init) ?? "", image.height.map(String.init) ?? "",
-      image.altText ?? "", "\(SyncCoding.time(image.ctime))", "\(SyncCoding.time(image.utime))"
-    ].joined(separator: "|")
+    // Built in explicitly typed steps: as one untyped literal, the mix of `??`,
+    // `.map(String.init)` and interpolation is too much for the type checker.
+    let width: String = image.width.map { String($0) } ?? ""
+    let height: String = image.height.map { String($0) } ?? ""
+    let ctime: String = String(SyncCoding.time(image.ctime))
+    let utime: String = String(SyncCoding.time(image.utime))
+    var fields: [String] = []
+    fields.append(image.name ?? "")
+    fields.append(image.format.rawValue)
+    fields.append(image.sourceFormat.rawValue)
+    fields.append(image.sourceHash)
+    fields.append(width)
+    fields.append(height)
+    fields.append(image.altText ?? "")
+    fields.append(ctime)
+    fields.append(utime)
+    let metadata: String = fields.joined(separator: "|")
     return SyncCoding.sha256([Data(metadata.utf8), image.data])
   }
 

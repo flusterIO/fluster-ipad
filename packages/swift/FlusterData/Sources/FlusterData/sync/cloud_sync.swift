@@ -68,10 +68,10 @@ public final class CloudSync {
     observers.append(
       center.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) {
         [weak self] notification in
-        MainActor.assumeIsolated {
-          guard let self, let context = notification.object as? ModelContext else { return }
-          self.localStoreDidSave(context)
-        }
+        // `Notification` and `ModelContext` aren't Sendable, so only the (Sendable)
+        // container crosses into the main actor.
+        guard let container = (notification.object as? ModelContext)?.container else { return }
+        MainActor.assumeIsolated { self?.localStoreDidSave(in: container) }
       })
     // Posted when CloudKit imports changes into the envelope store.
     observers.append(
@@ -104,9 +104,9 @@ public final class CloudSync {
     #endif
   }
 
-  private func localStoreDidSave(_ context: ModelContext) {
+  private func localStoreDidSave(in container: ModelContainer) {
     // Saves to the envelope store, and the engine's own saves, aren't local edits.
-    guard !isSyncing, let localContainer, context.container === localContainer else { return }
+    guard !isSyncing, let localContainer, container === localContainer else { return }
     schedule(after: Self.localChangeDelay)
   }
 
