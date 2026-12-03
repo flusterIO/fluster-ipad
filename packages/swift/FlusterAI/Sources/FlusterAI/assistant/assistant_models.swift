@@ -3,6 +3,7 @@
 //  FlusterAI
 //
 
+import ConundrumSwift
 import Foundation
 import SwiftData
 
@@ -75,6 +76,8 @@ public protocol FlusterAssistantHost: AnyObject, Sendable {
   var modelContext: ModelContext { get }
   /// The note the user is looking at, if any.
   var focusedNoteId: String? { get }
+  /// Display settings for compiling notes (theme, color scheme).
+  var uiParams: UiParams { get }
   /// Shows a note to the user.
   func openNote(id: String)
   /// Creates, parses and saves a note from Conundrum source, opens it, and returns its id.

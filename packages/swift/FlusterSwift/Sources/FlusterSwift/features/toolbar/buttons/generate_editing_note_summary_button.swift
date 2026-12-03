@@ -88,7 +88,8 @@ public struct GenerateAINoteSummaryButton: View {
             modifiers: [],
             hideComponents: [],
             uiParams: uiParams,
-            target: .markdown,
+            // Rendered into the webview, so HTML.
+            target: .html,
             trusted: true
           )
 

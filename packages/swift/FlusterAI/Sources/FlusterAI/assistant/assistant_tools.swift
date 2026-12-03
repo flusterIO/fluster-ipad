@@ -54,13 +54,7 @@ struct CurrentNoteTool: Tool {
   func call(arguments: Arguments) async throws -> String {
     // Copy the arguments out first: only plain values cross to the main actor.
     let includeText = arguments.includeText
-    return await MainActor.run {
-      guard let note = context.focusedNote else {
-        return "The user doesn't have a note open."
-      }
-      context.record("Read the open note", source: note)
-      return context.describe(note, includeText: includeText)
-    }
+    return await context.describeFocusedNote(includeText: includeText)
   }
 }
 
@@ -81,13 +75,7 @@ struct ReadNoteTool: Tool {
 
   func call(arguments: Arguments) async throws -> String {
     let reference = arguments.note
-    return await MainActor.run {
-      guard let note = context.findNote(reference) else {
-        return "No note matches \"\(reference)\"."
-      }
-      context.record("Read “\(note.getPreferedTitle())”", source: note)
-      return context.describe(note, includeText: true)
-    }
+    return await context.describeNote(matching: reference)
   }
 }
 

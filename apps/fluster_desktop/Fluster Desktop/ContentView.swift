@@ -13,6 +13,8 @@ struct ContentView: View {
   @AppStorage(AppStorageKeys.colorScheme.rawValue) private var selectedTheme: AppTheme =
     .dark
   @ObservedObject private var appState: AppState = AppState.shared
+  @Environment(\.modelContext) private var modelContext
+  @Environment(\.colorScheme) private var colorScheme
   @State private var columnVisibility: NavigationSplitViewVisibility = NavigationSplitViewVisibility
     .doubleColumn
  
@@ -61,6 +63,8 @@ struct ContentView: View {
       if UserDefaults.standard.bool(forKey: ConundrumServerController.autoStartKey) {
         await ConundrumServerController.shared.start()
       }
+      await PlainTextRefresh.runIfNeeded(
+        modelContext: modelContext, uiParams: UIParamsProvider().toParams(colorScheme: colorScheme))
     }
     .onReceive(MainNavigationEventEmitter.shared.viewUpdatePublisher) { newValue in
       appState.mainView = newValue

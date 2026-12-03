@@ -81,7 +81,7 @@ final class AppAssistantHost: FlusterAssistantHost {
       .flatMap(DefaultNoteView.init(rawValue:)) ?? .editor
   }
 
-  private var uiParams: UiParams {
+  var uiParams: UiParams {
     let dark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
     return UIParamsProvider().toParams(colorScheme: dark ? .dark : .light)
   }

@@ -250,7 +250,7 @@ public final class FlusterAssistant {
     _ text: String, attachments: [AssistantSource], kind: AssistantModelKind, replyIndex: Int
   ) async throws {
     let session = sessionFor(kind)
-    let prompt = promptText(for: text, attachments: attachments)
+    let prompt = await promptText(for: text, attachments: attachments)
     for try await snapshot in session.streamResponse(to: prompt) {
       try Task.checkCancellation()
       messages[replyIndex].text = snapshot.content
@@ -320,7 +320,7 @@ public final class FlusterAssistant {
   }
 
   /// The user's message, plus the text of any attached notes and which note is open.
-  private func promptText(for text: String, attachments: [AssistantSource]) -> String {
+  private func promptText(for text: String, attachments: [AssistantSource]) async -> String {
     var prompt = text
     let attached = attachments.compactMap { context.note(id: $0.id) }
     if !attached.isEmpty {
@@ -329,7 +329,7 @@ public final class FlusterAssistant {
       context.noteTextLimit = max(saved / attached.count, 600)
       prompt += "\n\nNotes the user attached:"
       for note in attached {
-        prompt += "\n\n---\n" + context.describe(note, includeText: true)
+        prompt += "\n\n---\n" + (await context.describe(note, includeText: true))
         context.record("Read the attached note “\(note.getPreferedTitle())”", source: note)
       }
       context.noteTextLimit = saved

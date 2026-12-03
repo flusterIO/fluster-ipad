@@ -6,6 +6,7 @@
 //  current model's context, and what the tools did during the current reply.
 //
 
+import ConundrumSwift
 import FlusterData
 import Foundation
 import SwiftData
@@ -90,13 +91,13 @@ final class AssistantToolContext {
   }
 
   /// A note's metadata and, optionally, its text, cut to `noteTextLimit`.
-  func describe(_ note: NoteModel, includeText: Bool) -> String {
+  func describe(_ note: NoteModel, includeText: Bool) async -> String {
     var out = headline(note)
     if let summary = note.frontMatter.summary?.body, !summary.isEmpty {
       out += "\nsummary: \(summary)"
     }
     if includeText {
-      let text = note.markdown.plainText ?? note.markdown.body
+      let text = await readableText(of: note)
       if text.count > noteTextLimit {
         out += "\ntext (first \(noteTextLimit) of \(text.count) characters):\n"
         out += String(text.prefix(noteTextLimit))
@@ -105,5 +106,32 @@ final class AssistantToolContext {
       }
     }
     return out
+  }
+
+  /// The open note, for the currentNote tool.
+  func describeFocusedNote(includeText: Bool) async -> String {
+    guard let note = focusedNote else { return "The user doesn't have a note open." }
+    record("Read the open note", source: note)
+    return await describe(note, includeText: includeText)
+  }
+
+  /// A note by id or title, for the readNote tool.
+  func describeNote(matching reference: String) async -> String {
+    guard let note = findNote(reference) else { return "No note matches \"\(reference)\"." }
+    record("Read “\(note.getPreferedTitle())”", source: note)
+    return await describe(note, includeText: true)
+  }
+
+  // MARK: - Note text for the model
+
+  /// The note's text for a model: Conundrum's Markdown rendering for AI input, or the note's
+  /// source if that fails.
+  func readableText(of note: NoteModel) async -> String {
+    let source = note.markdown.body
+    let rendered = try? await source.conundrumToAIInput(noteId: note.id, uiParams: host.uiParams)
+    guard let rendered, !rendered.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      return source
+    }
+    return rendered
   }
 }

@@ -105,7 +105,9 @@ public final class NoteSpotlightIndexer {
     if let summary = note.frontMatter.summary?.body, !summary.isEmpty {
       attributes.contentDescription = summary
     }
-    let text = note.markdown.plainText ?? note.markdown.body
+    // The note's source, not `plainText`: that can hold rendered HTML, which would fill the index
+    // (and the assistant's search results) with markup.
+    let text = note.markdown.body
     attributes.textContent = String(text.prefix(maxIndexedTextLength))
     var keywords: [String] = []
     if let subject = note.subject?.value { keywords.append(subject) }
@@ -128,7 +130,8 @@ public final class NoteSpotlightIndexer {
       ).first
     else { return nil }
     return support.appendingPathComponent("FlusterAssistant", isDirectory: true)
-      .appendingPathComponent("spotlight_index_state.json")
+      // v2: notes were first indexed with HTML; a new state file re-indexes everything once.
+      .appendingPathComponent("spotlight_index_state_v2.json")
   }
 
   private static func loadState() -> [String: Double] {
