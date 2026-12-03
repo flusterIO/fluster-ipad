@@ -1,0 +1,109 @@
+//
+//  assistant_tool_context.swift
+//  FlusterAI
+//
+//  The main-actor state the assistant's tools share: the host app, how much note text fits in the
+//  current model's context, and what the tools did during the current reply.
+//
+
+import FlusterData
+import Foundation
+import SwiftData
+
+@MainActor
+final class AssistantToolContext {
+  /// Held strongly: the context is the host's only owner (callers build one inline and hand it to
+  /// `FlusterAssistant`), and hosts don't reference the assistant, so there's no cycle.
+  let host: any FlusterAssistantHost
+  /// The most characters of one note's text a tool returns. Set per model: the on-device model
+  /// has a far smaller context than Private Cloud Compute.
+  var noteTextLimit: Int = 2_000
+  /// The most notes a list returns.
+  var listLimit: Int = 15
+
+  private(set) var sources: [AssistantSource] = []
+  private(set) var activity: [String] = []
+  /// Called whenever a tool records something, so the UI can show progress while streaming.
+  var onActivity: (() -> Void)?
+
+  init(host: any FlusterAssistantHost) {
+    self.host = host
+  }
+
+  func beginReply() {
+    sources = []
+    activity = []
+  }
+
+  func record(_ line: String, source note: NoteModel? = nil) {
+    activity.append(line)
+    if let note {
+      let source = AssistantSource(id: note.id, title: note.getPreferedTitle())
+      if !sources.contains(source) { sources.append(source) }
+    }
+    onActivity?()
+  }
+
+  func addSource(id: String, title: String) {
+    let source = AssistantSource(id: id, title: title)
+    if !sources.contains(source) { sources.append(source) }
+    onActivity?()
+  }
+
+  // MARK: - Notes
+
+  func allNotes() -> [NoteModel] {
+    (try? host.modelContext.fetch(FetchDescriptor<NoteModel>())) ?? []
+  }
+
+  func note(id: String) -> NoteModel? {
+    let descriptor = FetchDescriptor<NoteModel>(predicate: #Predicate<NoteModel> { note in note.id == id })
+    return try? host.modelContext.fetch(descriptor).first
+  }
+
+  /// Finds a note by id, or failing that by exact then partial title (case-insensitive).
+  func findNote(_ reference: String) -> NoteModel? {
+    let trimmed = reference.trimmingCharacters(in: .whitespacesAndNewlines)
+    if let byId = note(id: trimmed) { return byId }
+    let lower = trimmed.lowercased()
+    let notes = allNotes()
+    if let exact = notes.first(where: { $0.getPreferedTitle().lowercased() == lower }) {
+      return exact
+    }
+    return notes
+      .filter { $0.getPreferedTitle().lowercased().contains(lower) }
+      .max(by: { $0.utime < $1.utime })
+  }
+
+  var focusedNote: NoteModel? {
+    host.focusedNoteId.flatMap { note(id: $0) }
+  }
+
+  /// One line naming a note, for lists.
+  func headline(_ note: NoteModel) -> String {
+    var parts = ["id: \(note.id)", "title: \(note.getPreferedTitle())"]
+    if let subject = note.subject?.value { parts.append("subject: \(subject)") }
+    if let topic = note.topic?.value { parts.append("topic: \(topic)") }
+    if !note.tags.isEmpty { parts.append("tags: \(note.tags.map(\.value).joined(separator: ", "))") }
+    parts.append("edited: \(note.utime.formatted(date: .abbreviated, time: .omitted))")
+    return parts.joined(separator: " | ")
+  }
+
+  /// A note's metadata and, optionally, its text, cut to `noteTextLimit`.
+  func describe(_ note: NoteModel, includeText: Bool) -> String {
+    var out = headline(note)
+    if let summary = note.frontMatter.summary?.body, !summary.isEmpty {
+      out += "\nsummary: \(summary)"
+    }
+    if includeText {
+      let text = note.markdown.plainText ?? note.markdown.body
+      if text.count > noteTextLimit {
+        out += "\ntext (first \(noteTextLimit) of \(text.count) characters):\n"
+        out += String(text.prefix(noteTextLimit))
+      } else {
+        out += "\ntext:\n\(text)"
+      }
+    }
+    return out
+  }
+}

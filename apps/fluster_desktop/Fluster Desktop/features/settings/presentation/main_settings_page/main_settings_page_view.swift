@@ -29,6 +29,8 @@ struct MainSettingsPageView: View {
       BibliographySettingSectionView()
       MathSettingSectionView()
       SearchSettingSectionView()
+      AISettingSectionView()
+      ConundrumServerSettingSectionView()
       // AutoSettingSettingSection()
     }
     .formStyle(.grouped)

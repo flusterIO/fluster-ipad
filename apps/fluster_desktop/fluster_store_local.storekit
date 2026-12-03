@@ -33,6 +33,9 @@
     ],
     "_timeRate" : 1002
   },
+  "subscriptionBundleGroups" : [
+
+  ],
   "subscriptionGroups" : [
     {
       "id" : "233BD430",
@@ -49,6 +52,15 @@
           "adHocOffers" : [
 
           ],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "4.99",
+              "displayPrice" : "4.99",
+              "internalID" : "76963633",
+              "isEnabled" : true
+            }
+          ],
           "codeOffers" : [
 
           ],
@@ -56,7 +68,9 @@
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "22CD66CB",
-          "introductoryOffer" : null,
+          "introductoryOffers" : [
+
+          ],
           "localizations" : [
             {
               "description" : "Unlimited Notes",
@@ -77,6 +91,15 @@
           "adHocOffers" : [
 
           ],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "59.99",
+              "displayPrice" : "59.99",
+              "internalID" : "0D9B1E37",
+              "isEnabled" : true
+            }
+          ],
           "codeOffers" : [
 
           ],
@@ -85,11 +108,23 @@
           "groupNumber" : 1,
           "internalID" : "44B00BB8",
           "introductoryOffer" : {
+            "billingPlanType" : "BILLED_UPFRONT",
             "displayPrice" : "49.99",
             "internalID" : "2A0D30D2",
+            "numberOfPeriods" : 1,
             "paymentMode" : "payUpFront",
             "subscriptionPeriod" : "P1Y"
           },
+          "introductoryOffers" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "displayPrice" : "49.99",
+              "internalID" : "2A0D30D2",
+              "numberOfPeriods" : 1,
+              "paymentMode" : "payUpFront",
+              "subscriptionPeriod" : "P1Y"
+            }
+          ],
           "localizations" : [
             {
               "description" : "Unlimited Notes",
@@ -109,8 +144,11 @@
       ]
     }
   ],
+  "subscriptionSuiteGroups" : [
+
+  ],
   "version" : {
-    "major" : 4,
-    "minor" : 0
+    "major" : 6,
+    "minor" : 3
   }
 }

@@ -16,6 +16,7 @@ struct FsSyncSettingsPanel: View {
   @State private var showPaywall = false
   @AppStorage(AppStorageKeys.notesDirectory.rawValue) private var notesDirectory: String = ""
   @AppStorage(FsSyncStorageKeys.watchForChanges.rawValue) private var watchForChanges: Bool = false
+  @AppStorage(FsSyncStorageKeys.writeBackEdits.rawValue) private var writeBackEdits: Bool = false
   @AppStorage(FsSyncStorageKeys.conflictPolicy.rawValue) private var conflictPolicy:
     FsSyncConflictPolicy = .preferNewest
   @AppStorage(FsSyncStorageKeys.missingFilePolicy.rawValue) private var missingFilePolicy:
@@ -42,8 +43,29 @@ struct FsSyncSettingsPanel: View {
             }
           }
           .onChange(of: notesDirectory) { _, _ in
+            controller.notesDirectoryChanged()
             if watchForChanges { controller.startWatching() }
           }
+        Toggle(isOn: $writeBackEdits) {
+          Text("Write edits back to files")
+          Text(
+            "When you edit a note that came from your notes directory, Fluster saves the change to its file too. A file that was changed outside Fluster is never overwritten; Fluster syncs it first instead."
+          )
+        }
+        .disabled(!controller.isEntitled)
+        .onChange(of: writeBackEdits) { _, enabled in
+          if enabled { controller.writeBackNow() }
+        }
+        if writeBackEdits && !controller.writeBackIssues.isEmpty {
+          DisclosureGroup("Not written back (\(controller.writeBackIssues.count))") {
+            ForEach(controller.writeBackIssues, id: \.self) { issue in
+              Text(issue)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+          }
+        }
         statusView(controller)
         policyPickers
       }
@@ -72,7 +94,9 @@ struct FsSyncSettingsPanel: View {
           .foregroundStyle(.secondary)
       }
       Text(
-        "Imports new and changed files from your notes directory into Fluster through the Conundrum server. Files are only read, never modified."
+        writeBackEdits
+          ? "Imports new and changed files from your notes directory into Fluster through the Conundrum server, and writes edits made in Fluster back to their files."
+          : "Imports new and changed files from your notes directory into Fluster through the Conundrum server. Files are only read, never modified."
       )
       .font(.caption)
       .foregroundStyle(.secondary)

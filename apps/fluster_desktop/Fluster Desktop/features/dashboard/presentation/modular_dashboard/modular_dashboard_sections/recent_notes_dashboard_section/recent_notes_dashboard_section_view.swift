@@ -40,8 +40,7 @@ struct RecentNotesDashboardSectionView: View {
           ForEach(notes) { note in
             Button(
               action: {
-                appState.setEditingNote(editingNote: note)
-                appState.mainView = defaultNoteView.toMainKey()
+                appState.openNote(id: note.id, in: defaultNoteView.toMainKey())
               },
               label: {
                 DashboardListRow(
@@ -55,6 +54,7 @@ struct RecentNotesDashboardSectionView: View {
               }
             )
             .buttonStyle(.plain)
+            .opensNoteInNewTab(note.id)
           }
         }
       }

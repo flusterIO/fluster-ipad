@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements for the Conundrum CLI (`cdrm`) bundled in Fluster.app/Contents/MacOS.
+  Fluster runs it as a child process (`cdrm run-server`), so it must inherit Fluster's sandbox:
+  exactly these two keys and nothing else. scripts/build/bundle_cdrm.sh signs it with them; Xcode's
+  "Embed Conundrum CLI" phase re-signs it with the app's identity and keeps them.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.inherit</key>
+	<true/>
+</dict>
+</plist>

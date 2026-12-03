@@ -5,6 +5,7 @@
 //  Created by Andrew on 1/14/26.
 //
 
+import FlusterAI
 import FlusterData
 import SwiftData
 import SwiftUI
@@ -21,6 +22,9 @@ struct ModularDashboardView: View {
     return descriptor
   }
   @Query(ModularDashboardView.lastReadDescriptor) private var lastRead: [NoteModel]
+  /// The "Dashboard insight" AI setting.
+  @AppStorage(AIFeature.dashboardInsight.storageKey) private var insightMode: String =
+    AIOptionalMode.localOnly.rawValue
 
   var body: some View {
     GeometryReader { geo in
@@ -33,7 +37,8 @@ struct ModularDashboardView: View {
             .padding(.bottom, 4)
           QuickActionDashboardSectionView(metrics: metrics)
           if let note = lastRead.first {
-            if DashboardInsightView.isAvailable {
+            // Reading the setting here makes the row re-evaluate when it changes.
+            if insightMode != AIOptionalMode.disabled.rawValue, DashboardInsightView.isAvailable {
               DashboardSplitRow(
                 metrics: metrics,
                 leading: { ContinueNoteCardView(note: note) },

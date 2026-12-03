@@ -9,7 +9,7 @@ import Foundation
 
 public enum FlusterCategoryIcon: Codable {
   case dashboard, search, settings, create, editor, paper, markdown, bibliography, noteDetails,
-    dictionary, bookmarks
+    dictionary, bookmarks, chat
 
   public func toSfIcon() -> String {
     switch self {
@@ -35,6 +35,8 @@ public enum FlusterCategoryIcon: Codable {
         return "character.book.closed"
       case .bookmarks:
         return "bookmark"
+      case .chat:
+        return "bubble.left.and.text.bubble.right"
     }
   }
 }

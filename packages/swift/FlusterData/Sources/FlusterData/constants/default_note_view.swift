@@ -3,7 +3,8 @@ import Foundation
 /// The desktop main view
 public enum MainViewKey: String, Codable, Hashable {
   case dashboard, paper, settings, search, createNote, bookmarks, globalBibliography,
-    noteEditingPage, noteViewMdx, editingNoteBibliography, editingNoteDetails, globalDictionary
+    noteEditingPage, noteViewMdx, editingNoteBibliography, editingNoteDetails, globalDictionary,
+    chat
 }
 
 public enum DefaultNoteView: String, CaseIterable {

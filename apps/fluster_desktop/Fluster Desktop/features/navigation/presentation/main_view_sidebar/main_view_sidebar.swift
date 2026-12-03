@@ -51,7 +51,7 @@ struct MainViewSidebar: View {
       )
       CollapsableSidebarSection(
         open: $flusterSidebarSectionOpen,
-        items: mainSidebarItems,
+        items: availableMainSidebarItems,
         title: "Fluster"
       )
       CollapsableSidebarSection(
@@ -65,6 +65,12 @@ struct MainViewSidebar: View {
     .navigationTitle("Fluster")
     .navigationSplitViewColumnWidth(min: 190, ideal: 220)
   }
+}
+
+/// The Fluster section's rows; Chat needs macOS 27.
+private var availableMainSidebarItems: [SidebarItem] {
+  if #available(macOS 27.0, *) { return mainSidebarItems }
+  return mainSidebarItems.filter { $0.id != .chat }
 }
 
 /// The note the Note section's pages act on, so it's clear which note "Editor" or "Paper" opens.

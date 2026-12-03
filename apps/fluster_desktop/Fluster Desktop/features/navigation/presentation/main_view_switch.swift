@@ -54,6 +54,15 @@ struct MainViewSwitch: View {
       case .settings:
         MainSettingsPageView()
           .navigationTitle("")
+      case .chat:
+        if #available(macOS 27.0, *) {
+          ChatPageView()
+            .navigationTitle("Chat")
+        } else {
+          ContentUnavailableView(
+            "Chat needs macOS 27", systemImage: "bubble.left.and.text.bubble.right",
+            description: Text("Update macOS to chat with your notes."))
+        }
     }
   }
 }

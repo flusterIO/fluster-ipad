@@ -20,34 +20,48 @@ struct ContentView: View {
     NavigationSplitView(columnVisibility: $columnVisibility) {
       MainViewSidebar()
     } detail: {
-      NavigationStack(path: $appState.commandPaletteNavigation) {
-        MainViewSwitch()
-          .navigationDestination(
-            for: CommandPaletteSecondaryView.self,
-          ) { val in
-            switch val {
-              case .searchBySubject(let subject):
-                SearchBySubjectView(item: subject)
-              case .searchByTag(let tag):
-                SearchByTagView(item: tag)
-              case .searchByTopic(let topic):
-                SearchByTopicView(item: topic)
-              case .searchByCitation(let citation):
-                SearchByCitationView(citation: citation)
-              case .associateByEntriesWithEditingNote:
-                AssociateNoteWithBibEntryView(editingNoteId: appState.editingNoteId)
-              case .createBibEntry(let associate):
-                BibtexEditorWebview(
-                  editingNoteId: appState.editingNoteId, editingBibEntry: nil,
-                  associateWithEditingNote: associate)
-            case .editBibEntry(let entry):
-                BibtexEditorWebview(editingNoteId: appState.editingNoteId, editingBibEntry: entry, associateWithEditingNote: false)
+      VStack(spacing: 0) {
+        if appState.tabs.count > 1 {
+          MainTabStrip()
+          Divider()
+        }
+        NavigationStack(path: $appState.commandPaletteNavigation) {
+          MainViewSwitch()
+            .navigationDestination(
+              for: CommandPaletteSecondaryView.self,
+            ) { val in
+              switch val {
+                case .searchBySubject(let subject):
+                  SearchBySubjectView(item: subject)
+                case .searchByTag(let tag):
+                  SearchByTagView(item: tag)
+                case .searchByTopic(let topic):
+                  SearchByTopicView(item: topic)
+                case .searchByCitation(let citation):
+                  SearchByCitationView(citation: citation)
+                case .associateByEntriesWithEditingNote:
+                  AssociateNoteWithBibEntryView(editingNoteId: appState.editingNoteId)
+                case .createBibEntry(let associate):
+                  BibtexEditorWebview(
+                    editingNoteId: appState.editingNoteId, editingBibEntry: nil,
+                    associateWithEditingNote: associate)
+              case .editBibEntry(let entry):
+                  BibtexEditorWebview(editingNoteId: appState.editingNoteId, editingBibEntry: entry, associateWithEditingNote: false)
+              }
             }
-          }
+        }
       }
     }
     .preferredColorScheme(selectedTheme.colorScheme)
     .environmentObject(appState)
+    .indexesNotesInSpotlight(appState: appState)
+    .assistantInspector(appState: appState)
+    .task {
+      // Settings › Conundrum Server › "Start with Fluster".
+      if UserDefaults.standard.bool(forKey: ConundrumServerController.autoStartKey) {
+        await ConundrumServerController.shared.start()
+      }
+    }
     .onReceive(MainNavigationEventEmitter.shared.viewUpdatePublisher) { newValue in
       appState.mainView = newValue
     }

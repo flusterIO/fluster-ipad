@@ -12,7 +12,7 @@ import FlusterData
 extension AIUserDetails {
     func toUserDescription() -> String {
        return """
-           The current user prefers to go by \(self.preferred_name).
+           The current user prefers to go by \(self.preferred_name ?? "").
            """
     }
 }

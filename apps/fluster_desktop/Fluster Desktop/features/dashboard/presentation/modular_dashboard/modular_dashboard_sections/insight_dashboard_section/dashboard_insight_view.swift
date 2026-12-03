@@ -3,22 +3,23 @@
 //  Fluster
 //
 
+import FlusterAI
 import FlusterData
-import FoundationModels
 import SwiftData
 import SwiftUI
 
-/// A short, on-device Apple Intelligence read on what the user has been working on, with a
-/// suggestion for what to look at next. The dashboard only shows it when `isAvailable`; nothing
-/// leaves the device.
+/// A short Apple Intelligence read on what the user has been working on, with a suggestion for
+/// what to look at next. Runs on the model the "Dashboard insight" AI setting allows (on device
+/// only by default). The dashboard only shows it when `isAvailable`.
 struct DashboardInsightView: View {
   @Query(sort: \NoteModel.utime, order: .reverse) private var notes: [NoteModel]
   @State private var insight: String?
   @State private var failed = false
+  @State private var model: AssistantModelKind?
 
   /// One insight per set of recent notes for the life of the app, so returning to the dashboard
   /// doesn't run the model again.
-  @MainActor private static var cache: (key: String, text: String)?
+  @MainActor private static var cache: (key: String, text: String, model: AssistantModelKind)?
 
   private var recentNotes: ArraySlice<NoteModel> { notes.prefix(8) }
 
@@ -40,7 +41,7 @@ struct DashboardInsightView: View {
   }
 
   var body: some View {
-    DashboardCard(icon: "sparkles", title: "Your week, in brief", subtitle: "Apple Intelligence, on device") {
+    DashboardCard(icon: "sparkles", title: "Your week, in brief", subtitle: subtitle) {
       Group {
         if let insight {
           Text(insight)
@@ -65,33 +66,42 @@ struct DashboardInsightView: View {
     }
   }
 
-  /// Whether the card can be shown: Apple Intelligence is on and ready on this Mac.
+  private var subtitle: String {
+    switch model ?? AIFeatureRunner.preferredModel(for: .dashboardInsight) {
+      case .privateCloudCompute: return "Apple Intelligence, Private Cloud Compute"
+      default: return "Apple Intelligence, on device"
+    }
+  }
+
+  /// Whether the card can be shown: the insight is turned on and a model it may use is ready.
   static var isAvailable: Bool {
-    SystemLanguageModel.default.isAvailable
+    AIFeatureRunner.isAvailable(.dashboardInsight)
   }
 
   private func generate(for digest: String) async {
     // A newer digest cancels this task (`.task(id:)`), so nothing from it is shown after that.
     if let cached = Self.cache, cached.key == digest {
       insight = cached.text
+      model = cached.model
       return
     }
     insight = nil
     failed = false
     do {
-      let session = LanguageModelSession(instructions: {
-        """
+      let reply = try await AIFeatureRunner.respond(
+        for: .dashboardInsight,
+        instructions: """
         You help a student or researcher using a note-taking app for science and math. Given the \
         notes they edited most recently, write two short sentences: first, what they have been \
         focused on; second, one specific, encouraging suggestion for what to explore or review \
         next. Speak to them directly as "you". No lists, no headings, no markdown.
-        """
-      })
-      let response = try await session.respond(to: "My most recently edited notes:\n\(digest)")
-      let text = response.content.trimmingCharacters(in: .whitespacesAndNewlines)
+        """,
+        prompt: "My most recently edited notes:\n\(digest)")
+      let text = reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !text.isEmpty, !Task.isCancelled else { return }
-      Self.cache = (key: digest, text: text)
+      Self.cache = (key: digest, text: text, model: reply.model)
       insight = text
+      model = reply.model
     } catch {
       if !Task.isCancelled {
         failed = true

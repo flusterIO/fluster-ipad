@@ -26,6 +26,8 @@ final class FsSyncController {
   private(set) var status: Status = .idle
   private(set) var lastReport: FsSyncReport?
   private(set) var isWatching = false
+  /// Files the last write-back left alone because they changed on disk (or couldn't be written).
+  private(set) var writeBackIssues: [String] = []
   /// Syncing is a Fluster Pro feature. The app keeps this in step with the
   /// subscription; while it's false, no sync runs from any entry point
   /// (button, menu or file watcher) and the watcher is stopped.
@@ -34,9 +36,11 @@ final class FsSyncController {
       guard isEntitled != oldValue else { return }
       if isEntitled {
         activate()
+        writeBack.start()
       } else {
         cancel()
         stopWatching()
+        writeBack.stop()
       }
     }
   }
@@ -47,10 +51,32 @@ final class FsSyncController {
   @ObservationIgnored private var watcher: FsDirectoryWatcher?
   @ObservationIgnored private var watchedDirectory: URL?
   @ObservationIgnored private var hasPendingSync = false
+  /// Writes edits back to files when that setting is on. Created in `init`.
+  @ObservationIgnored private var writeBack: FsNoteWriteBack!
 
   init(api: any FsSyncAPIProtocol, modelContainer: ModelContainer) {
     self.service = FsSyncService(api: api)
     self.modelContainer = modelContainer
+    self.writeBack = FsNoteWriteBack(
+      modelContainer: modelContainer,
+      canWrite: { [weak self] in
+        guard let self else { return false }
+        return self.isEntitled && !self.isRunning
+      },
+      requestSync: { [weak self] in self?.syncNow() },
+      report: { [weak self] issues in self?.writeBackIssues = issues })
+  }
+
+  // MARK: - Writing back
+
+  /// Call when the "Write edits back to files" setting is turned on, to write pending edits now.
+  func writeBackNow() {
+    writeBack.writeChangedNotes()
+  }
+
+  /// Call when the notes directory changes: what was known about the old files no longer applies.
+  func notesDirectoryChanged() {
+    writeBack.reset()
   }
 
   convenience init(
@@ -119,6 +145,8 @@ final class FsSyncController {
         self.status = .finished(report)
         UserDefaults.standard.set(
           report.finishedAt.timeIntervalSince1970, forKey: FsSyncStorageKeys.lastSyncedAt.rawValue)
+        // Edits made while the sync ran were held back; write them now.
+        self.writeBack.scheduleWrite()
       } catch is CancellationError {
         self.status = .idle
       } catch {

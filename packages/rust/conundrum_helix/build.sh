@@ -26,6 +26,8 @@ fi
     package)
       bash ../../../scripts/helix/sync_conundrum_grammar.sh
       cargo swift package -y --release --xcframework-name HelixFFI
+      # Xcode 27.1 can't find cargo-swift's FFI module maps; see the script.
+      python3 ../../../scripts/build/fix_cargo_swift_package.py ConundrumHelix
       # Helix's runtime files (highlight queries, themes) ship as a resource of ConundrumEditor.
       runtime=../../swift/ConundrumEditor/Sources/ConundrumEditor/Resources/helix-runtime
       mkdir -p "$runtime/queries"

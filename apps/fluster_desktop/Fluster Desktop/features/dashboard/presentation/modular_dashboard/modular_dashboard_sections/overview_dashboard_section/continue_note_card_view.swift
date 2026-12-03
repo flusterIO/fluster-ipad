@@ -76,7 +76,6 @@ struct ContinueNoteCardView: View {
   }
 
   private func open(in view: MainViewKey) {
-    appState.setEditingNote(editingNote: note)
-    appState.mainView = view
+    appState.openNote(id: note.id, in: view)
   }
 }

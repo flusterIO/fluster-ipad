@@ -159,7 +159,7 @@ build_desktop_fs:
 	cd {{justfile_directory()}}/packages/rust/fluster_desktop_fs; cargo swift package -y --xcframework-name FlusterDT
 
 build_fluster_bibliography:
-	cd {{justfile_directory()}}/packages/rust/fluster_bibliography; cargo swift package -y --xcframework-name FlusterBib
+	cd {{justfile_directory()}}/packages/rust/fluster_bibliography; cargo swift package -y --xcframework-name FlusterBib; python3 {{justfile_directory()}}/scripts/build/fix_cargo_swift_package.py FlusterBibliography
 
 gather_rustdoc_markdown:
 	cargo doc-md -p conundrum_lang --no-deps -o {{justfile_directory()}}/docs/generated/rustdoc/conundrum

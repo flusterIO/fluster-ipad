@@ -69,4 +69,6 @@ nonisolated enum FsSyncStorageKeys: String {
   case missingFilePolicy = "fsSyncMissingFilePolicy"
   case lastSyncedAt = "fsSyncLastSyncedAt"
   case watchForChanges = "fsSyncWatchForChanges"
+  /// Write edits made in Fluster back to the note's file. Defaults to false.
+  case writeBackEdits = "fsSyncWriteBackEdits"
 }

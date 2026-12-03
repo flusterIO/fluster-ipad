@@ -32,6 +32,7 @@ public struct ConundrumEditor: View {
   private let helixThemes: HelixThemes?
   private let terminalTheme: TerminalTheme
   private let terminalConfiguration: TerminalConfiguration
+  private let autofocus: Bool
 
   /// The Helix `config.toml` used in vim mode unless another is passed. `base16_terminal` uses the
   /// terminal's 16 ANSI colours, so it follows the Ghostty theme like the built-in editor does.
@@ -63,6 +64,7 @@ public struct ConundrumEditor: View {
   ///     matches the terminal background to it (overriding `terminalTheme` in vim mode).
   ///   - terminalTheme: Ghostty's light/dark configuration (background, foreground, palette). Read once.
   ///   - terminalConfiguration: Ghostty settings such as font family and size. Read once.
+  ///   - autofocus: Take keyboard focus when the editor appears, so typing goes straight into it.
   public init(
     text: Binding<String>,
     language: ConundrumEditorLanguage,
@@ -73,7 +75,8 @@ public struct ConundrumEditor: View {
     helixConfiguration: String = ConundrumEditor.defaultHelixConfiguration,
     helixThemes: HelixThemes? = nil,
     terminalTheme: TerminalTheme = .default,
-    terminalConfiguration: TerminalConfiguration = TerminalConfiguration()
+    terminalConfiguration: TerminalConfiguration = TerminalConfiguration(),
+    autofocus: Bool = true
   ) {
     self.init(
       text: text,
@@ -87,7 +90,8 @@ public struct ConundrumEditor: View {
       helixConfiguration: helixConfiguration,
       helixThemes: helixThemes,
       terminalTheme: terminalTheme,
-      terminalConfiguration: terminalConfiguration
+      terminalConfiguration: terminalConfiguration,
+      autofocus: autofocus
     )
   }
 
@@ -98,7 +102,8 @@ public struct ConundrumEditor: View {
     helixConfiguration: String = ConundrumEditor.defaultHelixConfiguration,
     helixThemes: HelixThemes? = nil,
     terminalTheme: TerminalTheme = .default,
-    terminalConfiguration: TerminalConfiguration = TerminalConfiguration()
+    terminalConfiguration: TerminalConfiguration = TerminalConfiguration(),
+    autofocus: Bool = true
   ) {
     _text = text
     self.configuration = configuration
@@ -107,6 +112,7 @@ public struct ConundrumEditor: View {
     self.helixThemes = helixThemes
     self.terminalTheme = terminalTheme
     self.terminalConfiguration = terminalConfiguration
+    self.autofocus = autofocus
   }
 
   /// `configuration` with the line-number gutter hidden when `showLineNumbers` is false. A
@@ -156,7 +162,8 @@ public struct ConundrumEditor: View {
           )
         ),
         terminalTheme: helixThemes?.terminalTheme ?? terminalTheme,
-        terminalConfiguration: terminalConfiguration
+        terminalConfiguration: terminalConfiguration,
+        autofocus: autofocus
       )
       // The terminal reads its theme once; a new pair of themes needs a new terminal.
       .id(helixThemes)
@@ -165,7 +172,8 @@ public struct ConundrumEditor: View {
         text: $text,
         configuration: configuration,
         terminalTheme: terminalTheme,
-        terminalConfiguration: terminalConfiguration
+        terminalConfiguration: terminalConfiguration,
+        autofocus: autofocus
       )
     }
   }
@@ -175,16 +183,19 @@ public struct ConundrumEditor: View {
 struct StandardEditorView: View {
   @Binding var text: String
   let configuration: EditorConfiguration
+  let autofocus: Bool
   @StateObject private var bridge: GhosttyEditorBridge
 
   init(
     text: Binding<String>,
     configuration: EditorConfiguration,
     terminalTheme: TerminalTheme,
-    terminalConfiguration: TerminalConfiguration
+    terminalConfiguration: TerminalConfiguration,
+    autofocus: Bool
   ) {
     _text = text
     self.configuration = configuration
+    self.autofocus = autofocus
     let initialText = text.wrappedValue
     _bridge = StateObject(
       wrappedValue: MainActor.assumeIsolated {
@@ -213,6 +224,7 @@ struct StandardEditorView: View {
         bridge.configure(configuration)
         bridge.applyHostText(text)
       }
+      .modifier(FocusTerminalOnAppear(terminal: bridge.terminal, enabled: autofocus))
   }
 }
 
@@ -226,16 +238,19 @@ struct HelixEditorSettings: Equatable {
 struct HelixEditorView: View {
   @Binding var text: String
   let settings: HelixEditorSettings
+  let autofocus: Bool
   @StateObject private var bridge: HelixEditorBridge
 
   init(
     text: Binding<String>,
     settings: HelixEditorSettings,
     terminalTheme: TerminalTheme,
-    terminalConfiguration: TerminalConfiguration
+    terminalConfiguration: TerminalConfiguration,
+    autofocus: Bool
   ) {
     _text = text
     self.settings = settings
+    self.autofocus = autofocus
     let initialText = text.wrappedValue
     _bridge = StateObject(
       wrappedValue: MainActor.assumeIsolated {
@@ -269,5 +284,25 @@ struct HelixEditorView: View {
       .onAppear {
         bridge.applyHostText(text)
       }
+      .modifier(FocusTerminalOnAppear(terminal: bridge.terminal, enabled: autofocus))
+  }
+}
+
+/// Gives the editor keyboard focus when it appears, so the user can type straight away, including
+/// when they arrive from a search result, the command palette or the dashboard. It asks a second
+/// time once whatever brought them here (a sheet, a popover, a navigation transition) has finished
+/// closing, since closing one hands focus back to whatever held it before.
+private struct FocusTerminalOnAppear: ViewModifier {
+  let terminal: TerminalViewState
+  let enabled: Bool
+
+  func body(content: Content) -> some View {
+    content.task {
+      guard enabled else { return }
+      terminal.requestFocus()
+      try? await Task.sleep(for: .milliseconds(350))
+      guard !Task.isCancelled else { return }
+      terminal.requestFocus()
+    }
   }
 }

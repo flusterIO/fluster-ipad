@@ -266,3 +266,6 @@ packages/rust/vendor/
 packages/rust/conundrum_helix/ConundrumHelix
 packages/rust/conundrum_helix/build.log
 .vercel
+
+# The Conundrum CLI built by scripts/build/bundle_cdrm.sh for the Mac app to bundle.
+apps/fluster_desktop/Helpers/

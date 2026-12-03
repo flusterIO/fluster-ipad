@@ -37,8 +37,7 @@ struct BookmarksDashboardSectionView: View {
           ForEach(bookmarked) { note in
             Button(
               action: {
-                appState.setEditingNote(editingNote: note)
-                appState.mainView = defaultNoteView.toMainKey()
+                appState.openNote(id: note.id, in: defaultNoteView.toMainKey())
               },
               label: {
                 DashboardListRow(
@@ -52,6 +51,7 @@ struct BookmarksDashboardSectionView: View {
               }
             )
             .buttonStyle(.plain)
+            .opensNoteInNewTab(note.id)
           }
         }
       }

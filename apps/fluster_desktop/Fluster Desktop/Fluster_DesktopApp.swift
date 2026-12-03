@@ -99,6 +99,7 @@ struct Fluster_DesktopApp: App {
       SidebarCommands()
       TextEditingCommands()
       ToolbarCommands()
+      TabCommands()
 
       // Or define your own custom one:
       CommandMenu("Layout") {
@@ -116,6 +117,13 @@ struct Fluster_DesktopApp: App {
           fsSyncController.syncNow()
         }
         .disabled(!fsSyncController.canSync)
+        if #available(macOS 27.0, *) {
+          Divider()
+          Button("Assistant") {
+            AppState.shared.showAssistant.toggle()
+          }
+          .keyboardShortcut("a", modifiers: [.command, .option])
+        }
       }
     }
   }

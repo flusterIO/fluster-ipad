@@ -28,6 +28,7 @@
 		79C6BD3C2F6A0AE500916BE7 /* FlusterWebviewClients in Frameworks */ = {isa = PBXBuildFile; productRef = 79C6BD3B2F6A0AE500916BE7 /* FlusterWebviewClients */; };
 		79C6BD3F2F6A0B0400916BE7 /* FlusterData in Frameworks */ = {isa = PBXBuildFile; productRef = 79C6BD3E2F6A0B0400916BE7 /* FlusterData */; };
 		79C6BD452F6A0B3C00916BE7 /* FlusterMdx in Frameworks */ = {isa = PBXBuildFile; productRef = 79C6BD442F6A0B3C00916BE7 /* FlusterMdx */; };
+		79CD0000000000000000A002 /* cdrm in Embed Conundrum CLI */ = {isa = PBXBuildFile; fileRef = 79CD0000000000000000A001 /* cdrm */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		7A420DA030C81F125B3EDF50 /* ConundrumEditor in Frameworks */ = {isa = PBXBuildFile; productRef = 7A61D62EF7C6985A36C66781 /* ConundrumEditor */; };
 /* End PBXBuildFile section */
 
@@ -47,6 +48,20 @@
 			remoteInfo = "Fluster Desktop";
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		79CD0000000000000000A003 /* Embed Conundrum CLI */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (
+				79CD0000000000000000A002 /* cdrm in Embed Conundrum CLI */,
+			);
+			name = "Embed Conundrum CLI";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		79196E372F44EBEE001AEFEB /* note_detail_webview */ = {isa = PBXFileReference; lastKnownFileType = folder; name = note_detail_webview; path = ../../packages/webviews/note_detail_webview/note_detail_webview; sourceTree = "<group>"; };
@@ -68,6 +83,8 @@
 		79A1B9992F4A60B200B451B2 /* bibliography_embedded */ = {isa = PBXFileReference; lastKnownFileType = folder; name = bibliography_embedded; path = ../../packages/rust/fluster_bibliography/bibliography_embedded; sourceTree = "<group>"; };
 		79BC1C552F46627300E8A9AA /* bibtex_editor_webview */ = {isa = PBXFileReference; lastKnownFileType = folder; name = bibtex_editor_webview; path = ../../packages/webviews/bibtex_editor_webview/bibtex_editor_webview; sourceTree = "<group>"; };
 		79CB006E2F40008600C7BDFB /* standalone_mdx_preview */ = {isa = PBXFileReference; lastKnownFileType = folder; name = standalone_mdx_preview; path = ../../packages/webviews/standalone_mdx_preview/standalone_mdx_preview; sourceTree = "<group>"; };
+		79CD0000000000000000A001 /* cdrm */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.executable"; name = cdrm; path = Helpers/cdrm; sourceTree = SOURCE_ROOT; };
+		79CD0000000000000000A004 /* cdrm.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = cdrm.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -144,6 +161,8 @@
 			isa = PBXGroup;
 			children = (
 				7924402A2FD9A7960093A8AF /* Fluster.entitlements */,
+				79CD0000000000000000A004 /* cdrm.entitlements */,
+				79CD0000000000000000A001 /* cdrm */,
 				7931E3DA2FD72FE000DFC908 /* fluster_store_local.storekit */,
 				799B8CE22FD3817400378B23 /* seed */,
 				7947AB292F5364B2009CEA5E /* note_detail_webview_mac */,
@@ -194,6 +213,7 @@
 				798752E62F1810B90055ABF1 /* Sources */,
 				798752E72F1810B90055ABF1 /* Frameworks */,
 				798752E82F1810B90055ABF1 /* Resources */,
+				79CD0000000000000000A003 /* Embed Conundrum CLI */,
 			);
 			buildRules = (
 			);
@@ -406,12 +426,12 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = SKUW7QG727;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
@@ -433,7 +453,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.flusterapp.fluster;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -464,12 +484,12 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = SKUW7QG727;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
@@ -491,7 +511,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.flusterapp.fluster;
 				PRODUCT_NAME = "$(TARGET_NAME)";

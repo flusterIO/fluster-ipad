@@ -28,6 +28,9 @@ public struct GenerateAINoteSummaryButton: View {
   private var userPreferredName: String?
 
   @State private var summary: String.PartiallyGenerated? = nil
+  /// The "Note summaries" AI setting; the button is hidden when it's off.
+  @AppStorage(AIFeature.noteSummary.storageKey) private var summaryMode: String =
+    AIOptionalMode.localOnly.rawValue
 
   public init(
     editingNote: NoteModel?,
@@ -38,13 +41,15 @@ public struct GenerateAINoteSummaryButton: View {
   }
 
   public var body: some View {
-    Button(action: {
-      performSummaryGeneration()
-    }) {
-      Label(
-        title: { Text("Summarize") },
-        icon: { Image(systemName: "pencil") }
-      )
+    if summaryMode != AIOptionalMode.disabled.rawValue {
+      Button(action: {
+        performSummaryGeneration()
+      }) {
+        Label(
+          title: { Text("Summarize") },
+          icon: { Image(systemName: "pencil") }
+        )
+      }
     }
   }
 
@@ -57,9 +62,13 @@ public struct GenerateAINoteSummaryButton: View {
     // Start background processing
     Task {
       do {
-        let session = getNoteSummaryLanguageModelSession(
-          AIUserDetails(preferred_name: preferredName),
-        )
+        guard
+          let session = await getNoteSummaryLanguageModelSession(
+            AIUserDetails(preferred_name: preferredName))
+        else {
+          print("Note summaries are turned off, or Apple Intelligence isn't available.")
+          return
+        }
         let uiParams = UiParams(
           darkMode: colorScheme == .dark, fontScalar: 1, mathFontScalar: 1.2,
           syntaxTheme: .solarizedDark)

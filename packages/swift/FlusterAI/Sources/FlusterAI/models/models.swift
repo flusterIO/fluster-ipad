@@ -9,4 +9,5 @@ import Foundation
 
 public enum SupportedModels: String, Sendable {
     case localFoundationModels = "Foundation Models"
+    case privateCloudCompute = "Private Cloud Compute"
 }

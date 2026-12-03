@@ -81,12 +81,12 @@ struct NoteSearchResultItemView: View {
     .onHover { hovering = $0 }
     .animation(.easeOut(duration: 0.12), value: hovering)
     .onTapGesture {
-      appState.setEditingNote(editingNote: item)
-      appState.mainView = defaultNoteView.toMainKey()
+      appState.openNote(id: item.id, in: defaultNoteView.toMainKey())
       if dismissOnNavigate {
         dismiss()
       }
     }
+    .opensNoteInNewTab(item.id)
     .accessibilityElement(children: .contain)
     .accessibilityAddTraits(.isButton)
   }

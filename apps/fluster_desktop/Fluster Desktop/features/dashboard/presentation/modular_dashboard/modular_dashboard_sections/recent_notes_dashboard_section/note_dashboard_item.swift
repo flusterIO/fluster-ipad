@@ -46,9 +46,9 @@ struct NoteDashboardItem: View {
     .padding()
     .glassEffect(in: .rect(cornerRadius: 12))
     .onTapGesture {
-      appState.setEditingNote(editingNote: item)
-      appState.mainView = defaultNoteView.toMainKey()
+      appState.openNote(id: item.id, in: defaultNoteView.toMainKey())
     }
+    .opensNoteInNewTab(item.id)
   }
 }
 

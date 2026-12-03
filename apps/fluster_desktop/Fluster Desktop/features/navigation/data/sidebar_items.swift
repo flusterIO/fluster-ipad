@@ -19,6 +19,8 @@ struct SidebarItem: Codable, Identifiable {
 let mainSidebarItems: [SidebarItem] = [
   SidebarItem(label: "Dashboard", icon: .dashboard, id: .dashboard, children: nil),
   SidebarItem(label: "Search", icon: .search, id: .search, children: nil),
+  // Shown on macOS 27 and later only; see `MainViewSidebar`.
+  SidebarItem(label: "Chat", icon: .chat, id: .chat, children: nil),
   SidebarItem(label: "Settings", icon: .settings, id: .settings, children: nil)
 ]
 
