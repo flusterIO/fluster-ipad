@@ -9,50 +9,51 @@ import FlusterData
 import SwiftData
 import SwiftUI
 
+/// The topics used most recently. Each row opens that topic's notes.
 struct TopicsDashboardSectionView: View {
-  @Query(sort: \TopicModel.lastAccess, order: .reverse) private var topics: [TopicModel]
-  @State private var pageIdx: Int = 0
-  let perPage: Int = 5
-  var paginatedTopics: ArraySlice<TopicModel> {
-    topics[(pageIdx * perPage)..<min(((pageIdx + 1) * perPage), topics.count)]
+  private static var descriptor: FetchDescriptor<TopicModel> {
+    var descriptor = FetchDescriptor<TopicModel>(
+      sortBy: [SortDescriptor(\.lastAccess, order: .reverse)])
+    descriptor.fetchLimit = dashboardListLimit
+    return descriptor
   }
+  @Query(TopicsDashboardSectionView.descriptor) private var topics: [TopicModel]
+  @EnvironmentObject private var appState: AppState
+
   var body: some View {
-    VStack(alignment: .leading) {
-      Text("Topics")
-        .font(.title2)
-      Text("Click an item to search by topic.")
-        .font(.caption)
-        .foregroundStyle(.secondary)
-      List(paginatedTopics) { topic in
-        NavigationLink(
-          destination: {
-              SearchByTopicView(item: topic)
+    DashboardCard(
+      icon: "number",
+      title: "Topics",
+      subtitle: "Click a topic to see its notes",
+      accessory: { DashboardSeeAllButton { appState.mainView = .search } }
+    ) {
+      if topics.isEmpty {
+        DashboardEmptyState(
+          icon: "number", message: "Give a note a topic in its front matter to see it here.")
+      } else {
+        VStack(spacing: 2) {
+          ForEach(topics) { topic in
+            NavigationLink(
+              destination: {
+                SearchByTopicView(item: topic)
                   .navigationTitle("Notes found by topic")
-          },
-          label: {
-            HStack(alignment: .center) {
-              Circle()
-                .fill(AutoTaggableType.topic.taggableColor())
-                .frame(width: 6, height: 6)
-              Text(topic.value)
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .glassEffect(in: .rect(cornerRadius: 12))
+              },
+              label: {
+                DashboardListRow(
+                  icon: "number",
+                  iconColor: AutoTaggableType.topic.taggableColor(),
+                  subtitle: topic.notes.count == 1 ? "1 note" : "\(topic.notes.count) notes",
+                  trailing: topic.lastAccess.toRelativeTimeString(unitsStyle: .short)
+                ) {
+                  Text(topic.value)
+                }
+              }
+            )
+            .buttonStyle(.plain)
           }
-        )
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
-        .listRowSeparatorTint(Color.clear)
+        }
       }
-      .frame(minHeight: 200)
-      .frame(maxWidth: .infinity)
-      .scrollContentBackground(.hidden)
-      .scrollIndicators(.never)
     }
-    .padding()
-    .glassEffect(in: .rect(cornerRadius: 12))
   }
 }
 

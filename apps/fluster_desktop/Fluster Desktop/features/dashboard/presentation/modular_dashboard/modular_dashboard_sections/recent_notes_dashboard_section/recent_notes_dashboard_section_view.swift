@@ -6,64 +6,69 @@
 //
 
 import FlusterData
+import FlusterSwift
 import SwiftData
 import SwiftUI
 
+/// How many rows each of the dashboard's list cards shows.
+let dashboardListLimit = 6
+
+/// The notes read most recently.
 struct RecentNotesDashboardSectionView: View {
-  @Query(sort: \NoteModel.lastRead, order: .reverse) private var notes: [NoteModel]
-  @State private var searchByTopic: TopicModel? = nil
-  @State private var searchBySubject: SubjectModel? = nil
+  private static var descriptor: FetchDescriptor<NoteModel> {
+    var descriptor = FetchDescriptor<NoteModel>(
+      sortBy: [SortDescriptor(\.lastRead, order: .reverse)])
+    descriptor.fetchLimit = dashboardListLimit
+    return descriptor
+  }
+  @Query(RecentNotesDashboardSectionView.descriptor) private var notes: [NoteModel]
+  @EnvironmentObject private var appState: AppState
+  @AppStorage(AppStorageKeys.defaultNoteView.rawValue) private var defaultNoteView:
+    DefaultNoteView = .markdown
+
   var body: some View {
-    VStack(alignment: .leading) {
-      VStack(alignment: .leading) {
-        HStack {
-          Image(systemName: "document.badge.clock")
-            .font(.title)
-          Text("Recent Notes")
-            .font(.title)
-        }
-        Text("Your latest and most recently accessed notes")
-          .font(.caption)
-          .foregroundStyle(.secondary)
-      }
-      VStack(alignment: .center) {
-        if notes.isEmpty {
-          Text("No notes found")
-            .frame(maxWidth: .infinity)
-            .font(.headline)
-        } else {
-          List(notes) { note in
-            NoteDashboardItem(
-              item: note, searchByTopic: $searchByTopic, searchBySubject: $searchBySubject
+    DashboardCard(
+      icon: "clock",
+      title: "Recent Notes",
+      subtitle: "The notes you opened last",
+      accessory: { DashboardSeeAllButton { appState.mainView = .search } }
+    ) {
+      if notes.isEmpty {
+        DashboardEmptyState(icon: "text.document", message: "Notes you open will show up here.")
+      } else {
+        VStack(spacing: 2) {
+          ForEach(notes) { note in
+            Button(
+              action: {
+                appState.setEditingNote(editingNote: note)
+                appState.mainView = defaultNoteView.toMainKey()
+              },
+              label: {
+                DashboardListRow(
+                  icon: "text.document",
+                  iconColor: .accentColor,
+                  subtitle: note.dashboardContextLine,
+                  trailing: note.lastRead.toRelativeTimeString(unitsStyle: .short)
+                ) {
+                  MarkdownTextView(note.getPreferedTitle(), .inlineOnly)
+                }
+              }
             )
-            .frame(maxWidth: .infinity)
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .listRowSeparatorTint(Color.clear)
+            .buttonStyle(.plain)
           }
-          .scrollIndicators(.never)
-          .scrollContentBackground(.hidden)
-          .listRowBackground(Color.clear)
-          .listRowSeparator(.hidden)
-          .listRowSeparatorTint(Color.clear)
         }
       }
-      .frame(minHeight: 400)
-      .frame(maxWidth: .infinity)
     }
-    .padding()
-    .glassEffect(in: .rect(cornerRadius: 12))
-    .navigationDestination(
-      item: $searchByTopic,
-      destination: { topic in
-        SearchByTopicView(item: topic)
-      }
-    )
-    .navigationDestination(
-      item: $searchBySubject,
-      destination: { subject in
-        SearchBySubjectView(item: subject)
-      })
+  }
+}
+
+extension NoteModel {
+  /// "Subject · Topic" for a dashboard row, or a fallback when the note has neither.
+  var dashboardContextLine: String {
+    var parts: [String] = []
+    if let subject = self.subject?.value { parts.append(subject) }
+    if let topic = self.topic?.value { parts.append(topic) }
+    return parts.isEmpty ? "No subject or topic" : parts.joined(separator: " · ")
   }
 }
 

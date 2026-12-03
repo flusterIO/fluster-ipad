@@ -15,6 +15,7 @@ import FlusterWebviewClients
 import SwiftData
 import SwiftUI
 import WebKit
+import Combine
 
 struct MdxEditorWebview: View {
   var editingNoteId: String?
@@ -61,8 +62,57 @@ struct MdxEditorWebview: View {
   /// When the last throttled parse started (ConundrumEditor only).
   @State private var lastPreviewParse: ContinuousClock.Instant?
 
-  private var usesHelixEditor: Bool {
-    useGhosttyEditor && editorKeymap == .vim
+  /// Which editor is showing. Kept in state and re-read from `UserDefaults` whenever any setting
+  /// changes, wherever it was changed (the settings page, another window), so switching between the
+  /// webview and Helix never depends on this view happening to be redrawn.
+  @State private var usesHelixEditor: Bool = MdxEditorWebview.readUsesHelixEditor()
+  /// The editor settings last pushed to the webview editor.
+  @State private var syncedWebviewSettings: WebviewEditorSettings? = nil
+
+  private static func readUsesHelixEditor() -> Bool {
+    let defaults = UserDefaults.standard
+    return defaults.bool(forKey: AppStorageKeys.useGhosttyEditor.rawValue)
+      && defaults.string(forKey: AppStorageKeys.editorKeymap.rawValue)
+        == CodeEditorKeymap.vim.rawValue
+  }
+
+  /// The settings the webview editor needs pushed to it when they change.
+  private struct WebviewEditorSettings: Equatable {
+    let keymap: CodeEditorKeymap
+    let saveMethod: EditorSaveMethod
+    let lockScroll: Bool
+  }
+
+  /// Brings the view up to date with the stored settings: which editor shows, and the webview
+  /// editor's keymap, save method and scroll lock.
+  private func syncEditorSettings() {
+    let helix = Self.readUsesHelixEditor()
+    if helix != usesHelixEditor {
+      usesHelixEditor = helix
+      // The webview editor reloads when it comes back and reads every setting then.
+      syncedWebviewSettings = nil
+      return
+    }
+    guard !helix else { return }
+    let current = WebviewEditorSettings(
+      keymap: editorKeymap, saveMethod: editorSaveMethod, lockScroll: lockEditorScrollToPreview)
+    guard let previous = syncedWebviewSettings else {
+      syncedWebviewSettings = current
+      return
+    }
+    guard current != previous else { return }
+    syncedWebviewSettings = current
+    Task {
+      if current.keymap != previous.keymap {
+        try? await setCodeEditorKeymap(editorKeymap: current.keymap)
+      }
+      if current.saveMethod != previous.saveMethod {
+        try? await setEditorSaveMethod(saveMethod: current.saveMethod)
+      }
+      if current.lockScroll != previous.lockScroll {
+        try? await setLockEditorScrollToPreview(lock: current.lockScroll)
+      }
+    }
   }
 
   /// The note's body, for ConundrumEditor. Writes go through the same path as the webview editor's
@@ -218,35 +268,22 @@ struct MdxEditorWebview: View {
           }
         }
       }
-      .onChange(
-        of: editorKeymap,
-        {
-          Task {
-            try? await setCodeEditorKeymap(editorKeymap: editorKeymap)
-          }
-        }
-      )
-      .onChange(
-        of: lockEditorScrollToPreview,
-        {
-          Task {
-            try? await setLockEditorScrollToPreview(lock: lockEditorScrollToPreview)
-          }
-        }
-      )
-      .onChange(
-        of: editorSaveMethod,
-        {
-          if usesHelixEditor {
-            // The webview editor isn't on screen; bring the preview up to date when leaving on-save.
-            if editorSaveMethod == .onChange { renderHelixPreview() }
-            return
-          }
-          Task {
-            try? await setEditorSaveMethod(saveMethod: editorSaveMethod)
-          }
-        }
-      )
+      .onChange(of: editorSaveMethod) { _, newValue in
+        // Leaving on-save in Helix: bring the preview up to date.
+        if usesHelixEditor && newValue == .onChange { renderHelixPreview() }
+        syncEditorSettings()
+      }
+      // Any setting changed anywhere (settings page, another window): re-read them all.
+      .onReceive(
+        NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+          .receive(on: RunLoop.main)
+      ) { _ in
+        syncEditorSettings()
+      }
+      .onChange(of: editorKeymap) { syncEditorSettings() }
+      .onChange(of: useGhosttyEditor) { syncEditorSettings() }
+      .onChange(of: lockEditorScrollToPreview) { syncEditorSettings() }
+      .onAppear { syncEditorSettings() }
       .onChange(
         of: editingNote?.id,
         {
@@ -281,6 +318,7 @@ struct MdxEditorWebview: View {
         MdxContentWebview(editingNoteId: editingNoteId, showsToolbar: false, followsEditor: true)
           .frame(minWidth: 280, maxWidth: .infinity, maxHeight: .infinity)
       }
+      .id("helix")
     } else {
       WebViewContainerView(
         implementation: WebviewImplementation.mdxEditor,

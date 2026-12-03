@@ -132,9 +132,9 @@ But some components are even simpler! The 'table of contents' for example doesn'
 
 It's difficult to describe how organization inside of Fluster works without first touching on the origin story, and oh lord, does it have an origin story.
 
-So I have background in astrophysics, but was working in software when late one night I had a realization... Einstein's assumptions made far more sense _before_ the observations that we now use to derive the Big Bang model.[^1] For the next few weeks I began to play around with the math to see what alternatives there were when I realized the obvious associations align _perfectly_ with observation. 
+In 2021 I was working in software when late one night I had a realization... Einstein's assumptions made far more sense _before_ the observations that we now use to derive the Big Bang model.[^1] For the next few weeks I began to play around with the math to see what alternatives there were when I realized the obvious associations align _perfectly_ with observation. 
 
-From there I quit my job to work on this model full time, losing my apartment just a few months into the process. I was homeless for almost $3 \frac{1}{2}$ years, found myself in a shelter with my puppy thanks to some good people, and am now in publicly funded housing.
+From there I quit my job to work on this model full time, losing my apartment just a few months into the process. I was homeless for almost $3 \frac{1}{2}$ years, but thanks to some good people I found my way into a shelter.
 
 Over the course of this pursuit I built the original (now open-sourced) version of Fluster for my own personal use, but as it grew and grew I decided to re-work it into the form it's in today. It took 3 **complete** rewrites to get it right, but Fluster is now in a place to grow into something that I hope can help everyone the way it helped me.
 
@@ -146,7 +146,7 @@ Fluster includes a variety of ways to link notes, and they kind of all came to b
 
 Any note can have $0-\infty$ tags. Each _taggable_ (a topic, tag, or subject) is searchable within the application, bringing up all content sharing that same taggable.
 
-To insert a tag, simply use `[[#myTagHere]]` which will create a tag of **myTagHere**.
+To insert a tag, simply use `[[#myTagHere]]` anywhere within your note. 
 
 
 #### Subject & Topic

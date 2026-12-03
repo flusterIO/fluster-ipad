@@ -13,6 +13,7 @@ import FlusterWebviewClients
 import SwiftData
 import SwiftUI
 import WebKit
+import Combine
 
 struct BibtexEditorWebview: View {
   let editingNoteId: String?
@@ -37,6 +38,10 @@ struct BibtexEditorWebview: View {
   @AppStorage(AppStorageKeys.useGhosttyEditor.rawValue) private var useGhosttyEditor: Bool = false
   @AppStorage(AppStorageKeys.editorShowLineNumbers.rawValue) private var editorShowLineNumbers:
     Bool = true
+  /// Which editor is showing: `useGhosttyEditor` and `editorKeymap` as last read from
+  /// `UserDefaults`. Re-read whenever any setting changes, wherever it was changed (the settings
+  /// page, another window), so switching editors never depends on this view being redrawn.
+  @State private var editorMode = BibEditorMode.current()
   /// The text shown in ConundrumEditor. Only used when `useGhosttyEditor` is true.
   @State private var ghosttyEditorText: String
   /// If associateWithEditingNote == true, *new* BibEntryModel will be associated with the note currently being edited.
@@ -103,29 +108,43 @@ struct BibtexEditorWebview: View {
           )
         })
     })
-    .onChange(
-      of: editorKeymap,
-      {
-        guard !useGhosttyEditor else { return }
-        Task {
-          try? await setEditorKeymap(editorKeymap: editorKeymap)
-        }
-      }
-    )
+    // Any setting changed anywhere: re-read which editor shows, and push the keymap to the webview.
+    .onReceive(
+      NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+        .receive(on: RunLoop.main)
+    ) { _ in
+      syncEditorMode()
+    }
+    .onChange(of: editorKeymap) { syncEditorMode() }
+    .onChange(of: useGhosttyEditor) { syncEditorMode() }
+    .onAppear { syncEditorMode() }
     .task(priority: .high, {
-        if let ei = editingItem, !useGhosttyEditor {
+        if let ei = editingItem, !editorMode.ghostty {
             await self.setBibEntryData(data: ei)
         }
     })
   }
+  private func syncEditorMode() {
+    let mode = BibEditorMode.current()
+    guard mode != editorMode else { return }
+    let previous = editorMode
+    editorMode = mode
+    // The webview editor stays loaded across keymap changes: tell it about the new keymap.
+    if !mode.ghostty && !previous.ghostty && mode.keymap != previous.keymap {
+      Task {
+        try? await setEditorKeymap(editorKeymap: mode.keymap)
+      }
+    }
+  }
+
   /// The CodeMirror webview, or ConundrumEditor when the experimental Ghostty editor is enabled.
   @ViewBuilder
   private var editor: some View {
-    if useGhosttyEditor {
+    if editorMode.ghostty {
       // Vim keymap → Helix. Basic and Emacs → the built-in editor.
       ConundrumEditor(
         text: $ghosttyEditorText, language: .bib, syntaxHighlighting: true,
-        showLineNumbers: editorShowLineNumbers, vimMode: editorKeymap == .vim,
+        showLineNumbers: editorShowLineNumbers, vimMode: editorMode.keymap == .vim,
         helixThemes: HelixThemes(light: editorThemeLight, dark: editorThemeDark)
       )
         .onChange(of: ghosttyEditorText) { _, newValue in
@@ -135,6 +154,8 @@ struct BibtexEditorWebview: View {
           // Picks up the current text if the setting was switched on while this editor was open.
           ghosttyEditorText = editingItem?.data ?? newItemData
         }
+        // Rebuild on every keymap change (Helix ↔ built-in), as a theme change already does.
+        .id(editorMode.keymap)
     } else {
       WebViewContainerView(
         implementation: WebviewImplementation.bibEditor,
@@ -171,7 +192,7 @@ struct BibtexEditorWebview: View {
           }
         }
 
-        if useGhosttyEditor {
+        if editorMode.ghostty {
           ghosttyEditorText = ""
         } else {
           Task(priority: .high) {
@@ -244,5 +265,20 @@ struct BibtexEditorWebview: View {
     Task {
       try? await setEditorKeymap(editorKeymap: editorKeymap)
     }
+  }
+}
+
+/// The bibliography editor's choice of editor, as stored in `UserDefaults`.
+private struct BibEditorMode: Equatable {
+  let ghostty: Bool
+  let keymap: CodeEditorKeymap
+
+  static func current() -> BibEditorMode {
+    let defaults = UserDefaults.standard
+    return BibEditorMode(
+      ghostty: defaults.bool(forKey: AppStorageKeys.useGhosttyEditor.rawValue),
+      keymap: defaults.string(forKey: AppStorageKeys.editorKeymap.rawValue)
+        .flatMap(CodeEditorKeymap.init(rawValue:)) ?? .base
+    )
   }
 }

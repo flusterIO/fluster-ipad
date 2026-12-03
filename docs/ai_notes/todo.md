@@ -44,20 +44,28 @@ Design (agreed 2026-12-02):
 - Not ported: the webview's `x**` → `x^{…}` superscript snippet. Helix only auto-triggers
   completion on word characters, so it couldn't fire on `**`.
 
+## Version 2
+- [ ] Integrate the full Conundrum server, with all its database models, as a robust memory layer.
+      Conundrum-side groundwork (generic data table, `DataTableFieldType`) is tracked in
+      `~/Desktop/rust/projects/conundrum/docs/ai_notes/todo.md`.
+- [ ] A complete Conundrum LSP for the Helix editor (snippets are the stopgap until then).
+
 ## Follow-ups from 2026-12-02
 
 ### Release / App Store
-- [ ] **CloudKit schema**: run the Mac Debug build once with `-InitCloudKitSchema`
-      (`CKModels.initializeDevelopmentSchema()`), check `CD_CKModelRecord` has `CD_recordID`,
-      `CD_modelType`, `CD_payload`, `CD_payload_ckAsset`, `CD_updatedAt`, `CD_deletedAt`,
-      `CD_basedOn`, then **Deploy Schema Changes** to Production. Must happen before the iPad app
-      is released (it is in review; set to manual release).
+- [x] 2026-12-02 **CloudKit schema** deployed to Production (`CD_CKModelRecord`, all fields).
+      To change `CKModelRecord` later: run the Mac **Debug** build with env var
+      `FLUSTER_INIT_CLOUDKIT_SCHEMA=1` (DEBUG-only code; Release builds skip it), then deploy again.
+      Production is additive-only; never use Reset Environment on Production.
 - [ ] Test Production sync: temporary entitlement
       `com.apple.developer.icloud-container-environment = Production` in a Debug build, removed
       before archiving.
 - [ ] **iPad next build** must include the `HELIX_RUNTIME` crash fix
       (`ConundrumEditor.prepareProcessEnvironment()`); the 1.0 build in review predates it.
       Only triggers with vim mode on (off by default).
+- [ ] Mac: add the **Push Notifications** capability (Signing & Capabilities) so the provisioning
+      profile matches the new `aps-environment` entitlement. Without it Core Data logs "Giving up
+      waiting to register for remote notifications" and the Mac only syncs on launch/foreground.
 - [ ] Mac: bump `CURRENT_PROJECT_VERSION` on every upload (Mac build numbers must always increase).
 - [ ] Optional: `ITSAppUsesNonExemptEncryption = NO` in both Info.plists (skips the export
       compliance question on each upload).

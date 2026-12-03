@@ -8,7 +8,8 @@ import FlusterSwift
 import SwiftData
 import SwiftUI
 
-/// "Sync now", sync policies, and the last sync's result. Lives in the Notes settings section.
+/// "Sync now", sync policies, and the last sync's result, as rows of the settings form's
+/// Synchronization section.
 struct FsSyncSettingsPanel: View {
   @Environment(FsSyncController.self) private var controller: FsSyncController?
   @EnvironmentObject private var auth: AuthManager
@@ -22,13 +23,15 @@ struct FsSyncSettingsPanel: View {
 
   var body: some View {
     if let controller {
-      VStack(alignment: .leading, spacing: 16) {
-        Divider()
-        Text("Synchronization")
-          .font(.headline)
+      // Each child is its own row of the settings form. (Modifiers on the Group would be applied to
+      // every row, so the paywall sheet hangs off the first one only.)
+      Group {
         syncControls(controller)
+          .sheet(isPresented: $showPaywall) {
+            PaywallView(reason: .feature("File system sync"))
+              .environmentObject(auth)
+          }
         Toggle("Sync automatically when files change", isOn: $watchForChanges)
-          .toggleStyle(.switch)
           .disabled(!controller.isEntitled)
           .onChange(of: watchForChanges) { _, enabled in
             if enabled {
@@ -44,39 +47,36 @@ struct FsSyncSettingsPanel: View {
         statusView(controller)
         policyPickers
       }
-      .sheet(isPresented: $showPaywall) {
-        PaywallView(reason: .feature("File system sync"))
-          .environmentObject(auth)
-      }
     }
   }
 
-  @ViewBuilder
   private func syncControls(_ controller: FsSyncController) -> some View {
-    HStack(spacing: 12) {
-      Button(
-        action: { controller.syncNow() },
-        label: { Label("Sync Now", systemImage: "arrow.triangle.2.circlepath") }
-      )
-      .buttonStyle(.borderedProminent)
-      .disabled(!controller.canSync || notesDirectory.isEmpty)
-      if controller.isRunning {
-        Button("Cancel") { controller.cancel() }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 12) {
+        Button(
+          action: { controller.syncNow() },
+          label: { Label("Sync Now", systemImage: "arrow.triangle.2.circlepath") }
+        )
+        .buttonStyle(.borderedProminent)
+        .disabled(!controller.canSync || notesDirectory.isEmpty)
+        if controller.isRunning {
+          Button("Cancel") { controller.cancel() }
+        }
+        if !auth.hasActiveSubscriptions {
+          Button("Upgrade to Fluster Pro") { showPaywall = true }
+        }
       }
       if !auth.hasActiveSubscriptions {
-        Button("Upgrade to Fluster Pro") { showPaywall = true }
+        Text("Sync is part of Fluster Pro.")
+          .font(.caption)
+          .foregroundStyle(.secondary)
       }
+      Text(
+        "Imports new and changed files from your notes directory into Fluster through the Conundrum server. Files are only read, never modified."
+      )
+      .font(.caption)
+      .foregroundStyle(.secondary)
     }
-    if !auth.hasActiveSubscriptions {
-      Text("Sync is part of Fluster Pro.")
-        .font(.caption)
-        .foregroundStyle(.secondary)
-    }
-    Text(
-      "Imports new and changed files from your notes directory into Fluster through the Conundrum server. Files are only read, never modified."
-    )
-    .font(.caption)
-    .foregroundStyle(.secondary)
   }
 
   @ViewBuilder
@@ -106,32 +106,27 @@ struct FsSyncSettingsPanel: View {
     }
   }
 
+  @ViewBuilder
   private var policyPickers: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      VStack(alignment: .leading) {
-        Picker("When a note changed in both places", selection: $conflictPolicy) {
-          ForEach(FsSyncConflictPolicy.allCases) { policy in
-            Text(policy.label).tag(policy)
-          }
-        }
-        Text(
-          "\"Newest wins\" takes the file only if it was saved after the note was last changed in Fluster."
-        )
-        .font(.caption)
-        .foregroundStyle(.secondary)
+    Picker(selection: $conflictPolicy) {
+      ForEach(FsSyncConflictPolicy.allCases) { policy in
+        Text(policy.label).tag(policy)
       }
-      VStack(alignment: .leading) {
-        Picker("When a synced file is deleted", selection: $missingFilePolicy) {
-          ForEach(FsSyncMissingFilePolicy.allCases) { policy in
-            Text(policy.label).tag(policy)
-          }
-        }
-        Text(
-          "Files hidden by .gitignore count as deleted. If no note files are found at all, nothing is unlinked or deleted."
-        )
-        .font(.caption)
-        .foregroundStyle(.secondary)
+    } label: {
+      Text("When a note changed in both places")
+      Text(
+        "\"Newest wins\" takes the file only if it was saved after the note was last changed in Fluster."
+      )
+    }
+    Picker(selection: $missingFilePolicy) {
+      ForEach(FsSyncMissingFilePolicy.allCases) { policy in
+        Text(policy.label).tag(policy)
       }
+    } label: {
+      Text("When a synced file is deleted")
+      Text(
+        "Files hidden by .gitignore count as deleted. If no note files are found at all, nothing is unlinked or deleted."
+      )
     }
   }
 }

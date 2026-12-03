@@ -41,21 +41,37 @@ struct Fluster_DesktopApp: App {
     ConundrumEditor.prepareProcessEnvironment()
     SchemeRegistration.registerCustomScheme()
     #if DEBUG
-      // Run once with the `-InitCloudKitSchema` launch argument before deploying the
-      // CloudKit schema to Production. See `CKModels.initializeDevelopmentSchema()`.
-      if ProcessInfo.processInfo.arguments.contains("-InitCloudKitSchema") {
-        do {
-          try CKModels.initializeDevelopmentSchema()
-          print("CloudKit Development schema initialized.")
-        } catch {
-          print("CloudKit schema initialization failed: \(error)")
+      // Run once with the environment variable FLUSTER_INIT_CLOUDKIT_SCHEMA=1 (Edit Scheme > Run >
+      // Arguments > Environment Variables) before deploying the CloudKit schema to Production.
+      // See `CKModels.initializeDevelopmentSchema()`. An environment variable, not a launch
+      // argument: AppKit interprets launch arguments, and that stopped the main window opening.
+      // Sync is skipped for that run: two CloudKit stores mirroring one container block each other.
+      let initializingCloudKitSchema =
+        ProcessInfo.processInfo.environment["FLUSTER_INIT_CLOUDKIT_SCHEMA"] == "1"
+      NSLog(
+        "CloudKit schema: FLUSTER_INIT_CLOUDKIT_SCHEMA = %@",
+        ProcessInfo.processInfo.environment["FLUSTER_INIT_CLOUDKIT_SCHEMA"] ?? "(not set)")
+      if initializingCloudKitSchema {
+        // Off the main thread: it talks to iCloud synchronously and can take a minute or more.
+        Task.detached(priority: .utility) {
+          NSLog("CloudKit schema: initializing Development schema (sync is off for this run)…")
+          do {
+            try CKModels.initializeDevelopmentSchema()
+            NSLog("CloudKit schema: Development schema initialized. Quit, untick FLUSTER_INIT_CLOUDKIT_SCHEMA, and run again.")
+          } catch {
+            NSLog("CloudKit schema: initialization failed: %@", String(describing: error))
+          }
         }
       }
+    #else
+      let initializingCloudKitSchema = false
     #endif
-    // Syncs notes with the user's other devices through iCloud.
-    CloudSync.shared.start(
-      local: AppDataContainer.shared.sharedModelContainer,
-      cloud: AppDataContainer.shared.cloudKitModelContainer)
+    if !initializingCloudKitSchema {
+      // Syncs notes with the user's other devices through iCloud.
+      CloudSync.shared.start(
+        local: AppDataContainer.shared.sharedModelContainer,
+        cloud: AppDataContainer.shared.cloudKitModelContainer)
+    }
     do {
       try Tips.configure()
     } catch {

@@ -5,27 +5,29 @@
 //  Created by Andrew on 2/21/26.
 //
 
-import SwiftUI
 import FlusterData
+import SwiftUI
 
 struct BibliographySettingSectionView: View {
-    @AppStorage(AppStorageKeys.embeddedCslFile.rawValue) private var embeddedCslFile: EmbeddedCslFileSwift = .apa
-    var body: some View {
-        SettingsSection(title: "Bibliography", content: {
-            VStack(alignment: .leading) {
-                Picker(selection: $embeddedCslFile, content: {
-                    ForEach(EmbeddedCslFileSwift.allCases, id: \.rawValue) { item in
-                        Text(item.rawValue).tag(item)
-                    }
-                }, label: {
-                    Text("Citation Format")
-                })
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        })
+  @AppStorage(AppStorageKeys.embeddedCslFile.rawValue) private var embeddedCslFile:
+    EmbeddedCslFileSwift = .apa
+
+  var body: some View {
+    Section {
+      Picker(selection: $embeddedCslFile) {
+        ForEach(EmbeddedCslFileSwift.allCases, id: \.rawValue) { item in
+          Text(item.rawValue).tag(item)
+        }
+      } label: {
+        Text("Citation format")
+        Text("The style citations and bibliographies are rendered in.")
+      }
+    } header: {
+      Text("Bibliography")
     }
+  }
 }
 
 #Preview {
-    BibliographySettingSectionView()
+  Form { BibliographySettingSectionView() }.formStyle(.grouped)
 }

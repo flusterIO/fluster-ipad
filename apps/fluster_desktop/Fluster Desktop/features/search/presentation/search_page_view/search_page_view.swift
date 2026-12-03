@@ -8,6 +8,7 @@
 import FlusterData
 import SwiftUI
 
+/// A list of notes (a subject's, a topic's, a tag's, bookmarks…) that can be filtered by title.
 struct SearchPageView: View {
   let notes: [NoteModel]
   @State private var searchText: String = ""
@@ -32,44 +33,60 @@ struct SearchPageView: View {
     }
   }
   var body: some View {
+    let results = filteredNotes
     ScrollView {
-      ZStack {
-        if filteredNotes.isEmpty {
-          Text("No results found.")
-            .font(.headline)
-            .padding()
+      VStack(alignment: .leading, spacing: DashboardLayout.gutter) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          Text(searchText.isEmpty ? "Notes" : "Results")
+            .font(.title2)
+            .fontWeight(.semibold)
+          Text(results.count, format: .number)
+            .font(.title3)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+          Spacer()
         }
-        LazyVStack(alignment: .center, spacing: 20) {
-          ForEach(filteredNotes, id: \.id) { note in
-            NoteSearchResultItemView(
-              item: note, searchByTopic: $searchByTopic, searchBySubject: $searchBySubject,
-              dismissOnNavigate: true
-            )
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
-            .frame(maxWidth: 768)
+        if results.isEmpty {
+          if searchText.isEmpty {
+            ContentUnavailableView(
+              "No Notes", systemImage: "text.document",
+              description: Text("There are no notes here yet."))
+              .padding(.top, 40)
+          } else {
+            ContentUnavailableView.search(text: searchText)
+              .padding(.top, 40)
           }
-          .navigationDestination(
-            item: $searchByTopic,
-            destination: { topic in
-              SearchByTopicView(item: topic)
+        } else {
+          LazyVStack(alignment: .leading, spacing: 12) {
+            ForEach(results, id: \.id) { note in
+              NoteSearchResultItemView(
+                item: note, searchByTopic: $searchByTopic, searchBySubject: $searchBySubject,
+                dismissOnNavigate: true
+              )
             }
-          )
-          .navigationDestination(
-            item: $searchBySubject,
-            destination: { subject in
-              SearchBySubjectView(item: subject)
-            }
-          )
-          .searchable(
-            text: $searchText, placement: .toolbarPrincipal, prompt: Text("Search results"))
+          }
         }
-        .padding()
       }
+      .padding(DashboardLayout.pagePadding)
+      .frame(maxWidth: 880)
+      .frame(maxWidth: .infinity)
     }
     .scrollContentBackground(.hidden)
     .scrollIndicators(.hidden)
-    .scrollClipDisabled(true)
+    .navigationDestination(
+      item: $searchByTopic,
+      destination: { topic in
+        SearchByTopicView(item: topic)
+      }
+    )
+    .navigationDestination(
+      item: $searchBySubject,
+      destination: { subject in
+        SearchBySubjectView(item: subject)
+      }
+    )
+    .searchable(
+      text: $searchText, placement: .toolbarPrincipal, prompt: Text("Search results"))
   }
 }
 

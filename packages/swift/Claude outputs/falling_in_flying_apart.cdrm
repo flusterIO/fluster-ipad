@@ -1,0 +1,54 @@
+---
+title: Falling in, flying apart
+id: falling_in_flying_apart
+summary: An apple falling to Earth and a galaxy racing away from us, read off one equation.
+subject: Physics
+---
+
+# Falling in, flying apart <Emoji name="rocket" inline smedium />
+> From *On the gravitational nature of time*: an apple falling to Earth and a galaxy racing away from us obey the same equation.
+
+<Hint label="The claim">
+Falling toward a planet and the expansion of the Universe look like opposites, one **toward**, one **away**. In this model they are <Hl>two readings of a single relation</Hl>.
+</Hint>
+
+## One relation
+
+Anything that falls from rest, far away, arrives with the escape speed:
+
+$$ {#infall}
+v = \sqrt{\frac{2GM}{r}}
+$$
+
+Same equation, two very different masses:
+
+<Tabs>
+<Tab label="A planet">
+Put Earth's mass and radius into <EqRef id="infall" /> and you get about **11.2 km/s**, the speed of anything dropped onto Earth from very far away.
+</Tab>
+<Tab label="The Universe">
+Now fill a sphere of radius $r$ with ordinary matter at the critical density:
+
+$$ {#critical}
+\rho_c = \frac{3H^2}{8\pi G}, \qquad M = \frac{4}{3}\pi r^3 \rho_c
+$$
+
+Put that mass into <EqRef id="infall" />:
+
+$$ {#hubble}
+v = \sqrt{\frac{2G}{r} \cdot \frac{4}{3}\pi r^3 \cdot \frac{3H^2}{8\pi G}} = H\,r
+$$
+
+That's Hubble's law: the farther away a galaxy is, the faster it recedes.
+</Tab>
+</Tabs>
+
+--- The same slope, both ways ---
+
+<Admonition title="Why it matters">
+Nothing new had to be added to get <EqRef id="hubble" />. The expansion of the Universe falls out of the <Ul>same rule</Ul> that drops an apple, applied to a sphere of matter at the critical density instead of a planet.
+</Admonition>
+
+<Card title="Everything here is Conundrum" desc="Tabs, equation ids, references and live math, written as plain text">
+Open this note in the editor and change anything. Type `Docs??` on a line of its own to see every component this note uses.
+</Card>

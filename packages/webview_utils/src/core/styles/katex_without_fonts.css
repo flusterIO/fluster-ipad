@@ -2,7 +2,12 @@
     font: normal 1.21em KaTeX_Main, Times New Roman, serif;
     line-height: 1.2;
     text-indent: 0;
-    text-rendering: auto
+    text-rendering: auto;
+    /* Fluster: makes each equation the containing block of its absolutely positioned
+       .katex-mathml copy. Without it, that copy ignores the overflow clipping of hidden
+       containers (unfocused tabs, folded admonitions) and stretches the preview's scroll area
+       far past the visible content. */
+    position: relative
 }
 
 .katex * {

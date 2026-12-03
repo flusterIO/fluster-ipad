@@ -7,69 +7,16 @@
 
 import SwiftUI
 
-public enum QuickActionColumns {
-  case narrow, wide, wider
-}
-
+/// The quick actions as one row of equal tiles (two rows of three on narrow windows).
 struct QuickActionDashboardSectionView: View {
-  let columns: QuickActionColumns
-  var body: some View {
-    VStack(alignment: .center) {
-      VStack(alignment: .leading, spacing: 8) {
-        VStack(alignment: .leading, spacing: 4) {
-          HStack(alignment: .center) {
-            Image(systemName: "plus")
-              .font(.title)
-            Text("Quick Actions")
-              .lineLimit(1)
-              .font(.title)
-          }
-          Text("Quick and frequently used actions")
-            .lineLimit(1)
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-        }
-//        .frame(maxWidth: .infinity)
-        Grid {
-          if columns == .wider {
-            GridRow {
-              ForEach(quickActions, id: \.label) { qa in
-                QuickActionItemView(
-                  item: qa,
-                )
-              }
-            }
-          } else if columns == .wide {
-            GridRow {
-              ForEach(quickActions[0..<3], id: \.label) { qa in
-                QuickActionItemView(
-                  item: qa
-                )
-              }
-            }
-            GridRow {
-              ForEach(quickActions[3..<quickActions.count], id: \.label) { qa in
-                QuickActionItemView(
-                  item: qa
-                )
-              }
-            }
-          } else {
-            ForEach(quickActions, id: \.label) { qa in
-              GridRow {
-                QuickActionItemView(item: qa)
-              }
-            }
-          }
-        }
-        .padding(.top, 16)
-      }
-    }
-    .padding()
-    .glassEffect(in: .rect(cornerRadius: 12))
-  }
-}
+  let metrics: DashboardMetrics
 
-#Preview {
-  QuickActionDashboardSectionView(columns: .wider)
+  var body: some View {
+    DashboardTileGrid(
+      count: quickActions.count, columns: metrics.isWide ? quickActions.count : 3,
+      width: metrics.width
+    ) { index in
+      QuickActionItemView(item: quickActions[index])
+    }
+  }
 }

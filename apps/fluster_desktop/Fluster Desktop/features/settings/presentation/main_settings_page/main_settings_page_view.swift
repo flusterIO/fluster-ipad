@@ -5,66 +5,36 @@
 //  Created by Andrew on 1/14/26.
 //
 
-import SwiftUI
 import FlusterSwift
+import SwiftUI
 
+/// Settings, as a native grouped form (the look of System Settings): one section per area, a
+/// label on the left and its control on the right, with any explanation underneath.
 struct MainSettingsPageView: View {
-  @State private var theme: Theme = .system
-  @State private var font: FontChoice = .serif
-  @State private var renderMath = true
-  @State private var cloudSync = true
-  @State private var localBackup = false
-  @State private var equationEditor = true
-  @State private var citationManager = false
-  @State private var codeHighlighting = true
-  @State private var textSize: Double = 16
-  @State private var highContrast = false
+  @Environment(FsSyncController.self) private var syncController: FsSyncController?
 
   var body: some View {
-    HStack(alignment: .center) {
-      ScrollView {
-        SettingPageLogo()
-        UISettingSection()
-
-        NotesDirSettingSection()
-
-        BibliographySettingSectionView()
-        MathSettingSectionView()
-
-        SearchSettingSectionView()
-
-        // AutoSettingSettingSection()
-
-
-        EditorSettingSectionView()
+    Form {
+      SettingPageLogo()
+      UISettingSection()
+      NotesDirSettingSection()
+      if syncController != nil {
+        Section {
+          FsSyncSettingsPanel()
+        } header: {
+          Text("Synchronization")
+        }
       }
+      EditorSettingSectionView()
+      BibliographySettingSectionView()
+      MathSettingSectionView()
+      SearchSettingSectionView()
+      // AutoSettingSettingSection()
     }
-    .frame(maxWidth: 1080)
-    .scrollIndicators(.never)
     .formStyle(.grouped)
-  }
-}
-
-// MARK: - Supporting Types and Views
-private enum Theme: String, CaseIterable {
-  case system, light, dark
-  var description: String {
-    switch self {
-      case .system: return "System"
-      case .light: return "Light"
-      case .dark: return "Dark"
-    }
-  }
-}
-
-private enum FontChoice: String, CaseIterable {
-  case serif, sans, mono
-  var description: String {
-    switch self {
-      case .serif: return "Serif"
-      case .sans: return "Sans Serif"
-      case .mono: return "Monospace"
-    }
+    .scrollIndicators(.never)
+    .frame(maxWidth: 760)
+    .frame(maxWidth: .infinity)
   }
 }
 
