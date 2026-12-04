@@ -560,7 +560,7 @@ importers:
         version: 4.2.1
       vite-plugin-dts:
         specifier: 4.5.4
-        version: 4.5.4(@types/node@24.10.1)(rollup@4.59.0)(typescript@7.0.2)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0))
+        version: 4.5.4(@types/node@24.10.1)(@typescript/typescript6@6.0.2)(rollup@4.59.0)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0))
       vite-plugin-singlefile:
         specifier: 2.3.0
         version: 2.3.0(rollup@4.59.0)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0))
@@ -569,11 +569,14 @@ importers:
         version: 0.1.12
       vite-tsconfig-paths:
         specifier: 5.1.4
-        version: 5.1.4(typescript@7.0.2)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0))
+        version: 5.1.4(@typescript/typescript6@6.0.2)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0))
     devDependencies:
       '@types/node':
         specifier: 24.10.1
         version: 24.10.1
+      typescript:
+        specifier: npm:@typescript/typescript6@6.0.2
+        version: '@typescript/typescript6@6.0.2'
 
   packages/typescript/codemirror-lang-bib:
     devDependencies:
@@ -19546,19 +19549,6 @@ snapshots:
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@vue/language-core@2.2.0(typescript@7.0.2)':
-    dependencies:
-      '@volar/language-core': 2.4.28
-      '@vue/compiler-dom': 3.5.28
-      '@vue/compiler-vue2': 2.7.16
-      '@vue/shared': 3.5.28
-      alien-signals: 0.4.14
-      minimatch: 9.0.5
-      muggle-string: 0.4.1
-      path-browserify: 1.0.1
-    optionalDependencies:
-      typescript: 7.0.2
-
   '@vue/shared@3.5.28': {}
 
   '@wasm-tool/wasm-pack-plugin@1.7.0':
@@ -19940,7 +19930,7 @@ snapshots:
 
   ast-types@0.13.4:
     dependencies:
-      tslib: 2.9.1
+      tslib: 2.8.1
 
   astring@1.9.0: {}
 
@@ -27730,10 +27720,6 @@ snapshots:
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  tsconfck@3.1.6(typescript@7.0.2):
-    optionalDependencies:
-      typescript: 7.0.2
-
   tsconfig-paths-webpack-plugin@4.2.0:
     dependencies:
       chalk: 4.1.2
@@ -28152,6 +28138,25 @@ snapshots:
       '@vimeo/player': 2.29.0
       media-played-ranges-mixin: 0.1.0
 
+  vite-plugin-dts@4.5.4(@types/node@24.10.1)(@typescript/typescript6@6.0.2)(rollup@4.59.0)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)):
+    dependencies:
+      '@microsoft/api-extractor': 7.56.3(@types/node@24.10.1)
+      '@rollup/pluginutils': 5.3.0(rollup@4.59.0)
+      '@volar/typescript': 2.4.28
+      '@vue/language-core': 2.2.0(@typescript/typescript6@6.0.2)
+      compare-versions: 6.1.1
+      debug: 4.4.3
+      kolorist: 1.8.0
+      local-pkg: 1.1.2
+      magic-string: 0.30.21
+      typescript: '@typescript/typescript6@6.0.2'
+    optionalDependencies:
+      vite: 7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)
+    transitivePeerDependencies:
+      - '@types/node'
+      - rollup
+      - supports-color
+
   vite-plugin-dts@4.5.4(@types/node@24.10.1)(@typescript/typescript6@6.0.2)(rollup@4.59.0)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.89.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)):
     dependencies:
       '@microsoft/api-extractor': 7.56.3(@types/node@24.10.1)
@@ -28166,25 +28171,6 @@ snapshots:
       typescript: '@typescript/typescript6@6.0.2'
     optionalDependencies:
       vite: 7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.89.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)
-    transitivePeerDependencies:
-      - '@types/node'
-      - rollup
-      - supports-color
-
-  vite-plugin-dts@4.5.4(@types/node@24.10.1)(rollup@4.59.0)(typescript@7.0.2)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)):
-    dependencies:
-      '@microsoft/api-extractor': 7.56.3(@types/node@24.10.1)
-      '@rollup/pluginutils': 5.3.0(rollup@4.59.0)
-      '@volar/typescript': 2.4.28
-      '@vue/language-core': 2.2.0(typescript@7.0.2)
-      compare-versions: 6.1.1
-      debug: 4.4.3
-      kolorist: 1.8.0
-      local-pkg: 1.1.2
-      magic-string: 0.30.21
-      typescript: 7.0.2
-    optionalDependencies:
-      vite: 7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)
     transitivePeerDependencies:
       - '@types/node'
       - rollup
@@ -28228,6 +28214,17 @@ snapshots:
     dependencies:
       vite: 7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.89.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)
 
+  vite-tsconfig-paths@5.1.4(@typescript/typescript6@6.0.2)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)):
+    dependencies:
+      debug: 4.4.3
+      globrex: 0.1.2
+      tsconfck: 3.1.6(@typescript/typescript6@6.0.2)
+    optionalDependencies:
+      vite: 7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)
+    transitivePeerDependencies:
+      - supports-color
+      - typescript
+
   vite-tsconfig-paths@5.1.4(@typescript/typescript6@6.0.2)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.89.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)):
     dependencies:
       debug: 4.4.3
@@ -28235,17 +28232,6 @@ snapshots:
       tsconfck: 3.1.6(@typescript/typescript6@6.0.2)
     optionalDependencies:
       vite: 7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.89.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)
-    transitivePeerDependencies:
-      - supports-color
-      - typescript
-
-  vite-tsconfig-paths@5.1.4(typescript@7.0.2)(vite@7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)):
-    dependencies:
-      debug: 4.4.3
-      globrex: 0.1.2
-      tsconfck: 3.1.6(typescript@7.0.2)
-    optionalDependencies:
-      vite: 7.2.4(@types/node@24.10.1)(jiti@2.6.1)(less@4.5.1)(lightningcss@1.31.1)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.46.0)(tsx@4.20.6)(yaml@2.9.0)
     transitivePeerDependencies:
       - supports-color
       - typescript
