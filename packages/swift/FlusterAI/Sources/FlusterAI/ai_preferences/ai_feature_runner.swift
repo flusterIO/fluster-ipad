@@ -17,7 +17,7 @@ public enum AIFeatureRunnerError: LocalizedError {
   public var errorDescription: String? {
     switch self {
       case .disabled: return "This feature is turned off in Settings."
-      case .unavailable: return "Apple Intelligence isn't available on this device right now."
+      case .unavailable: return AIFeatureRunner.onDeviceUnavailableReason
     }
   }
 }
@@ -75,6 +75,50 @@ public enum AIFeatureRunner {
     }
     guard SystemLanguageModel.default.isAvailable else { return nil }
     return LanguageModelSession(instructions: instructions)
+  }
+
+  /// Why the on-device model can't be used, in words for the user.
+  nonisolated public static var onDeviceUnavailableReason: String {
+    switch SystemLanguageModel.default.availability {
+      case .available:
+        return "Apple Intelligence is available."
+      case .unavailable(.appleIntelligenceNotEnabled):
+        return "Apple Intelligence is turned off. Turn it on in System Settings › Apple Intelligence & Siri."
+      case .unavailable(.modelNotReady):
+        return "Apple Intelligence is still downloading its model. Try again in a few minutes."
+      case .unavailable(.deviceNotEligible):
+        return "This Mac doesn't support Apple Intelligence."
+      default:
+        return "Apple Intelligence isn't available on this device right now."
+    }
+  }
+
+  /// A user-facing explanation of a failed request, so features can say what went wrong instead
+  /// of a generic failure. Also logs the underlying error.
+  public static func describe(_ error: Error, feature: AIFeature) -> String {
+    print("\(feature.rawValue) failed: \(error)")
+    if let error = error as? AIFeatureRunnerError {
+      return error.localizedDescription
+    }
+    if let error = error as? LanguageModelSession.GenerationError {
+      switch error {
+        case .exceededContextWindowSize:
+          return "There was more text than the model can read at once."
+        case .assetsUnavailable:
+          return AIFeatureRunner.onDeviceUnavailableReason
+        case .guardrailViolation:
+          return "Apple Intelligence declined to answer this one."
+        case .unsupportedLanguageOrLocale:
+          return "Apple Intelligence doesn't support this language yet."
+        case .rateLimited:
+          return "Apple Intelligence is busy, or Fluster wasn't the active app. Try again in a moment."
+        case .concurrentRequests:
+          return "Another request is still running. Try again when it finishes."
+        default:
+          return error.localizedDescription
+      }
+    }
+    return error.localizedDescription
   }
 
   private static func serverModelAvailable(for feature: AIFeature) -> Bool {

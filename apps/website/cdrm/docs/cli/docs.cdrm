@@ -1,0 +1,31 @@
+---
+title: Reading the docs
+id: cli_docs
+summary: Print Conundrum's documentation for any topic or component in the terminal, the same docs a note shows for Keyword??.
+subject: CLI
+topic: Docs
+---
+
+# Reading the docs
+> The docs a note shows for `Logic??`, without opening a note.
+
+```bash
+cdrm docs Logic            # the full docs, like Logic?? in a note
+cdrm docs Logic --short    # the short docs, like Logic?
+cdrm docs Syntax           # topics work too
+cdrm docs Components       # every component, with a description
+cdrm docs Logic | less -R  # page long docs
+```
+
+`cdrm docs KEYWORD` prints the documentation that `KEYWORD??` shows inside a note, rendered for the terminal the same way as [`cdrm print`](/blog/by_path/docs/cli/print). The docs are printed on their own, not inside the documentation card a note puts them in.
+
+| Option | Effect |
+| :--- | :--- |
+| `--short` | The short docs (`KEYWORD?`) instead of the full docs. |
+| `--no-images` | Keep math as LaTeX text. See [Math images](/blog/by_path/docs/cli/terminal_images). |
+
+## Keywords
+
+A keyword is any documentation topic, such as `Docs`, `Syntax`, `Markdown`, `Components` or `Conundrum`, or any component name, such as `Logic`, `Plot`, `Card` or `Admonition`. Keywords are case sensitive, exactly as they're written in a note.
+
+An unknown keyword prints the list of every keyword that has docs. `cdrm docs Docs` is a good place to start.

@@ -14,7 +14,10 @@ import SwiftUI
 struct DashboardInsightView: View {
   @Query(sort: \NoteModel.utime, order: .reverse) private var notes: [NoteModel]
   @State private var insight: String?
-  @State private var failed = false
+  /// Why the last attempt failed, shown in place of the insight.
+  @State private var failure: String?
+  /// Bumped by Retry to run the task again.
+  @State private var attempt = 0
   @State private var model: AssistantModelKind?
 
   /// One insight per set of recent notes for the life of the app, so returning to the dashboard
@@ -46,8 +49,12 @@ struct DashboardInsightView: View {
         if let insight {
           Text(insight)
             .textSelection(.enabled)
-        } else if failed {
-          Text("Apple Intelligence couldn't summarize your notes right now.")
+        } else if let failure {
+          VStack(alignment: .leading, spacing: 8) {
+            Text(failure)
+            Button("Try again") { attempt += 1 }
+              .controlSize(.small)
+          }
         } else {
           HStack(spacing: 8) {
             ProgressView()
@@ -61,7 +68,7 @@ struct DashboardInsightView: View {
       .fixedSize(horizontal: false, vertical: true)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
-    .task(id: digest) {
+    .task(id: "\(attempt)\n\(digest)") {
       await generate(for: digest)
     }
   }
@@ -86,7 +93,7 @@ struct DashboardInsightView: View {
       return
     }
     insight = nil
-    failed = false
+    failure = nil
     do {
       let reply = try await AIFeatureRunner.respond(
         for: .dashboardInsight,
@@ -104,7 +111,7 @@ struct DashboardInsightView: View {
       model = reply.model
     } catch {
       if !Task.isCancelled {
-        failed = true
+        failure = AIFeatureRunner.describe(error, feature: .dashboardInsight)
       }
     }
   }

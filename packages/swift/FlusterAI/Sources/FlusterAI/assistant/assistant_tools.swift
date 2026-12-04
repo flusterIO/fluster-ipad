@@ -16,16 +16,18 @@ enum AssistantTools {
   /// Every tool, for a session on the given model.
   @MainActor
   static func all(context: AssistantToolContext, model: AssistantModelKind) -> [any Tool] {
-    let search: SpotlightSearchTool
-    switch model {
-      case .privateCloudCompute:
-        search = SpotlightSearchTool()
-      case .onDevice:
-        // The on-device model has a small context, so ask for compact results.
-        search = SpotlightSearchTool(configuration: .init(guide: .init(level: .focused(.items))))
-    }
-    return [
-      search,
+    var tools: [any Tool] = []
+    // The SDK only ships `SpotlightSearchTool` for Apple silicon, so Intel builds go without it.
+    #if arch(arm64)
+      switch model {
+        case .privateCloudCompute:
+          tools.append(SpotlightSearchTool())
+        case .onDevice:
+          // The on-device model has a small context, so ask for compact results.
+          tools.append(SpotlightSearchTool(configuration: .init(guide: .init(level: .focused(.items)))))
+      }
+    #endif
+    return tools + [
       CurrentNoteTool(context: context),
       ReadNoteTool(context: context),
       ListNotesTool(context: context),

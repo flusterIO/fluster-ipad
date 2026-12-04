@@ -44,9 +44,7 @@ export type ParsedElement =
 	| { tag: "Comment", content: ConundrumCommentResult }
 	| { tag: "Children", content: Children }
 	| { tag: "Javascript", content: ParsedJavascriptElement }
-	| { tag: "Logic", content: ConundrumLogicToken }
-	/** `<Logic>` blocks and `<Plot />`s, computed with Rhai. */
-	| { tag: "Computed", content: ComputedElement };
+	| { tag: "Logic", content: ConundrumLogicToken };
 
 /**
  * The representation of 'children', usually other markdown content. Unlike
@@ -1054,29 +1052,55 @@ export interface LocalVideoComponent {
 	sizable: SizablePropsGroup;
 }
 
-/** How a `<Logic>` block shows itself. */
+/** What a `<Logic>` block shows. */
 export enum LogicRenderMode {
 	/** The block's final value. The default. */
 	Last = "Last",
 	/** Everything printed, then the final value. */
 	All = "All",
-	/** The source, as a code block. */
+	/** The code, without running it. */
 	Code = "Code",
-	/** The source, then the final value. */
+	/** The code, then the final value. */
 	Both = "Both",
 }
 
-export interface LogicBlock {
-	/** The Rhai source, with common indentation removed. */
+/**
+ * ## Logic
+ * 
+ * Runs [Rhai](https://rhai.rs) code in a note and shows what it produced, like a notebook cell.
+ * Every `fn` defined in any `Logic` block is available to every other block and to `Plot`
+ * functions in the note (see [`LogicRuntime`]); variables stay local to their block.
+ * 
+ * The full user-facing documentation lives in `embedded/component_docs/logic-full.mdx` and is
+ * registered through [`logic_component_config`](super::logic_config::logic_component_config).
+ * 
+ * ### Properties
+ * 
+ * - `render` (optional): `"last"` (default), `"all"`, `"code"` or `"both"`. See
+ * [`LogicRenderMode`].
+ * - `inline` (optional): renders inside the surrounding text. Only `"last"` and `"code"`.
+ * 
+ * Its children are the Rhai code, taken as written rather than parsed as Conundrum (see
+ * [`EmbeddableComponentId::takes_raw_children`](crate::output::general::component_constants::component_ids::EmbeddableComponentId::takes_raw_children)).
+ * 
+ * ### Example
+ * 
+ * ```tsx
+ * <Logic render="both">
+ * fn square(x) { x * x }
+ * square(4)
+ * </Logic>
+ * ```
+ */
+export interface LogicComponent {
+	/** The Rhai code, with common indentation removed. */
 	code: string;
 	render: LogicRenderMode;
 	inline: boolean;
-	/** A problem with the block's properties, shown instead of the block. */
+	/** A problem with the properties, shown instead of the block. */
 	prop_error?: string;
-	/** DOM id for the code block, when the source is shown. */
+	/** DOM id for the code block, when the code is shown. */
 	code_id: string;
-	/** The block exactly as written. */
-	full_text: string;
 }
 
 export interface LogicLambda {
@@ -1415,6 +1439,8 @@ export enum EmbeddableComponentName {
 	Image = "Image",
 	Youtube = "Youtube",
 	LocalVideo = "Video",
+	Logic = "Logic",
+	Plot = "Plot",
 }
 
 export enum SupportedCodeBlockTheme {
@@ -1549,6 +1575,31 @@ export interface PlotSeries {
 	label?: string;
 }
 
+/**
+ * ## Plot
+ * 
+ * Line plots of functions written as arrow functions in its properties, run in the note's Rhai
+ * runtime, so they can call functions defined in any `Logic` block. Drawn as SVG for the web and
+ * with Braille characters in the terminal.
+ * 
+ * The full user-facing documentation lives in `embedded/component_docs/plot-full.mdx` and is
+ * registered through [`plot_component_config`](super::plot_config::plot_component_config).
+ * 
+ * ### Properties
+ * 
+ * - `fn`, `fn2` … `fn9`: y as a function of x, e.g. `fn={(x) => x ** 2}`, with legend labels
+ * `label`, `label2` … `label9`.
+ * - `xt` and `yt`: a parametric curve, over `tMin`..`tMax` (default 0..2π).
+ * - `xMin`/`xMax` (default -10..10), `yMin`/`yMax` (fit to the data by default).
+ * - `samples` (default 400, 2..5000), `title`, `xLabel`, `yLabel`, `height` (default 320),
+ * `grid` (default true).
+ * 
+ * ### Example
+ * 
+ * ```tsx
+ * <Plot fn={(x) => sin(x)} label="sin" fn2={(x) => cos(x)} label2="cos" xMin={-6.28} xMax={6.28} />
+ * ```
+ */
 export interface PlotComponent {
 	/** `fn`, `fn2` … `fn9`: y as a function of x. */
 	series: PlotSeries[];
@@ -1569,7 +1620,6 @@ export interface PlotComponent {
 	id: string;
 	/** A problem with the properties, shown instead of the plot. */
 	prop_error?: string;
-	full_text: string;
 }
 
 export enum QuoteMarkdownVariants {
@@ -1611,7 +1661,9 @@ export type ConundrumComponentType =
 	| { tag: "Image", content: Image }
 	| { tag: "Color", content: ColorComponent }
 	| { tag: "Youtube", content: YoutubeComponent }
-	| { tag: "LocalVideo", content: LocalVideoComponent };
+	| { tag: "LocalVideo", content: LocalVideoComponent }
+	| { tag: "Logic", content: LogicComponent }
+	| { tag: "Plot", content: PlotComponent };
 
 export interface ReactComponentSelfClosingResult {
 	full_text: string;
@@ -2000,10 +2052,6 @@ export enum CommonComponentPropertyKey {
 	ComponentMarkdownProps = "md",
 }
 
-export type ComputedElement = 
-	| { tag: "Logic", content: LogicBlock }
-	| { tag: "Plot", content: PlotComponent };
-
 export type ConundrumErrorVariant = 
 	| { tag: "NotImplemented", content?: undefined }
 	| { tag: "MultiThreadingError", content?: undefined }
@@ -2186,6 +2234,8 @@ export enum EmbeddableComponentId {
 	EqRef = "equation-reference",
 	Youtube = "youtube",
 	LocalVideo = "video",
+	Logic = "logic",
+	Plot = "plot",
 }
 
 /**
