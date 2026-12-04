@@ -1,4 +1,5 @@
 import { initializeConundrumWeb, attachConundrumWasm } from "@conundrum/ts";
+import { attachPlotlyLoader } from "./plotly_loader";
 import { replaceYoutubeEmbedsInApp } from "./youtube_embed_fallback";
 
 declare global {
@@ -10,5 +11,6 @@ declare global {
 export const initializeWebView = () => {
     initializeConundrumWeb();
     attachConundrumWasm();
+    attachPlotlyLoader();
     replaceYoutubeEmbedsInApp();
 }
