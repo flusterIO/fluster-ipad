@@ -1,0 +1,48 @@
+---
+title: Theming the blog
+id: blog_api_theming
+summary: Change the blog's colors, widths and subject colors with CSS variables and settings.
+subject: Blog API
+topic: Theming
+---
+
+# Theming the blog
+
+Import the stylesheet once:
+
+```ts
+import "@conundrum/ts/ui/blog.css";
+```
+
+It styles only elements with `cdrm-blog-` classes, and doesn't need Tailwind. Text uses your page's font.
+
+## Colors and sizes
+
+Set these variables on the blog, or on any element around it:
+
+| Variable | Used for | Default |
+| :--- | :--- | :--- |
+| `--cdrm-blog-bg` | The mobile menu's background | `--color-fd-background`, then the browser's background |
+| `--cdrm-blog-fg` | Text | `--color-fd-foreground` |
+| `--cdrm-blog-muted` | Summaries, counts and other secondary text | `--color-fd-muted-foreground` |
+| `--cdrm-blog-border` | Lines and outlines | `--color-fd-border` |
+| `--cdrm-blog-accent` | Keyboard focus and the search field's focus ring | `--color-fd-primary` |
+| `--cdrm-blog-sidebar-width` | The sidebar's width | `16.5rem` |
+| `--cdrm-blog-content-width` | The index's width | `62rem` |
+
+The defaults use fumadocs' variables when the page has them, so a fumadocs site needs no setup, and fall back to the browser's own colors otherwise.
+
+```css
+.cdrm-blog-shell {
+  --cdrm-blog-accent: #0ba5e9;
+  --cdrm-blog-sidebar-width: 18rem;
+}
+```
+
+## Subject colors
+
+Each subject has a color, shown as a small square beside its name in the sidebar, in its group's heading and in each post's details. Set them with `subject_colors` in [the blog configuration](/blog/by_path/docs/blog/configuration); subjects without one get a color from their name, which never changes.
+
+## Narrow screens
+
+Below 960px wide, the sidebar is replaced by a bar with your banner and a **Browse** menu holding the same navigation. The breakpoint is in the stylesheet rather than a variable, because CSS can't use variables in media queries.

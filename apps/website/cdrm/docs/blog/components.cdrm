@@ -1,0 +1,90 @@
+---
+title: Blog components
+id: blog_api_components
+summary: The model, the page shell, the sidebar, the index, and post navigation exported by @conundrum/ts.
+subject: Blog API
+topic: Components
+---
+
+# Blog components
+
+Everything is exported from `@conundrum/ts/ui/blog-ssr` (and `@conundrum/ts/ui/blog`). The components are server components: they use no hooks or effects, and render the same HTML everywhere.
+
+## createBlogModel
+
+```ts
+const model = createBlogModel(source, { baseUrl: "/blog", postUrl, config });
+```
+
+Builds everything the components show, once: the listed posts, the featured posts, the subjects with their colors, topics and posts, and the tags. Build it once per request, or once per build for a static site, and pass it to every component.
+
+| Argument | Meaning |
+| :--- | :--- |
+| `source` | The compiled output: an object with `files`, and optionally `blog`. |
+| `baseUrl` | The blog's URL. Default: `/blog`. |
+| `postUrl` | A function from a note's relative path to its URL. Default: `/blog/by_path/` plus the path without its extension. |
+| `config` | Settings that replace the output's `blog` settings, field by field. See [Configuration](/blog/by_path/docs/blog/configuration). |
+
+## Filters
+
+The index's subject, topic, tag and search come from the URL:
+
+| Parameter | Shows |
+| :--- | :--- |
+| `subject` | One subject's posts, with its topics as filters. |
+| `topic` | One topic's posts. |
+| `tag` | Posts with this tag. |
+| `q` | Search results. Every word has to appear in the title, summary, subject, topic, tags or text; matches in titles rank first. |
+
+- `blogFilterFromSearchParams(params)` reads a filter from Next.js's `searchParams` or a `URLSearchParams`.
+- `blogFilterUrl(baseUrl, filter)` builds the URL for a filter.
+- `filterBlogPosts(model, filter)` returns the matching posts, for building your own views.
+
+## BlogShell
+
+The page layout: the sidebar beside the content on screens 960px and wider, and a **Browse** menu above the content on narrower ones.
+
+| Prop | Meaning |
+| :--- | :--- |
+| `model` | From `createBlogModel`. |
+| `filter` | On the index: the current filter, so the sidebar marks the current subject or tag. |
+| `activePost` | On a post page: the post's relative path. Its subject opens in the sidebar to list its posts, with this one marked. |
+| `banner` | Shown at the top of the sidebar and the mobile bar, such as your logo linking home. |
+| `children` | The page's content. |
+
+## BlogSidebar
+
+The navigation on its own, if you want it in your own layout: search, **All posts**, every subject with its post count, and tags. It takes the same `model`, `filter`, `activePost` and `banner` props as the shell. If two copies share a page, give each a different `idPrefix`.
+
+## BlogIndex
+
+The index page. Without a filter it shows the title and description, the featured posts, then each subject's other posts. With a filter it shows a breadcrumb back to the blog, the matching posts, and the subject's topics when a topic has several posts.
+
+| Prop | Meaning |
+| :--- | :--- |
+| `model` | From `createBlogModel`. |
+| `filter` | What to show. Omit for the front page. |
+
+The pieces are exported too: `BlogLeadPost` for a large featured post, and `BlogPostEntry` for one post in a list.
+
+## BlogBreadcrumb and BlogPostNav
+
+For post pages: `BlogBreadcrumb` goes above the post, linking back to the blog and the post's subject; `BlogPostNav` goes below it, linking to the previous and next posts in the same subject. Both take `model` and the post's `relativePath`.
+
+```tsx
+<BlogShell model={blogModel} activePost={item.relative_path} banner={<Logo />}>
+    <BlogBreadcrumb model={blogModel} relativePath={item.relative_path} />
+    <article dangerouslySetInnerHTML={{ __html: item.html }} />
+    <BlogPostNav model={blogModel} relativePath={item.relative_path} />
+</BlogShell>
+```
+
+## Helpers
+
+| Export | Does |
+| :--- | :--- |
+| `summarizeBlogPost(file)` | A compiled note as a post, or `null` if it has no `title` and `summary`. |
+| `firstImage(html)` | The first image's `src` and `alt`, used as the cover. |
+| `htmlToPlainText(html)` | A note's visible text, without math markup. |
+| `readingMinutes(text)` | Minutes to read, at 230 words a minute. |
+| `subjectColorFromName(subject)` | The color a subject gets when none is configured. |

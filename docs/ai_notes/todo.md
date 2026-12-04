@@ -10,6 +10,8 @@ view and Mac tabs brainstorm (2026-12-03).
 
 **Priority Uno:** Integrate server scale AI. Even Siri's shit service would work if saving API keys would require running our own server, but this is incredibly important for features like note generation, summarization, research assistance and general study help. Users should be able to chat with an agent at any time, with the agent being aware of their currently focused note, their other notes, and other context from the application. It should be ran like a small, internal MCP server injecting the necessary tools into the model where needed. We might need to create an on-board vector store for this with either SQLiteVecKit or VecturaKit to save messages, tool definitions and other vectorized data... even a pointer back to the note in SwiftData, after that note has been vectorized.
 
+- Also, we're going to need to support audio transcription as some point. The user should be able to embed an audio player directly in their note that plays a recording, with the ability to link to specific timestamps using the existing link syntax.
+
 #### Mac tabs (2026-12-03), compiles, not yet tried in the app
 
 In-app tab strip (roadmap §4, first option). `AppState.mainView` / `editingNoteId` are the active
@@ -74,7 +76,7 @@ Apple's `SpotlightSearchTool` over our own Core Spotlight index does retrieval.
       container, not ~/Library/Application Support/conundrum.
 - [x] 2026-12-03 **Decided: bundle the `cdrm` CLI in the Mac app.** A sandboxed app can't run
       programs outside its bundle/container, so picking ~/.cargo/bin/cdrm never worked (removed).
-      `scripts/build/bundle_cdrm.sh` (run by build_for_mac*.sh) builds `cdrm` (arm64, release) into
+      `scripts/build/bundle_cdrm.sh` (run by build_for_mac\*.sh) builds `cdrm` (arm64, release) into
       apps/fluster_desktop/Helpers/cdrm (gitignored) and ad-hoc signs it with
       apps/fluster_desktop/cdrm.entitlements (app-sandbox + inherit). Xcode's "Embed Conundrum CLI"
       Copy Files phase puts it in Contents/MacOS with Code Sign On Copy (keeps the entitlements).

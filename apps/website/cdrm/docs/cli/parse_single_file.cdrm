@@ -1,0 +1,17 @@
+---
+title: Single files
+id: cli_parse_single_file
+summary: Compile one Conundrum note to an HTML file.
+subject: CLI
+topic: Single Files
+---
+
+# Single files
+
+```bash
+cdrm parse-single-file notes/relativity.cdrm out/relativity.html
+```
+
+Compiles one note to HTML and writes it to the output path, replacing any file already there. The note is compiled as trusted content with the default display settings. The HTML is a fragment meant for a page that loads Conundrum's styles, not a standalone page.
+
+To read a note in the terminal instead, use [`cdrm print`](/blog/by_path/docs/cli/print).

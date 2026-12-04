@@ -144,14 +144,8 @@ That means you retain the simplicity of Markdown while gaining the ability to em
 This is ordinary Markdown.
 
 <Chart data={results} />
-
 <Whiteboard />
-
-<Code language="rust">
-fn calculate(x: f64) -> f64 {
-    x.powi(2)
-}
-</Code>
+<Code language="rust">fn calculate(x: f64) -> f64 {x.powi(2)}</Code>
 ```
 
 The result is a document format that remains readable as text while being capable of representing substantially more complex applications.

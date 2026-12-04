@@ -10,6 +10,9 @@ import { JsonLd } from "#/core/seo/json_ld";
 import { absoluteUrl, buildMetadata, paper, seo } from "#/core/seo/site";
 import { blogEntries, findBlogEntry } from "#/core/seo/blog_entries";
 import { breadcrumbJsonLd } from "#/core/seo/structured_data";
+import { BlogBreadcrumb, BlogPostNav, BlogShell } from "@conundrum/ts/ui/blog-ssr";
+import { blogModel } from "#/features/blog/blog_model";
+import { SidebarBanner } from "#/features/blog/banner";
 
 interface ByPagePageProps {
     params: Promise<{ slug?: string[] }>;
@@ -46,7 +49,8 @@ const ByPagePage = async (props: ByPagePageProps): Promise<ReactNode> => {
     }
     const entry = findBlogEntry(p.slug);
     return (
-        <div className="@container/mdx @container/cdrm mdx w-full overflow-x-hidden overflow-y-auto! max-h-screen min-h-screen px-6">
+        <BlogShell model={blogModel} activePost={item.relative_path} banner={<SidebarBanner />}>
+        <div className="@container/mdx @container/cdrm mdx w-full overflow-x-hidden px-6">
             {entry && (
                 <JsonLd
                     data={[
@@ -74,10 +78,17 @@ const ByPagePage = async (props: ByPagePageProps): Promise<ReactNode> => {
                 />
             )}
             <ConundrumLoader />
+            <div className="mx-auto max-w-[min(1080px,90vw)] pt-10">
+                <BlogBreadcrumb model={blogModel} relativePath={item.relative_path} />
+            </div>
             <ClientConundrumPage
                 item={item as unknown as AnyBuilderOutput["files"][number]}
             />
+            <div className="mx-auto max-w-[min(1080px,90vw)] pb-16">
+                <BlogPostNav model={blogModel} relativePath={item.relative_path} />
+            </div>
         </div>
+        </BlogShell>
     );
 };
 

@@ -33,10 +33,11 @@ if [ "$force" = 1 ] || { [ ! -x "$helpers/cdrm" ] && [ ! -x "$built" ]; }; then
   cd "$CONUNDRUM_MONOREPO_ROOT"
   # Match the app's deployment target so the linker doesn't warn about newer objects.
   export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-27.0}"
+  # No `tui` feature: the app only runs `cdrm run-server`.
   if [ "$profile" = "release" ]; then
-    cargo build --release -p conundrum_cli --bin cdrm --target "$target"
+    cargo build --release -p conundrum_cli --bin cdrm --no-default-features --target "$target"
   else
-    cargo build -p conundrum_cli --bin cdrm --target "$target"
+    cargo build -p conundrum_cli --bin cdrm --no-default-features --target "$target"
   fi
 fi
 

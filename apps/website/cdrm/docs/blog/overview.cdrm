@@ -1,0 +1,77 @@
+---
+title: The blog API
+id: blog_api_overview
+summary: Turn a directory of Conundrum notes into a blog with a sidebar, featured posts, subjects and search, using @conundrum/ts.
+subject: Blog API
+topic: Overview
+---
+
+# The blog API
+> A blog from a folder of notes: compiled by cdrm, rendered by `@conundrum/ts`.
+
+The blog on this site is built from the notes in `apps/website/cdrm`. Any project can do the same:
+
+1. **`cdrm`** compiles the notes, and copies the project's `blog` settings into its output. See [Configuration](/blog/by_path/docs/blog/configuration).
+2. **`@conundrum/ts/ui/blog-ssr`** turns that output into pages: a sidebar, an index with featured posts, subject and topic pages, search, and links between posts. See [Components](/blog/by_path/docs/blog/components).
+3. **`@conundrum/ts/ui/blog.css`** styles them. It doesn't need Tailwind, and follows a fumadocs theme by default. See [Theming](/blog/by_path/docs/blog/theming).
+
+## What's a post
+
+A note is a post when its front matter has a `title` and a `summary`. Everything else about it is optional:
+
+```markdown
+---
+title: On the gravitational nature of time
+summary: What if the Lorentz factor is just the slope of an extra dimension of space?
+subject: Physics
+topic: Relativity
+---
+```
+
+| Front matter | Used for |
+| :--- | :--- |
+| `title` | The post's title everywhere it's listed. |
+| `summary` | The line under the title in lists, and the featured post's description. |
+| `subject` | The sidebar's sections, the index's groups, and each post's colored marker. Posts without one are listed under "Other". |
+| `topic` | A finer grouping inside a subject. Subject pages show topic filters when a topic has several posts. |
+
+Each post's **cover** is the first image in it, and its **reading time** comes from its text, so there's nothing else to fill in.
+
+## Quick start with Next.js
+
+Compile the notes (see [Projects](/blog/by_path/docs/cli/projects)), then build the model once and render it in your pages:
+
+```tsx
+// features/blog/blog_model.ts
+import { createBlogModel, type BlogSource } from "@conundrum/ts/ui/blog-ssr";
+import data from "./cdrm.json";
+
+export const blogModel = createBlogModel(data as unknown as BlogSource, { baseUrl: "/blog" });
+```
+
+```tsx
+// app/blog/page.tsx
+import { BlogIndex, BlogShell, blogFilterFromSearchParams } from "@conundrum/ts/ui/blog-ssr";
+import "@conundrum/ts/ui/blog.css";
+import { blogModel } from "#/features/blog/blog_model";
+
+export default async function BlogPage({ searchParams }) {
+    const filter = blogFilterFromSearchParams(await searchParams);
+    return (
+        <BlogShell model={blogModel} filter={filter} banner={<Logo />}>
+            <BlogIndex model={blogModel} filter={filter} />
+        </BlogShell>
+    );
+}
+```
+
+Post pages use the same shell, marking the post being read. See [Components](/blog/by_path/docs/blog/components) for the full page.
+
+## No layout shift
+
+Everything renders on the server, and nothing changes once the page is in the browser:
+
+- **No JavaScript.** Search is a normal form and every filter is a link, so there's no state to restore after hydration.
+- **The sidebar is always in the HTML.** Wide screens show it beside the content; narrow screens hide it and show a **Browse** menu above the content instead. CSS picks one, so the page never swaps layouts after loading.
+- **Covers have fixed shapes.** Each cover sits in a frame with a set aspect ratio, so images loading in don't push text down.
+- **The page scrolls normally.** The sidebar stays in place with `position: sticky`, with no scroll locking.

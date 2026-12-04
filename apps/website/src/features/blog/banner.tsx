@@ -59,8 +59,8 @@ const FlusterLogoSvg = (props: HTMLProps<SVGSVGElement>): ReactNode => {
 
 export const SidebarBanner = (): ReactNode => {
     return (
-        <a href="/">
-            <FlusterLogoSvg className="h-6 w-auto px-4" />
+        <a href="/" aria-label="Fluster home" className="inline-block">
+            <FlusterLogoSvg className="h-6 w-auto" aria-hidden="true" />
         </a>
     );
 };

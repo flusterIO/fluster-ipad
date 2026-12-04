@@ -1,11 +1,8 @@
 import React, { type ReactNode } from "react";
-import { type BlogSearchParams } from "@conundrum/ts/ui/blog";
-import { blogSearchParamsToQuery } from "@conundrum/ts/ui/blog-ssr";
-import { getNextJsPages } from "@conundrum/ts/providers/next";
-import data from "../../features/cdrm/cdrm.json";
-import { ConundrumContentList } from "#/features/blog/content_list/content_list";
+import { BlogIndex, BlogShell, blogFilterFromSearchParams } from "@conundrum/ts/ui/blog-ssr";
 import { buildMetadata } from "#/core/seo/site";
-import { type AnyBuilderOutput } from "../../../../../packages/rust/conundrum_ts/dist/src/types/general";
+import { blogModel } from "#/features/blog/blog_model";
+import { SidebarBanner } from "#/features/blog/banner";
 
 export const metadata = buildMetadata({
     title: "Fluster & Conundrum Blog",
@@ -15,30 +12,15 @@ export const metadata = buildMetadata({
 });
 
 interface BlogHomePageProps {
-    searchParams: Promise<BlogSearchParams | undefined>;
-    params: Promise<{ slug: string[] }>;
+    searchParams: Promise<Record<string, string | string[] | undefined> | undefined>;
 }
 
-const BlogHomePage = async ({
-    searchParams,
-    params,
-}: BlogHomePageProps): Promise<ReactNode> => {
-    const sp = await searchParams;
-    const p = await params;
-    const query = blogSearchParamsToQuery(sp ?? {}, p.slug);
-    const res = getNextJsPages(query, data as unknown as AnyBuilderOutput);
+const BlogHomePage = async ({ searchParams }: BlogHomePageProps): Promise<ReactNode> => {
+    const filter = blogFilterFromSearchParams(await searchParams);
     return (
-        <div className="min-h-screen max-h-screen h-screen overflow-y-auto overflow-x-hidden gap-y-4 flex flex-col justify-start items-center py-8">
-            <ConundrumContentList
-                items={
-                    res.results
-                        ? Array.isArray(res.results)
-                            ? res.results
-                            : [res.results]
-                        : []
-                }
-            />
-        </div>
+        <BlogShell model={blogModel} filter={filter} banner={<SidebarBanner />}>
+            <BlogIndex model={blogModel} filter={filter} />
+        </BlogShell>
     );
 };
 

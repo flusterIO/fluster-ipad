@@ -26,5 +26,49 @@
   },
   "ignore": {
     "respect_gitignore": true
+  },
+  "blog": {
+    "title": "Blog",
+    "description": "Guides, release notes and research from Fluster and Conundrum, including the physics behind the relativity visualizer.",
+    "featured": [
+      "on_the_gravitational_nature_of_time.cdrm",
+      "blog_posts/physics/lorentz_slope_visualizer.cdrm",
+      "blog_posts/fluster/initial_launch.cdrm"
+    ],
+    "featured_tags": [],
+    "subject_order": [
+      "Physics",
+      "Blog Posts",
+      "Conundrum",
+      "CLI",
+      "Blog API"
+    ],
+    "subject_colors": [
+      {
+        "subject": "Physics",
+        "color": "#a78bfa"
+      },
+      {
+        "subject": "Blog Posts",
+        "color": "#38bdf8"
+      },
+      {
+        "subject": "Conundrum",
+        "color": "#fbbf24"
+      },
+      {
+        "subject": "CLI",
+        "color": "#34d399"
+      },
+      {
+        "subject": "Blog API",
+        "color": "#f472b6"
+      }
+    ],
+    "hidden_subjects": [],
+    "posts_per_subject": 5,
+    "hidden_paths": [
+      "legal/"
+    ]
   }
 }

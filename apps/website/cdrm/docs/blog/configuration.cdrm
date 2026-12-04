@@ -1,0 +1,65 @@
+---
+title: Blog configuration
+id: blog_api_configuration
+summary: The blog section of cdrm_config, for featured posts, subject order and colors, hidden notes and more.
+subject: Blog API
+topic: Configuration
+---
+
+# Blog configuration
+
+The blog's settings live in the `blog` section of your project's `cdrm_config` file. `cdrm compile-project` and `cdrm watch-directory` copy them into the output, where the blog components read them. Every setting is optional.
+
+```json
+{
+  "name": "Fluster",
+  "desc": "Modern academic note taking",
+  "blog": {
+    "title": "Blog",
+    "description": "Guides, release notes and research from Fluster and Conundrum.",
+    "featured": [
+      "on_the_gravitational_nature_of_time.cdrm",
+      "blog_posts/physics/lorentz_slope_visualizer.cdrm"
+    ],
+    "featured_tags": [],
+    "subject_order": ["Physics", "Blog Posts", "Conundrum", "CLI"],
+    "subject_colors": [
+      { "subject": "Physics", "color": "#a78bfa" },
+      { "subject": "CLI", "color": "#34d399" }
+    ],
+    "hidden_subjects": [],
+    "hidden_paths": ["legal/"],
+    "posts_per_subject": 5
+  }
+}
+```
+
+| Setting | Default | Effect |
+| :--- | :--- | :--- |
+| `title` | The project's `name` | The index's heading, and the first link in breadcrumbs. |
+| `description` | The project's `desc` | The line under the index's heading. |
+| `featured` | None | Posts to feature at the top of the index, by path relative to the notes directory. The first is the lead, shown large with its cover; the rest sit in a row under it. Featured posts aren't repeated in the lists below. |
+| `featured_tags` | None | Tags listed first in the sidebar, in this order. Other tags follow, most used first. |
+| `subject_order` | Order of first appearance | Subjects listed first, in this order, in the sidebar and on the index. |
+| `subject_colors` | A color from each subject's name | Each subject's marker color, as any CSS color. |
+| `hidden_subjects` | None | Subjects left out of the blog's lists. |
+| `hidden_paths` | None | Path prefixes left out of the blog's lists, such as `legal/`. |
+| `posts_per_subject` | `5` | How many posts each subject shows on the index, with a link to the rest. |
+
+Hidden notes are still compiled and published at their URLs; they're only left out of the sidebar, the index and search.
+
+<Hint label="Why subject_colors is a list">
+Config files can change the case of map keys, which would break names like `Physics`. A list of `subject` and `color` pairs keeps names exactly as written.
+</Hint>
+
+## Overriding settings in code
+
+`createBlogModel` takes a `config` option whose fields replace the output's, which is handy for previews or for output written before the `blog` section existed:
+
+```ts
+createBlogModel(data, { config: { featured: ["drafts/launch.cdrm"] } });
+```
+
+## After changing settings
+
+Settings reach the website through the compiled output, so compile again after changing them: `cdrm compile-project`, or keep `cdrm watch-directory` running.
