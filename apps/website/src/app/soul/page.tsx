@@ -1,5 +1,5 @@
 import React, { type ReactNode } from "react";
-import { files } from "../../features/cdrm/cdrm.json";
+import { getCdrmFile } from "#/features/cdrm/cdrm_data";
 import { ClientConundrumPage } from "../blog/by_path/[[...slug]]/client_cdrm";
 import { type BlogFileSummary } from "../../../../../packages/rust/conundrum_ts/dist/src/code_gen";
 import Footer from "#/features/footer";
@@ -14,9 +14,7 @@ export const metadata = buildMetadata({
 
 
 const SoulOfConundrumPage = (): ReactNode => {
-    const page = files.find((f) => {
-        return f.relative_path === "legal/soul.md";
-    });
+    const page = getCdrmFile("legal/soul.md");
     return (
         <div className="w-full h-fit min-h-screen">
             <ClientConundrumPage item={page as BlogFileSummary} />

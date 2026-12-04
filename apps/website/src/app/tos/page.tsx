@@ -1,5 +1,5 @@
 import React, { type ReactNode } from "react";
-import { files } from "../../features/cdrm/cdrm.json";
+import { getCdrmFile } from "#/features/cdrm/cdrm_data";
 import { buttonVariants } from "../../core/shad/ui/button";
 import Link from "next/link";
 import { buildMetadata } from "#/core/seo/site";
@@ -12,9 +12,7 @@ export const metadata = buildMetadata({
 
 
 const TermsOfServicePage = (): ReactNode => {
-    const tos = files.find(
-        (f) => f.relative_path === "legal/terms_of_service.cdrm",
-    );
+    const tos = getCdrmFile("legal/terms_of_service.cdrm");
     return (
         <div className="w-full h-fit min-h-screen flex flex-col justify-center items-center">
             <div

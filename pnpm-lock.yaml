@@ -179,7 +179,7 @@ importers:
         version: 0.2.4(@content-collections/core@0.9.1(@typescript/typescript6@6.0.2))(next@16.0.7(@babel/core@7.29.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(sass@1.89.0))
       '@conundrum/ts':
         specifier: latest
-        version: 0.0.3(@emotion/is-prop-valid@1.4.0)(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(redux@5.0.1)
+        version: 0.0.7(@emotion/is-prop-valid@1.4.0)(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(redux@5.0.1)
       '@conundrum/wasm':
         specifier: latest
         version: 0.0.1
@@ -2457,8 +2457,9 @@ packages:
       '@content-collections/core': 0.x
       next: ^12 || ^13 || ^14 || ^15
 
-  '@conundrum/ts@0.0.3':
-    resolution: {integrity: sha512-FhJvtDEOOA/6WB7dpbFTRqYTZuWutwZI5y1MzRXjrRnocmUYB2vzc27FytDVFTK6GSjl1bFzt84bdUnADzeXkw==}
+  '@conundrum/ts@0.0.7':
+    resolution: {integrity: sha512-kabsGbo64cW7rUIJeMMjScC2KoBUdfEXq3WAB0lRigo8+73tuimELWL2rRrLoTijhOel3bZXWy9nAV2MW6ciaw==}
+    engines: {node: '>=22.13'}
     peerDependencies:
       react: 19.2.0
       react-dom: 19.2.0
@@ -2466,8 +2467,8 @@ packages:
   '@conundrum/wasm@0.0.1':
     resolution: {integrity: sha512-sNckXJsJNCBcp5gujaSZv5gky+l3L3CcwclZqD5AEe1qybPDwega63LY29G6+qnJmgETEmRF1vt2tTEy/puHmw==}
 
-  '@conundrum/wasm@0.0.3':
-    resolution: {integrity: sha512-7+H5ORdFASTZ9hRM1mckdcQofRBzkyVBGa0t62PV8EF60KRS5p0kot9Gf2irMoQ52Iw/D1ih4ak8eb4ZUahKwg==}
+  '@conundrum/wasm@0.0.7':
+    resolution: {integrity: sha512-FKZMyrbSRuC4T5hTCV4+uZqU58m1KPfZfEOOqAo25otFWEpvIpjGD7aeQ1+c9UeoPopKzF/YJiw0lDWvYo2fXA==}
 
   '@conundrum/web-assets@0.0.1':
     resolution: {integrity: sha512-y2LEFMYx1gVmr6kenS+stLZHv5Jn+mk+DaiaEhshV7pw6xFdGVYIugjcKpqXHLmwsJkMr1bRVBMQuV7Y9OXxqw==}
@@ -15282,9 +15283,9 @@ snapshots:
       '@content-collections/integrations': 0.2.1(@content-collections/core@0.9.1(@typescript/typescript6@6.0.2))
       next: 16.0.7(@babel/core@7.29.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(sass@1.89.0)
 
-  '@conundrum/ts@0.0.3(@emotion/is-prop-valid@1.4.0)(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(redux@5.0.1)':
+  '@conundrum/ts@0.0.7(@emotion/is-prop-valid@1.4.0)(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(redux@5.0.1)':
     dependencies:
-      '@conundrum/wasm': 0.0.3
+      '@conundrum/wasm': 0.0.7
       '@reduxjs/toolkit': 2.8.2(react-redux@9.2.0(@types/react@19.2.2)(react@19.2.0)(redux@5.0.1))(react@19.2.0)
       '@tanstack/react-table': 8.21.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       consola: 3.4.2
@@ -15308,7 +15309,7 @@ snapshots:
     dependencies:
       ghostty-web: 0.4.0
 
-  '@conundrum/wasm@0.0.3':
+  '@conundrum/wasm@0.0.7':
     dependencies:
       ghostty-web: 0.4.0
 

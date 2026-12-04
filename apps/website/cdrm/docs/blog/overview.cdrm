@@ -11,9 +11,10 @@ topic: Overview
 
 The blog on this site is built from the notes in `apps/website/cdrm`. Any project can do the same:
 
-1. **`cdrm`** compiles the notes, and copies the project's `blog` settings into its output. See [Configuration](/blog/by_path/docs/blog/configuration).
-2. **`@conundrum/ts/ui/blog-ssr`** turns that output into pages: a sidebar, an index with featured posts, subject and topic pages, search, and links between posts. See [Components](/blog/by_path/docs/blog/components).
-3. **`@conundrum/ts/ui/blog.css`** styles them. It doesn't need Tailwind, and follows a fumadocs theme by default. See [Theming](/blog/by_path/docs/blog/theming).
+1. **`cdrm`** compiles the notes into a SQLite database (or a JSON file), along with the project's `blog` settings. See [Configuration](/blog/by_path/docs/blog/configuration).
+2. **`@conundrum/ts/server`** reads that output on the server, and answers search requests. See [Storage and search](/blog/by_path/docs/blog/search).
+3. **`@conundrum/ts/ui/blog-ssr`** turns that output into pages: a sidebar, an index with featured posts, subject and topic pages, search, and links between posts. See [Components](/blog/by_path/docs/blog/components).
+4. **`@conundrum/ts/ui/blog.css`** styles them. It doesn't need Tailwind, and follows a fumadocs theme by default. See [Theming](/blog/by_path/docs/blog/theming).
 
 ## What's a post
 
@@ -43,10 +44,12 @@ Compile the notes (see [Projects](/blog/by_path/docs/cli/projects)), then build 
 
 ```tsx
 // features/blog/blog_model.ts
-import { createBlogModel, type BlogSource } from "@conundrum/ts/ui/blog-ssr";
-import data from "./cdrm.json";
+import path from "node:path";
+import { createBlogModel } from "@conundrum/ts/ui/blog-ssr";
+import { loadConundrumOutput } from "@conundrum/ts/server";
 
-export const blogModel = createBlogModel(data as unknown as BlogSource, { baseUrl: "/blog" });
+const output = loadConundrumOutput(path.join(process.cwd(), "cdrm.db"));
+export const blogModel = createBlogModel(output, { baseUrl: "/blog" });
 ```
 
 ```tsx

@@ -46,7 +46,7 @@ cdrm compile-project apps/website
   "source": {
     "input": "./cdrm",
     "output": {
-      "path": "./src/features/cdrm/cdrm.json",
+      "path": "./src/features/cdrm/cdrm.db",
       "format": "html"
     }
   },
@@ -62,7 +62,7 @@ cdrm compile-project apps/website
 | `build_target` | The kind of site the output is for. `next` (Next.js) is the only one so far. |
 | `opts` | How every note is compiled: the same options as the Conundrum library's `ParseConundrumOptions`. `ui_params` sets dark mode, font scale and code theme; `target` is the output format. |
 | `source.input` | The directory of notes, relative to the config. |
-| `source.output.path` | Where the output goes. For `next`, a JSON file; if it's a directory, `cdrm_output.json` is written inside it. |
+| `source.output.path` | Where the output goes: a SQLite database, or a JSON file with `blog.storage = "json"`. If it's a directory, `cdrm_output.db` (or `.json`) is written inside it. See [Storage and search](/blog/by_path/docs/blog/search). |
 | `ignore.respect_gitignore` | Skip files your `.gitignore` excludes. |
 | `blog` | How the notes are presented as a blog: featured posts, subject order and colors, hidden notes. See [Blog configuration](/blog/by_path/docs/blog/configuration). |
 

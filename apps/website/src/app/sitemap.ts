@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl, paper } from "#/core/seo/site";
-import { blogEntries } from "#/core/seo/blog_entries";
+import { getBlogEntries } from "#/core/seo/blog_entries";
 
 const staticRoutes: {
     path: string;
@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
             changeFrequency: r.changeFrequency,
             priority: r.priority,
         })),
-        ...blogEntries.map((e) => ({
+        ...getBlogEntries().map((e) => ({
             url: absoluteUrl(e.path),
             lastModified,
             changeFrequency: "monthly" as const,

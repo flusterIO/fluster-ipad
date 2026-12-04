@@ -1,0 +1,119 @@
+---
+title: Storage and search
+id: blog_api_search
+summary: Where cdrm stores the compiled notes, how to read them on the server, and the search endpoint for Next.js.
+subject: Blog API
+topic: Search
+---
+
+# Storage and search
+
+
+$$
+e=mc^2
+$$
+
+`cdrm compile-project` and `cdrm watch-directory` write every compiled note to the file at `source.output.path`. The `blog.storage` setting picks the format:
+
+| `storage` | Writes | Good for |
+| :--- | :--- | :--- |
+| `"sqlite"` (default) | One SQLite database, with a full-text search index | Most sites. Pages read only what they need, and search runs in the database. |
+| `"json"` | One JSON file with every note | Small sites that import the output directly, or tools that want plain JSON. |
+
+```json
+{
+  "source": { "output": { "path": "./src/features/cdrm/cdrm.db" } },
+  "blog": { "storage": "sqlite" }
+}
+```
+
+If `path` is a directory, `cdrm` writes `cdrm_output.db` (or `cdrm_output.json`) inside it. The database is replaced in one step once it's complete, so a running site never reads a half-written file. The same notes always produce the same file, so it's safe to commit.
+
+## Reading the output
+
+`@conundrum/ts/server` reads either format, telling them apart by the file's contents. It runs on the server only, using Node's built-in SQLite (Node 22.13 or later), so there's nothing extra to install.
+
+```ts
+import path from "node:path";
+import { loadConundrumOutput } from "@conundrum/ts/server";
+
+const output = loadConundrumOutput(path.join(process.cwd(), "src/features/cdrm/cdrm.db"));
+const soul = output.files.find((f) => f.relative_path === "legal/soul.md");
+```
+
+The result has the same shape as the JSON output, so it goes straight into `createBlogModel`. It's cached, and read again only when `cdrm` replaces the file.
+
+| Function | Returns |
+| :--- | :--- |
+| `loadConundrumOutput(path)` | Every note and the `blog` settings. |
+| `openConundrumDatabase(path)` | A read-only connection, reused until the file changes. |
+| `getConundrumNote(db, relativePath)` | One note, or `null`. |
+| `listConundrumNotes(db)` | Every note, sorted by path. |
+| `readBlogConfig(db)` | The `blog` settings. |
+| `searchConundrum(db, options)` | Search results, as below. |
+
+## The search endpoint
+
+`createSearchRoute` makes a Next.js route handler:
+
+```ts
+// app/api/blog/search/route.ts
+import path from "node:path";
+import { createSearchRoute } from "@conundrum/ts/server";
+
+export const runtime = "nodejs";
+export const { GET } = createSearchRoute({
+    database: path.join(process.cwd(), "src/features/cdrm/cdrm.db"),
+});
+```
+
+Next.js only deploys files your code imports, so list the database in `next.config.ts`:
+
+```ts
+outputFileTracingIncludes: { "/**": ["./src/features/cdrm/cdrm.db"] },
+```
+
+### Requests
+
+`GET /api/blog/search?q=lorentz slope&subject=Physics&limit=10`
+
+| Parameter | Effect |
+| :--- | :--- |
+| `q` | The search. Every word has to match the start of a word in the post, so results appear while typing. |
+| `subject`, `topic`, `tag` | Only posts with this subject, topic or tag. |
+| `limit` | Results per page. Default `10`, at most `50`. |
+| `offset` | Results to skip, for paging. |
+
+Only posts the blog lists are searched: those with a `title` and `summary`, outside `hidden_paths` and `hidden_subjects`. Matches in the title rank highest, then the summary, tags, subject and topic, then the text.
+
+### Responses
+
+```json
+{
+  "query": "lorentz slope",
+  "total": 1,
+  "results": [
+    {
+      "relativePath": "blog_posts/physics/lorentz_slope_visualizer.cdrm",
+      "url": "/blog/by_path/blog_posts/physics/lorentz_slope_visualizer",
+      "title": "The Lorentz slope visualizer",
+      "summary": "…",
+      "subject": "Physics",
+      "topic": "Relativity",
+      "tags": [],
+      "snippet": "…the Lorentz factor as the slope of…",
+      "snippetHtml": "…the <mark>Lorentz</mark> factor as the <mark>slope</mark> of…"
+    }
+  ]
+}
+```
+
+`snippetHtml` is escaped, with only the `<mark>` tags added, so it's safe to render. Responses can be cached by a CDN for an hour, since the database only changes on deploy.
+
+| Option | Default | Effect |
+| :--- | :--- | :--- |
+| `database` | Required | The database's path, or a function returning an open database (`better-sqlite3` works too). |
+| `postUrl` | `/blog/by_path/<path>` | Each result's URL. |
+| `defaultLimit` | `10` | Results when `limit` isn't given. |
+| `maxLimit` | `50` | The largest `limit` allowed. |
+| `cacheControl` | An hour at the CDN | The response's `Cache-Control` header. |

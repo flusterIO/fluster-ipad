@@ -1,6 +1,5 @@
 import React, { type ReactNode } from "react";
 import { slugToFilePath } from "@conundrum/ts/pathUtils";
-import data from "../../../../features/cdrm/cdrm.json";
 import { notFound } from "next/navigation";
 import { ClientConundrumPage } from "./client_cdrm";
 import { type AnyBuilderOutput } from "../../../../../../../packages/rust/conundrum_ts/dist/src/types/general";
@@ -8,10 +7,11 @@ import { ConundrumLoader } from "#/features/cdrm/cdrm_loader";
 import type { Metadata } from "next";
 import { JsonLd } from "#/core/seo/json_ld";
 import { absoluteUrl, buildMetadata, paper, seo } from "#/core/seo/site";
-import { blogEntries, findBlogEntry } from "#/core/seo/blog_entries";
+import { findBlogEntry, getBlogEntries } from "#/core/seo/blog_entries";
 import { breadcrumbJsonLd } from "#/core/seo/structured_data";
 import { BlogBreadcrumb, BlogPostNav, BlogShell } from "@conundrum/ts/ui/blog-ssr";
-import { blogModel } from "#/features/blog/blog_model";
+import { getBlogModel } from "#/features/blog/blog_model";
+import { getCdrmFile } from "#/features/cdrm/cdrm_data";
 import { SidebarBanner } from "#/features/blog/banner";
 
 interface ByPagePageProps {
@@ -21,7 +21,7 @@ interface ByPagePageProps {
 export const dynamicParams = false;
 
 export const generateStaticParams = (): { slug: string[] }[] =>
-    blogEntries.map((e) => ({ slug: e.slug }));
+    getBlogEntries().map((e) => ({ slug: e.slug }));
 
 export const generateMetadata = async (
     props: ByPagePageProps,
@@ -41,13 +41,12 @@ export const generateMetadata = async (
 
 const ByPagePage = async (props: ByPagePageProps): Promise<ReactNode> => {
     const p = await props.params;
-    const item = data.files.find(
-        (f) => f.relative_path === slugToFilePath(p.slug ?? []),
-    );
+    const item = getCdrmFile(slugToFilePath(p.slug ?? []));
     if (!item) {
         return notFound();
     }
     const entry = findBlogEntry(p.slug);
+    const blogModel = getBlogModel();
     return (
         <BlogShell model={blogModel} activePost={item.relative_path} banner={<SidebarBanner />}>
         <div className="@container/mdx @container/cdrm mdx w-full overflow-x-hidden px-6">

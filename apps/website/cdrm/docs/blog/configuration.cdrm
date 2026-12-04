@@ -15,6 +15,7 @@ The blog's settings live in the `blog` section of your project's `cdrm_config` f
   "name": "Fluster",
   "desc": "Modern academic note taking",
   "blog": {
+    "storage": "sqlite",
     "title": "Blog",
     "description": "Guides, release notes and research from Fluster and Conundrum.",
     "featured": [
@@ -36,6 +37,7 @@ The blog's settings live in the `blog` section of your project's `cdrm_config` f
 
 | Setting | Default | Effect |
 | :--- | :--- | :--- |
+| `storage` | `"sqlite"` | How the compiled notes are stored: `"sqlite"` for a database with a search index, or `"json"` for one JSON file. See [Storage and search](/blog/by_path/docs/blog/search). |
 | `title` | The project's `name` | The index's heading, and the first link in breadcrumbs. |
 | `description` | The project's `desc` | The line under the index's heading. |
 | `featured` | None | Posts to feature at the top of the index, by path relative to the notes directory. The first is the lead, shown large with its cover; the rest sit in a row under it. Featured posts aren't repeated in the lists below. |

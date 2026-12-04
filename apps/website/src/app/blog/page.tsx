@@ -1,7 +1,7 @@
 import React, { type ReactNode } from "react";
 import { BlogIndex, BlogShell, blogFilterFromSearchParams } from "@conundrum/ts/ui/blog-ssr";
 import { buildMetadata } from "#/core/seo/site";
-import { blogModel } from "#/features/blog/blog_model";
+import { getBlogModel } from "#/features/blog/blog_model";
 import { SidebarBanner } from "#/features/blog/banner";
 
 export const metadata = buildMetadata({
@@ -17,6 +17,7 @@ interface BlogHomePageProps {
 
 const BlogHomePage = async ({ searchParams }: BlogHomePageProps): Promise<ReactNode> => {
     const filter = blogFilterFromSearchParams(await searchParams);
+    const blogModel = getBlogModel();
     return (
         <BlogShell model={blogModel} filter={filter} banner={<SidebarBanner />}>
             <BlogIndex model={blogModel} filter={filter} />

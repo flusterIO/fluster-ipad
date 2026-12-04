@@ -1,5 +1,5 @@
 import React, { type ReactNode } from "react";
-import { files } from "../../features/cdrm/cdrm.json";
+import { getCdrmFile } from "#/features/cdrm/cdrm_data";
 import { ClientConundrumPage } from "../blog/by_path/[[...slug]]/client_cdrm";
 import { type AnyBuilderOutput } from "../../../../../packages/rust/conundrum_ts/dist/src/types/general";
 import Footer from "#/features/footer";
@@ -13,10 +13,7 @@ export const metadata = buildMetadata({
 
 
 const LicensePage = (): ReactNode => {
-    const item = files.find((f) => {
-        console.log("f: ", f);
-        return f.relative_path === "legal/wct_license.md";
-    });
+    const item = getCdrmFile("legal/wct_license.md");
     return (
         <div className="w-full h-fit min-h-screen">
             <ClientConundrumPage

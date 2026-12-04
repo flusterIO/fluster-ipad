@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
         ignoreBuildErrors: true,
     },
     serverExternalPackages: ["@fluster/webview_utils"],
+    // The compiled notes are read at runtime (the blog index and the search endpoint), so the
+    // database ships with the server functions.
+    outputFileTracingIncludes: {
+        "/**": ["./src/features/cdrm/cdrm.db"],
+    },
     reactStrictMode: true,
     reactCompiler: false,
     images: {

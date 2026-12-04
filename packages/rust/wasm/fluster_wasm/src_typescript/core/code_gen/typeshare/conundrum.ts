@@ -38,7 +38,9 @@ export type ParsedElement =
 	| { tag: "Comment", content: ConundrumCommentResult }
 	| { tag: "Children", content: Children }
 	| { tag: "Javascript", content: ParsedJavascriptElement }
-	| { tag: "Logic", content: ConundrumLogicToken };
+	| { tag: "Logic", content: ConundrumLogicToken }
+	/** `<Logic>` blocks and `<Plot />`s, computed with Rhai. */
+	| { tag: "Computed", content: ComputedElement };
 
 /**
  * The representation of 'children', usually other markdown content. Unlike
@@ -522,6 +524,63 @@ export interface BlockQuoteResult {
 	full_match: string;
 }
 
+/** The file `cdrm` writes the compiled notes to, for `BlogConfig::storage`. */
+export enum BlogStorage {
+	/** One JSON file with every note. Simple, but the whole file is loaded at once. */
+	Json = "json",
+	/** A SQLite database with a full-text search index (`@conundrum/ts/server` reads it). */
+	Sqlite = "sqlite",
+}
+
+/** A subject's color, for `BlogConfig::subject_colors`. */
+export interface BlogSubjectColor {
+	subject: string;
+	/** Any CSS color. */
+	color: string;
+}
+
+/**
+ * How a project's notes are presented as a blog: the `blog` section of `cdrm_config`, copied
+ * into the builder output for the web components (`@conundrum/ts/ui/blog`).
+ * 
+ * Every field is optional; an empty section lists every note that has a `title` and `summary`.
+ */
+export interface BlogConfig {
+	/** How `cdrm` stores the compiled notes for the website. Default: `sqlite`. */
+	storage: BlogStorage;
+	/** The blog's heading. Default: the project's `name`. */
+	title?: string;
+	/** A sentence or two under the heading. Default: the project's `desc`. */
+	description?: string;
+	/**
+	 * Posts to feature at the top of the blog, by relative path (e.g.
+	 * `blog_posts/launch.cdrm`). The first is the lead.
+	 */
+	featured: string[];
+	/** Tags listed first in the sidebar, in this order. */
+	featured_tags: string[];
+	/** Subjects listed first, in this order. Others follow in the order they first appear. */
+	subject_order: string[];
+	/**
+	 * Colors for subjects, as any CSS color (e.g. `"#0ba5e9"`). Subjects without one get a
+	 * color derived from their name. A list rather than a map, because config files can change
+	 * the case of map keys.
+	 */
+	subject_colors: BlogSubjectColor[];
+	/** Subjects left out of the blog's listings. Their posts are still published. */
+	hidden_subjects: string[];
+	/**
+	 * How many posts each subject shows on the blog's front page, with a link to the rest.
+	 * Default: 5.
+	 */
+	posts_per_subject?: number;
+	/**
+	 * Relative path prefixes left out of the blog's listings (e.g. `legal/`). Their notes are
+	 * still published.
+	 */
+	hidden_paths: string[];
+}
+
 /**
  * ## TODO
  * - [ ] Add a meta field that can collect arbitrary front-matter.
@@ -989,6 +1048,37 @@ export interface LocalVideoComponent {
 	sizable: SizablePropsGroup;
 }
 
+/** How a `<Logic>` block shows itself. */
+export enum LogicRenderMode {
+	/** The block's final value. The default. */
+	Last = "Last",
+	/** Everything printed, then the final value. */
+	All = "All",
+	/** The source, as a code block. */
+	Code = "Code",
+	/** The source, then the final value. */
+	Both = "Both",
+}
+
+export interface LogicBlock {
+	/** The Rhai source, with common indentation removed. */
+	code: string;
+	render: LogicRenderMode;
+	inline: boolean;
+	/** A problem with the block's properties, shown instead of the block. */
+	prop_error?: string;
+	/** DOM id for the code block, when the source is shown. */
+	code_id: string;
+	/** The block exactly as written. */
+	full_text: string;
+}
+
+export interface LogicLambda {
+	params: string[];
+	/** The body as written: an expression, or a `{ … }` block. */
+	body: string;
+}
+
 export interface MarkdownBoldAndItalicTextResult {
 	children: Children;
 }
@@ -1215,6 +1305,11 @@ export interface ModelSelection {
 
 export interface NextJsConundrumOutput {
 	files: BlogFileSummary[];
+	/**
+	 * The project's `blog` settings, with the title and description filled in from the
+	 * project when unset. Missing from output written before it existed.
+	 */
+	blog?: BlogConfig;
 }
 
 export interface OrderedListItem {
@@ -1226,6 +1321,12 @@ export interface OrderedListItem {
 
 export interface OrderedListModel {
 	items: OrderedListItem[];
+}
+
+export interface ParametricSeries {
+	x: LogicLambda;
+	y: LogicLambda;
+	label?: string;
 }
 
 /**
@@ -1352,6 +1453,11 @@ export enum ConundrumCompileTarget {
 	PlainText = "text",
 	Mdx = "mdx",
 	MathModeSvg = "math_svg",
+	/**
+	 * Text styled with ANSI escape codes, for printing in a terminal. Math stays as LaTeX, and
+	 * plots and diagrams are drawn with text.
+	 */
+	Terminal = "terminal",
 }
 
 /** This is the core 'input' for Conundrum. */
@@ -1430,6 +1536,34 @@ export interface ParsedTag {
 	/** The full match of the content that was originally in the note. */
 	full_match: string;
 	markdown?: InlineMarkdownOverride;
+}
+
+export interface PlotSeries {
+	lambda: LogicLambda;
+	label?: string;
+}
+
+export interface PlotComponent {
+	/** `fn`, `fn2` … `fn9`: y as a function of x. */
+	series: PlotSeries[];
+	/** `xt` and `yt`: x and y as functions of t. */
+	parametric?: ParametricSeries;
+	x_min: number;
+	x_max: number;
+	y_min?: number;
+	y_max?: number;
+	t_min: number;
+	t_max: number;
+	samples: number;
+	title?: string;
+	x_label?: string;
+	y_label?: string;
+	height: number;
+	grid: boolean;
+	id: string;
+	/** A problem with the properties, shown instead of the plot. */
+	prop_error?: string;
+	full_text: string;
 }
 
 export enum QuoteMarkdownVariants {
@@ -1860,6 +1994,10 @@ export enum CommonComponentPropertyKey {
 	ComponentMarkdownProps = "md",
 }
 
+export type ComputedElement = 
+	| { tag: "Logic", content: LogicBlock }
+	| { tag: "Plot", content: PlotComponent };
+
 export type ConundrumErrorVariant = 
 	| { tag: "NotImplemented", content?: undefined }
 	| { tag: "MultiThreadingError", content?: undefined }
@@ -1939,7 +2077,9 @@ export type ConundrumLogicToken =
 	| { tag: "String", content: ConundrumString }
 	| { tag: "Bool", content: ConundrumBoolean }
 	| { tag: "Object", content: ConundrumObject }
-	| { tag: "Function", content: ConundrumFunction };
+	| { tag: "Function", content: ConundrumFunction }
+	/** An arrow function whose body is Rhai, e.g. `{(x) => x ** 2}`. */
+	| { tag: "Lambda", content: LogicLambda };
 
 export enum ConundrumWebEvents {
 	/**

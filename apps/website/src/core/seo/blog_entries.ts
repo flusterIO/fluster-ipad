@@ -1,4 +1,4 @@
-import data from "#/features/cdrm/cdrm.json";
+import { getCdrmOutput } from "#/features/cdrm/cdrm_data";
 
 export interface BlogEntry {
     /** Path segments after `/blog/by_path/`. */
@@ -10,7 +10,7 @@ export interface BlogEntry {
 }
 
 /** Published, titled `.cdrm` notes outside the legal folder. */
-export const blogEntries: BlogEntry[] = data.files.flatMap((f) => {
+export const getBlogEntries = (): BlogEntry[] => getCdrmOutput().files.flatMap((f) => {
     const fm = f.front_matter as {
         title?: string | null;
         summary?: string | null;
@@ -39,5 +39,5 @@ export const findBlogEntry = (
     slug: string[] | undefined,
 ): BlogEntry | undefined =>
     slug
-        ? blogEntries.find((e) => e.slug.join("/") === slug.join("/"))
+        ? getBlogEntries().find((e) => e.slug.join("/") === slug.join("/"))
         : undefined;

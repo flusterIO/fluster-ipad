@@ -1,5 +1,5 @@
 {
-  "$schema": "file:///Users/bigsexy/Desktop/swift/Fluster/packages/rust/conundrum_ts/src/code_gen/schemas/cli_config.json",
+  "$schema": "file:///Users/bigsexy/Desktop/rust/projects/conundrum/packages/typescript/conundrum_ts/src/code_gen/schemas/cli_config.json",
   "build_target": "next",
   "name": "Fluster",
   "desc": "Modern academic note taking",
@@ -20,7 +20,7 @@
   "source": {
     "input": "./cdrm",
     "output": {
-      "path": "./src/features/cdrm/cdrm.json",
+      "path": "./src/features/cdrm/cdrm.db",
       "format": "html"
     }
   },
@@ -28,6 +28,7 @@
     "respect_gitignore": true
   },
   "blog": {
+    "storage": "sqlite",
     "title": "Blog",
     "description": "Guides, release notes and research from Fluster and Conundrum, including the physics behind the relativity visualizer.",
     "featured": [
