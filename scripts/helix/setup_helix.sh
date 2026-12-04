@@ -5,6 +5,9 @@
 #   2. cargo-swift.
 #   3. packages/rust/vendor/helix: Helix at HELIX_TAG with conundrum_helix's patch applied.
 #
+# --vendor-only does step 3 alone. Cargo needs the vendored Helix to resolve the workspace even
+# when conundrum_helix isn't being built (e.g. publishing crates on Linux in CI).
+#
 # Safe to run repeatedly: anything already in place is left alone.
 set -euo pipefail
 
@@ -17,16 +20,21 @@ vendor="$root/packages/rust/vendor"
 helix="$vendor/helix"
 patch="$root/packages/rust/conundrum_helix/patches/helix-$HELIX_TAG-embedded.patch"
 
-echo "==> Rust targets"
-rustup target add \
-  aarch64-apple-darwin x86_64-apple-darwin \
-  aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+vendor_only=false
+[ "${1:-}" = "--vendor-only" ] && vendor_only=true
 
-echo "==> cargo-swift"
-if ! cargo swift --version >/dev/null 2>&1; then
-  cargo install cargo-swift --version "$CARGO_SWIFT_VERSION" --locked
-else
-  cargo swift --version
+if ! $vendor_only; then
+  echo "==> Rust targets"
+  rustup target add \
+    aarch64-apple-darwin x86_64-apple-darwin \
+    aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+
+  echo "==> cargo-swift"
+  if ! cargo swift --version >/dev/null 2>&1; then
+    cargo install cargo-swift --version "$CARGO_SWIFT_VERSION" --locked
+  else
+    cargo swift --version
+  fi
 fi
 
 echo "==> Helix $HELIX_TAG"
