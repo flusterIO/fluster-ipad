@@ -56,4 +56,8 @@ public enum AppStorageKeys: String {
   case editorShowLineNumbers
   /// Milliseconds between preview re-renders while typing in ConundrumEditor. Defaults to 150.
   case editorPreviewInterval
+  /// macOS: whether the rendering errors panel is open below the note. Defaults to false.
+  case showRenderingErrorsPanel
+  /// macOS: the rendering errors panel's height in points. Defaults to 200.
+  case renderingErrorsPanelHeight
 }

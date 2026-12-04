@@ -11,6 +11,7 @@ topic: Reference
 | Variable | Used by | Default | Effect |
 | :--- | :--- | :--- | :--- |
 | `CDRM_EDITOR` | `cdrm tui` | `hx` | The editor command in the TUI's left pane. The file path is added after it. See [The TUI](/blog/by_path/docs/cli/tui). |
+| `CDRM_IMAGES` | `cdrm print` | Detected | Forces math images on with a protocol (`kitty` or `iterm2`), or off (`off`), for terminals `cdrm print` doesn't recognize. See [Math images](/blog/by_path/docs/cli/terminal_images#forcing-images-on-or-off). |
 | `CDRM_MATH_COLOR` | `cdrm print`, `cdrm tui` | `#e6e6e6` | The color math images are drawn in, as six hex digits. See [Math images](/blog/by_path/docs/cli/terminal_images). |
 | `CDRM_SERVER_PORT` | `cdrm run-server` | `3005` | The server's port. See [The server](/blog/by_path/docs/cli/server). |
 

@@ -11,6 +11,7 @@ import FlusterSwift
 import FlusterWebviewClients
 import PencilKit
 import SwiftData
+import FlusterAI
 import SwiftUI
 import WebKit
 internal import os
@@ -402,6 +403,21 @@ struct MainView: View {
     .environment(\.mainTab, $selectedTab)
     .environment(themeManager)
     .environment(editingNote)
+    // Spotlight indexing, and notes opened from Spotlight, Siri and Shortcuts.
+    .syncsNotesWithSystem { noteId in
+      openNote(id: noteId)
+    }
+  }
+  /// Shows a note in the editor, as when it's picked from the notes list.
+  func openNote(id: String) {
+    let fetchDescriptor = FetchDescriptor<NoteModel>(
+      predicate: #Predicate<NoteModel> { note in
+        note.id == id
+      }
+    )
+    guard let note = try? modelContext.fetch(fetchDescriptor).first else { return }
+    editingNote = note
+    selectedTab = .markdown
   }
   func handleColorSchemeSelectionChange() {
     handleColorSchemeChange(

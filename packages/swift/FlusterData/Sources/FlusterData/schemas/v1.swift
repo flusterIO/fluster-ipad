@@ -546,11 +546,18 @@ extension AppSchemaV1 {
 
     @MainActor
     public func preParseSync(modelContext: ModelContext, uiParams: UiParams) throws {
-      let parsedCdrm = try ConundrumSwift.runConundrumSync(
-        options: ParseConundrumOptions(
-          noteId: self.id, content: self.markdown.body, modifiers: [], hideComponents: [],
-          uiParams: uiParams,
-          target: .html, trusted: true))
+      let parsedCdrm: MdxParsingResult
+      do {
+        parsedCdrm = try ConundrumSwift.runConundrumSync(
+          options: ParseConundrumOptions(
+            noteId: self.id, content: self.markdown.body, modifiers: [], hideComponents: [],
+            uiParams: uiParams,
+            target: .html, trusted: true))
+      } catch {
+        RenderingDiagnosticsStore.shared.record(noteId: self.id, error: error)
+        throw error
+      }
+      RenderingDiagnosticsStore.shared.record(noteId: self.id, result: parsedCdrm)
 
       self.applyMdxParsingResults(
         results: parsedCdrm,
@@ -573,12 +580,24 @@ extension AppSchemaV1 {
 
       let res = await task.result
 
-      if let parsedMdx = try await res.get() {
+      let parsed: MdxParsingResult?
+      do {
+        parsed = try res.get()
+      } catch {
+        // Shown in the rendering errors panel, unless a later parse has already been shown.
+        if NoteParseGenerations.isLatest(noteId: _id, generation: generation) {
+          RenderingDiagnosticsStore.shared.record(noteId: _id, error: error)
+        }
+        throw error
+      }
+
+      if let parsedMdx = parsed {
         // Parses aren't cancelled and can finish out of order. Skip a result only when a parse
         // started later has already been applied, so an older render never replaces a newer one.
         // A result that is merely behind the current text is still shown, so the preview keeps
         // moving while typing.
         guard NoteParseGenerations.shouldApply(noteId: _id, generation: generation) else { return }
+        RenderingDiagnosticsStore.shared.record(noteId: _id, result: parsedMdx)
         self.applyMdxParsingResults(
           results: parsedMdx,
           modelContext: modelContext

@@ -4,9 +4,12 @@
 //
 //  Keeps the app's Core Spotlight index in step with the user's notes. The index is what the
 //  assistant searches (through `SpotlightSearchTool`, macOS/iOS 27), and it also makes notes
-//  findable from system Spotlight on every supported OS version.
+//  findable from system Spotlight on every supported OS version. Each item is associated with the
+//  note's App Intents entity (`NoteEntity`), so Siri, Shortcuts and Apple Intelligence's semantic
+//  search see the same notes.
 //
 
+import AppIntents
 import CoreSpotlight
 import FlusterData
 import Foundation
@@ -97,6 +100,7 @@ public final class NoteSpotlightIndexer {
     }
   }
 
+  @MainActor
   private static func searchableItem(for note: NoteModel) -> CSSearchableItem {
     let attributes = CSSearchableItemAttributeSet(contentType: .text)
     let title = note.getPreferedTitle()
@@ -117,8 +121,10 @@ public final class NoteSpotlightIndexer {
     attributes.contentCreationDate = note.ctime
     attributes.contentModificationDate = note.utime
     attributes.lastUsedDate = note.lastRead
-    return CSSearchableItem(
+    let item = CSSearchableItem(
       uniqueIdentifier: note.id, domainIdentifier: noteDomain, attributeSet: attributes)
+    item.associateAppEntity(NoteEntity(note: note), priority: note.bookmarked ? 1 : 0)
+    return item
   }
 
   // MARK: - State
@@ -130,8 +136,9 @@ public final class NoteSpotlightIndexer {
       ).first
     else { return nil }
     return support.appendingPathComponent("FlusterAssistant", isDirectory: true)
-      // v2: notes were first indexed with HTML; a new state file re-indexes everything once.
-      .appendingPathComponent("spotlight_index_state_v2.json")
+      // v2: notes were first indexed with HTML. v3: items gained their App Intents entity. A new
+      // state file re-indexes everything once.
+      .appendingPathComponent("spotlight_index_state_v3.json")
   }
 
   private static func loadState() -> [String: Double] {

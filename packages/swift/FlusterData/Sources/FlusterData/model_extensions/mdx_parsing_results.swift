@@ -15,6 +15,7 @@ extension MdxParsingResult: @retroactive Codable {
     case success
     case toc
     case eqRefMap
+    case figRefMap
     case warnings
     case includedComponents
     case footnotes
@@ -37,7 +38,10 @@ extension MdxParsingResult: @retroactive Codable {
       [AiSerializationRequestPhase1].self, forKey: .ai_secondary_parse_requests)
     let eqRefMap = try container.decode(
       [String: UInt32].self, forKey: .eqRefMap)
-    let warnings = try container.decode([ConundrumError].self, forKey: .warnings)
+    // Older cached results predate figure numbering.
+    let figRefMap =
+      try container.decodeIfPresent([String: UInt32].self, forKey: .figRefMap) ?? [:]
+    let warnings = try container.decodeIfPresent([ConundrumError].self, forKey: .warnings) ?? []
     let includedComponents = try container.decode(
       [AnyComponentKey].self, forKey: .includedComponents)
     let footnotes = try container.decode([ConundrumInt: RenderedFootnoteResult].self, forKey: .footnotes)
@@ -54,7 +58,8 @@ extension MdxParsingResult: @retroactive Codable {
       ignoreAllParsers: ignoreAllParsers,
       aiSecondaryParseRequests: aiParsingRequests,
       eqRefMap: eqRefMap,
-      warnings: [],
+      figRefMap: figRefMap,
+      warnings: warnings,
       footnotes: footnotes as! [Int32 : RenderedFootnoteResult],
       includedComponents: includedComponents
     )
@@ -68,6 +73,7 @@ extension MdxParsingResult: @retroactive Codable {
     try container.encode(orderedCitationKeys, forKey: .orderedCitationKeys)
     try container.encode(aiSecondaryParseRequests, forKey: .ai_secondary_parse_requests)
     try container.encode(eqRefMap, forKey: .eqRefMap)
+    try container.encode(figRefMap, forKey: .figRefMap)
     try container.encode(warnings, forKey: .warnings)
     try container.encode(includedComponents, forKey: .includedComponents)
     try container.encode(footnotes, forKey: .footnotes)

@@ -19,6 +19,12 @@ enum NoteParseGenerations {
     return generation
   }
 
+  /// True if no parse started after `generation` has been applied. Unlike `shouldApply`, records
+  /// nothing: for a parse that failed, whose error is worth showing but which applies no result.
+  static func isLatest(noteId: String, generation: UInt64) -> Bool {
+    generation > (applied[noteId] ?? 0)
+  }
+
   /// Call when a parse finishes. True if its result should be applied (and records that it was).
   static func shouldApply(noteId: String, generation: UInt64) -> Bool {
     guard generation > (applied[noteId] ?? 0) else { return false }

@@ -31,6 +31,7 @@ struct MainSettingsPageView: View {
       SearchSettingSectionView()
       AISettingSectionView()
       ConundrumServerSettingSectionView()
+      LegalSettingSectionView()
       // AutoSettingSettingSection()
     }
     .formStyle(.grouped)

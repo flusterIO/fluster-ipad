@@ -1,7 +1,7 @@
 ---
 title: Math images
 id: cli_terminal_images
-summary: How cdrm draws math as images in Ghostty, kitty, iTerm2 and other terminals, and how to change the math color.
+summary: How cdrm draws math as images in Ghostty, Rex, kitty, iTerm2 and other terminals, how to force images on or off, and how to change the math color.
 subject: CLI
 topic: Math Images
 ---
@@ -20,6 +20,7 @@ In terminals that can show images, `cdrm print` and the [TUI](/blog/by_path/docs
 | Terminal | `cdrm print` | TUI preview |
 | :--- | :--- | :--- |
 | Ghostty | Yes (kitty protocol) | Yes (kitty protocol) |
+| Rex | Yes (kitty protocol) | Yes, with the protocol Rex reports |
 | kitty | Yes (kitty protocol) | Yes (kitty protocol) |
 | Konsole | Yes (kitty protocol) | Yes, with the protocol Konsole reports |
 | iTerm2 | Yes (iTerm2 protocol) | Yes (iTerm2 protocol) |
@@ -29,7 +30,7 @@ In terminals that can show images, `cdrm print` and the [TUI](/blog/by_path/docs
 
 How each finds out what your terminal supports:
 
-- **`cdrm print`** reads the environment: `TERM_PROGRAM`, `TERM`, `KITTY_WINDOW_ID` and `KONSOLE_VERSION`. Images are only written when the output is a terminal.
+- **`cdrm print`** reads the environment: `TERM_PROGRAM`, `TERM`, `KITTY_WINDOW_ID` and `KONSOLE_VERSION`. Images are only written when the output is a terminal. If your terminal supports images but isn't recognized, [force them on](#forcing-images-on-or-off) with `CDRM_IMAGES`.
 - **The TUI** asks the terminal directly when it starts, so it also works in terminals `cdrm print` doesn't recognize. Terminals that can only draw images from colored blocks get text, which reads better than a blurred formula.
 
 <Hint label="tmux">
@@ -47,13 +48,32 @@ cdrm print notes/relativity.cdrm
 
 The value is six hex digits, with or without the `#`. An invalid value is ignored and the default is used. It applies to both `cdrm print` and the TUI; set it before starting the TUI.
 
+## Forcing images on or off
+
+`cdrm print` only draws images in terminals it recognizes. If yours supports images but isn't in the table above, or its variables are lost along the way (over SSH, say), set `CDRM_IMAGES` to the protocol it speaks:
+
+```bash
+export CDRM_IMAGES=kitty     # Ghostty, Rex, kitty, Konsole and other kitty-protocol terminals
+export CDRM_IMAGES=iterm2    # iTerm2, WezTerm and other iTerm2-protocol terminals
+export CDRM_IMAGES=off       # always print math as text
+```
+
+| Value | Effect |
+| :--- | :--- |
+| `kitty` | Always draw math with the kitty graphics protocol. |
+| `iterm2` (or `iterm`) | Always draw math with iTerm2's inline images. |
+| `off` (or `none`, `0`) | Never draw images: math is printed as LaTeX text. |
+| Unset, or anything else | Detect the terminal as usual. |
+
+A forced protocol skips every check, including whether the output is a terminal and whether you're inside tmux. Put it in your shell's startup file for a terminal you always use, rather than setting it everywhere: a terminal that doesn't speak the protocol prints the image data as garbage text. `CDRM_IMAGES` applies to `cdrm print` only; the TUI asks the terminal directly.
+
 ## Turning images off
 
-`cdrm print --no-images` prints math as LaTeX text. Building `cdrm` without the `tui` feature removes image support entirely.
+`cdrm print --no-images` prints math as LaTeX text for one command; `CDRM_IMAGES=off` does it for every command. Building `cdrm` without the `tui` feature removes image support entirely.
 
 ## Troubleshooting
 
-**Math shows as text in a supported terminal.** Check that the output is a terminal (not piped) and that you're not inside tmux. For `cdrm print`, check that `TERM_PROGRAM` or `TERM` identifies your terminal: Ghostty sets `TERM_PROGRAM=ghostty`. Over SSH these variables may not be passed along; the TUI's direct check still works there.
+**Math shows as text in a supported terminal.** Check that the output is a terminal (not piped) and that you're not inside tmux. For `cdrm print`, check that `TERM_PROGRAM` or `TERM` identifies your terminal: Ghostty sets `TERM_PROGRAM=ghostty`, and Rex sets `TERM_PROGRAM=rex`. `cdrm print` names the variables it saw when it falls back to text. Over SSH these variables may not be passed along; set `CDRM_IMAGES` to force images, as [above](#forcing-images-on-or-off). The TUI's direct check still works there.
 
 **Math is invisible.** It's probably drawn in the default light gray on a light background. Set `CDRM_MATH_COLOR` as above.
 

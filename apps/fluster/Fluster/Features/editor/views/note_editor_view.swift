@@ -26,16 +26,19 @@ struct NoteEditorView: View {
     .base
 
   var body: some View {
-    if useGhosttyEditor && editorKeymap == .vim {
-      ConundrumNoteEditorView(editingNote: $editingNote)
-    } else {
-      MdxEditorWebview(
-        editingNote: $editingNote,
-        fullScreenCover: $fullScreenCover,
-        onNavigateToNote: { _ in }
-      )
-      .scrollDisabled(true)
+    Group {
+      if useGhosttyEditor && editorKeymap == .vim {
+        ConundrumNoteEditorView(editingNote: $editingNote)
+      } else {
+        MdxEditorWebview(
+          editingNote: $editingNote,
+          fullScreenCover: $fullScreenCover,
+          onNavigateToNote: { _ in }
+        )
+        .scrollDisabled(true)
+      }
     }
+    .renderingDiagnosticsOverlay(noteId: editingNote.id, noteBody: editingNote.markdown.body)
   }
 }
 

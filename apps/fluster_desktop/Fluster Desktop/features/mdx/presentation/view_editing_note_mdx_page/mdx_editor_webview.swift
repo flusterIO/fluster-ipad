@@ -147,6 +147,7 @@ struct MdxEditorWebview: View {
       NoNoteSelectedView()
     } else {
       noteEditor
+      .renderingDiagnosticsPanel(noteId: editingNoteId, noteBody: editingNote?.markdown.body)
       .confirmationDialog(
         "Delete this note", isPresented: $showDeleteConfirmation, titleVisibility: .visible,
         actions: {

@@ -6,6 +6,7 @@
 //
 
 import ConundrumEditor
+import FlusterAI
 import FlusterData
 import FlusterSwift
 import SwiftData
@@ -37,6 +38,10 @@ struct FlusterApp: App {
     // Syncs notes with the user's other devices through iCloud.
     CloudSync.shared.start(
       local: appData.sharedModelContainer, cloud: appData.cloudKitModelContainer)
+    // Siri, Shortcuts and Spotlight work with notes through this container (see FlusterAI's
+    // intents), and Siri suggests notes by name in "Open … in Fluster".
+    FlusterIntentRouter.shared.modelContainer = appData.sharedModelContainer
+    FlusterShortcuts.updateAppShortcutParameters()
   }
 
   var body: some Scene {

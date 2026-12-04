@@ -6,6 +6,7 @@
 //
 
 import ConundrumEditor
+import FlusterAI
 import FlusterData
 import FlusterSwift
 import SwiftData
@@ -72,6 +73,10 @@ struct Fluster_DesktopApp: App {
         local: AppDataContainer.shared.sharedModelContainer,
         cloud: AppDataContainer.shared.cloudKitModelContainer)
     }
+    // Siri, Shortcuts and Spotlight work with notes through this container (see FlusterAI's
+    // intents), and Siri suggests notes by name in "Open … in Fluster".
+    FlusterIntentRouter.shared.modelContainer = AppDataContainer.shared.sharedModelContainer
+    FlusterShortcuts.updateAppShortcutParameters()
     do {
       try Tips.configure()
     } catch {
@@ -100,6 +105,8 @@ struct Fluster_DesktopApp: App {
       TextEditingCommands()
       ToolbarCommands()
       TabCommands()
+      LegalCommands()
+      RenderingDiagnosticsCommands()
 
       // Or define your own custom one:
       CommandMenu("Layout") {
