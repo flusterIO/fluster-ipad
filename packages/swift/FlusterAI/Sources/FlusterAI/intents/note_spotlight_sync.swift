@@ -32,9 +32,13 @@ private struct NoteSpotlightSync: ViewModifier {
         }
       }
       .onContinueUserActivity(CSSearchableItemActionType) { activity in
-        guard let noteId = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String
+        guard let identifier = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String
         else { return }
-        openNote(noteId)
+        if let pdfId = PdfSpotlightIndexer.pdfId(fromIdentifier: identifier) {
+          FlusterIntentRouter.shared.openPdf(id: pdfId)
+        } else {
+          openNote(identifier)
+        }
       }
   }
 
@@ -42,6 +46,8 @@ private struct NoteSpotlightSync: ViewModifier {
     do {
       let notes = try modelContext.fetch(FetchDescriptor<NoteModel>())
       await NoteSpotlightIndexer.shared.sync(notes: notes)
+      let pdfs = try modelContext.fetch(FetchDescriptor<PdfModel>())
+      await PdfSpotlightIndexer.shared.sync(pdfs: pdfs)
     } catch {
       print("Couldn't load notes for Spotlight: \(error.localizedDescription)")
     }

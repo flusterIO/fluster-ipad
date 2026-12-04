@@ -404,6 +404,9 @@ struct MainView: View {
     .environment(themeManager)
     .environment(editingNote)
     // Spotlight indexing, and notes opened from Spotlight, Siri and Shortcuts.
+    // PDFs opened from pages without a preview (note details) show in a sheet.
+    .pdfViewerFallback()
+    .audioBar()
     .syncsNotesWithSystem { noteId in
       openNote(id: noteId)
     }

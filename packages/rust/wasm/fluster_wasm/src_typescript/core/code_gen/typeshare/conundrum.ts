@@ -2691,6 +2691,11 @@ export enum InContentDocumentationId {
 	AI = "AI",
 	Conundrum = "Conundrum",
 	Mermaid = "Mermaid",
+	/**
+	 * Inline and display math, numbering, and symbolic math from `Logic` blocks. Written in
+	 * `conundrum_docgen/templates/docs/embedded/in_content/math.cdrm`.
+	 */
+	Math = "Math",
 }
 
 export enum InContentDocumentationSource {

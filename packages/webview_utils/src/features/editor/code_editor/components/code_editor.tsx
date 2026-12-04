@@ -250,6 +250,29 @@ export const CodeEditorInner = connector(({
         }
     });
 
+    // Swift inserts a block of text (a quote from a PDF, say) at the cursor, replacing any
+    // selection, with blank lines around it so it stands as its own paragraph.
+    // Sent by `NoteInsertionCenter.webviewInsertScript` in FlusterSwift.
+    useEventListener("insert-editor-block" as keyof WindowEventMap, (e) => {
+        const view = viewRef.current
+        if (!view || !("detail" in e) || typeof e.detail !== "string") {
+            return
+        }
+        const block = e.detail
+        const { from, to } = view.state.selection.main
+        const before = view.state.sliceDoc(Math.max(0, from - 2), from)
+        const after = view.state.sliceDoc(to, Math.min(view.state.doc.length, to + 2))
+        const prefix = from === 0 || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n"
+        const suffix = after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n"
+        const insert = prefix + block + suffix
+        view.dispatch({
+            changes: { from, to, insert },
+            selection: { anchor: from + prefix.length + block.length },
+            scrollIntoView: true,
+        })
+        view.focus()
+    })
+
     useEventListener("request-editor-scroll-proportion", () => {
         if (viewRef.current?.scrollDOM) {
             sendEditorScrollDOMEvent(viewRef.current.scrollDOM)

@@ -34,7 +34,7 @@ account. There is no Fluster server.
 | --- | --- |
 | `../CKModels.swift` | The envelope record and helpers for reading and writing it. |
 | `sync_record_type.swift` | `SyncRecordType`, the protocol each synced type implements. |
-| `record_types/*.swift` | One conformance per synced type: notes, paper pages, bibliography entries, PDFs, images. |
+| `record_types/*.swift` | One conformance per synced type: notes, paper pages, bibliography entries, PDFs, PDF page markup, images. |
 | `sync_engine.swift` | The import/export logic, including conflicts and safety checks. |
 | `sync_state.swift` | `SyncState`: what this device last agreed with the cloud, saved as JSON. |
 | `sync_coding.swift` | JSON encoding, hashing and the millisecond time grid. |
@@ -114,6 +114,9 @@ can't decode is skipped, not destroyed.
 
 * **Paper pages** use whole-page last-writer-wins. Two devices drawing on the same page
   offline keep only the later drawing; there's no conflict copy for drawings.
+* **PDF markup** works the same way, per PDF page: each page's record id is derived from
+  the PDF and page (`PdfMarkupModel.id(pdfId:pageIndex:)`), so two devices marking up the
+  same page offline write the same record, and the later edit wins.
 * **Metadata conflicts** (bookmark, subject, tags) are also whole-record: the note
   edited last wins all of its fields. A conflict copy is made only when the text differs.
 * **Mac file-system sync.** On the Mac, notes can mirror a folder on disk. Sync treats

@@ -87,6 +87,10 @@ import WebKit
         .disableAnimations()
         .ignoresSafeArea(edges: .bottom)
         .scrollDisabled(true)
+        // Quotes from a PDF go in at the editor's cursor.
+        .acceptsNoteInsertions(noteId: editingNote.id, placement: .cursor) { text in
+          webView.evaluateJavaScript(NoteInsertionCenter.webviewInsertScript(text))
+        }
         if !show {
           ProgressView()
             .progressViewStyle(.circular)

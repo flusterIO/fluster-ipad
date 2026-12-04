@@ -253,6 +253,62 @@ struct SyncEngineTests {
     #expect(copy.pdf?.pageCount == 3)
   }
 
+  // MARK: - PDF markup
+
+  @Test func pdfMarkupSyncsPageByPage() throws {
+    let pdf = PdfModel(data: Fixtures.pdf(pages: 3), fileName: "einstein.pdf")
+    mac.context.insert(pdf)
+    pdf.setMarkup(
+      pageIndex: 1, data: Data("ink".utf8), thumbnail: Data("png".utf8),
+      pageSize: CGSize(width: 612, height: 792), indexableText: "E = mc2", in: mac.context,
+      now: mac.clock.now)
+    try devices.settle()
+
+    let copy = try #require(try PdfSync.model(withID: pdf.id, in: ipad.context))
+    let page = try #require(copy.markup(forPage: 1))
+    #expect(page.id == PdfMarkupModel.id(pdfId: pdf.id, pageIndex: 1))
+    #expect(page.data == Data("ink".utf8))
+    #expect(page.thumbnail == Data("png".utf8))
+    #expect(page.pageSize == CGSize(width: 612, height: 792))
+    #expect(copy.markupIndexableText == "E = mc2")
+    #expect(copy.markup(forPage: 0) == nil)
+  }
+
+  @Test func clearingPdfMarkupDeletesItEverywhere() throws {
+    let pdf = PdfModel(data: Fixtures.pdf(pages: 2), fileName: "einstein.pdf")
+    mac.context.insert(pdf)
+    pdf.setMarkup(
+      pageIndex: 0, data: Data("ink".utf8), thumbnail: nil,
+      pageSize: CGSize(width: 612, height: 792), indexableText: nil, in: mac.context,
+      now: mac.clock.now)
+    try devices.settle()
+
+    devices.advanceClocks()
+    pdf.setMarkup(
+      pageIndex: 0, data: nil, thumbnail: nil, pageSize: .zero, indexableText: nil,
+      in: mac.context)
+    try devices.settle()
+
+    let copy = try #require(try PdfSync.model(withID: pdf.id, in: ipad.context))
+    #expect(!copy.hasMarkup)
+  }
+
+  @Test func savingUnchangedPdfMarkupKeepsItsTime() throws {
+    let pdf = PdfModel(data: Fixtures.pdf(pages: 1), fileName: "einstein.pdf")
+    mac.context.insert(pdf)
+    let first = try #require(
+      pdf.setMarkup(
+        pageIndex: 0, data: Data("ink".utf8), thumbnail: nil,
+        pageSize: CGSize(width: 612, height: 792), indexableText: nil, in: mac.context,
+        now: Date(timeIntervalSince1970: 100)))
+    pdf.setMarkup(
+      pageIndex: 0, data: Data("ink".utf8), thumbnail: nil,
+      pageSize: CGSize(width: 612, height: 792), indexableText: nil, in: mac.context,
+      now: Date(timeIntervalSince1970: 200))
+    #expect(first.utime == Date(timeIntervalSince1970: 100))
+    #expect(pdf.markups.count == 1)
+  }
+
   // MARK: - Images
 
   @Test func imagesSync() throws {

@@ -36,6 +36,9 @@ struct NoteEditorView: View {
           onNavigateToNote: { _ in }
         )
         .scrollDisabled(true)
+        // The webview holds both the editor and the preview, so a citation's PDF replaces all of
+        // it. The webview stays loaded underneath, keeping unsaved edits.
+        .pdfViewerHost()
       }
     }
     .renderingDiagnosticsOverlay(noteId: editingNote.id, noteBody: editingNote.markdown.body)
@@ -100,35 +103,59 @@ struct ConundrumNoteEditorView: View {
         if showPreview {
           Divider()
           preview
+            // A citation's PDF replaces the preview, so the note stays editable beside it.
+            .pdfViewerHost(layouts: [.preview], canExpand: true)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
       }
-      FloatingButtonView(
-        buttons: [
-          FloatingButtonItem(
-            id: "togglePreview",
-            systemImage: showPreview ? "rectangle.righthalf.inset.filled" : "rectangle.split.2x1",
-            action: {
-              withAnimation { showPreview.toggle() }
-            }
-          ),
-          FloatingButtonItem(
-            id: "addTaggable",
-            systemImage: "tag.fill",
-            action: {
-              withAnimation { showEditNoteTaggables.toggle() }
-            }
-          ),
-          FloatingButtonItem(
-            id: "toggleBookmarked",
-            systemImage: editingNote.bookmarked ? "bookmark.fill" : "bookmark",
-            action: {
-              editingNote.bookmarked.toggle()
-            }
-          )
-        ]
-      )
-      .padding()
+      // Expanded, the PDF covers the editor too. Helix stays alive underneath.
+      .pdfViewerHost(layouts: [.fullWidth], canExpand: true)
+      // Quotes from a PDF. Helix can't report its cursor, so they go at the end of the note.
+      .acceptsNoteInsertions(noteId: editingNote.id, placement: .end) { text in
+        noteBody.wrappedValue = NoteInsertionCenter.appending(text, to: editingNote.markdown.body)
+      }
+      if !isPdfExpanded {
+        FloatingButtonView(
+          buttons: [
+            FloatingButtonItem(
+              id: "togglePreview",
+              systemImage: showPreview ? "rectangle.righthalf.inset.filled" : "rectangle.split.2x1",
+              action: {
+                withAnimation { showPreview.toggle() }
+              }
+            ),
+            FloatingButtonItem(
+              id: "addTaggable",
+              systemImage: "tag.fill",
+              action: {
+                withAnimation { showEditNoteTaggables.toggle() }
+              }
+            ),
+            // Records into this note; the controls while recording float at the bottom.
+            FloatingButtonItem(
+              id: "recordAudio",
+              systemImage: AudioRecorder.shared.isActive ? "stop.circle.fill" : "mic",
+              action: {
+                Task { await AudioRecorder.shared.toggle() }
+              }
+            ),
+            FloatingButtonItem(
+              id: "toggleBookmarked",
+              systemImage: editingNote.bookmarked ? "bookmark.fill" : "bookmark",
+              action: {
+                editingNote.bookmarked.toggle()
+              }
+            )
+          ]
+        )
+        .padding()
+      }
+    }
+    // A PDF opened while the preview is hidden needs the preview's place to show in.
+    .onChange(of: PdfViewerState.shared.pdfId) { _, id in
+      if id != nil && !showPreview {
+        withAnimation { showPreview = true }
+      }
     }
     .task(id: editingNote.markdown.body, priority: .userInitiated) {
       // Helix reports every keystroke: parse at most once per `previewInterval`, and at least that
@@ -168,6 +195,11 @@ struct ConundrumNoteEditorView: View {
         )
       }
     )
+  }
+
+  /// True while a PDF covers the whole editor, when the floating buttons would sit on top of it.
+  private var isPdfExpanded: Bool {
+    PdfViewerState.shared.isOpen && PdfViewerState.shared.layout == .fullWidth
   }
 
   private var preview: some View {

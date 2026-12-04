@@ -7,6 +7,7 @@
 
 import FlusterBibliography
 import FlusterData
+import FlusterSwift
 import SwiftUI
 
 struct BibliographyEntrySearchResultListItemView: View {
@@ -15,6 +16,8 @@ struct BibliographyEntrySearchResultListItemView: View {
   @AppStorage(AppStorageKeys.embeddedCslFile.rawValue) private var cslFile: EmbeddedCslFileSwift =
     .apa
   let toCitation: (BibEntryModel) -> Void
+  /// The entry whose PDF picker is open, from the context menu.
+  @State private var pdfImportTarget: BibEntryModel?
 
   var citationData: FormattedCitation? {
     item.safelyGetFormatted(activeCslFormat: cslFile)
@@ -23,11 +26,14 @@ struct BibliographyEntrySearchResultListItemView: View {
   var body: some View {
     if let data = citationData {
       VStack(alignment: .leading) {
-        Text(data.formattedPlainText)
-          .font(.headline)
-          .padding(.horizontal)
-          .padding((data.note != nil || data.abstract != nil) ? .top : .vertical)
-          .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(alignment: .firstTextBaseline) {
+          Text(data.formattedPlainText)
+            .font(.headline)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          BibEntryPdfBadge(entry: item)
+        }
+        .padding(.horizontal)
+        .padding((data.note != nil || data.abstract != nil) ? .top : .vertical)
         if let note = data.note {
           Text(note).font(.footnote)
             .lineLimit(abstractLineLimit)
@@ -50,6 +56,10 @@ struct BibliographyEntrySearchResultListItemView: View {
       .onTapGesture {
         self.toCitation(item)
       }
+      .contextMenu {
+        BibEntryPdfMenuItems(entry: item, attach: { pdfImportTarget = item })
+      }
+      .bibEntryPdfImporter(target: $pdfImportTarget)
     } else {
       Color.clear
     }

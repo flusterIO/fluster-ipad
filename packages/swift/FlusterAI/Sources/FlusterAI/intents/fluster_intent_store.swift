@@ -52,6 +52,8 @@ public final class FlusterIntentRouter {
 
   private var openHandler: (@MainActor (String) -> Void)?
   private var pendingNoteId: String?
+  private var openPdfHandler: (@MainActor (String) -> Void)?
+  private var pendingPdfId: String?
 
   private init() {}
 
@@ -68,6 +70,24 @@ public final class FlusterIntentRouter {
       openHandler(id)
     } else {
       pendingNoteId = id
+    }
+  }
+
+  /// Set by the PDF viewer (FlusterSwift's `pdfViewerFallback`), which opens a stored PDF.
+  public func setOpenPdfHandler(_ handler: @escaping @MainActor (String) -> Void) {
+    openPdfHandler = handler
+    if let id = pendingPdfId {
+      pendingPdfId = nil
+      handler(id)
+    }
+  }
+
+  /// Opens a stored PDF (`PdfModel.id`) in the PDF viewer, e.g. one picked in Spotlight.
+  public func openPdf(id: String) {
+    if let openPdfHandler {
+      openPdfHandler(id)
+    } else {
+      pendingPdfId = id
     }
   }
 }

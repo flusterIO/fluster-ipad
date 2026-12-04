@@ -29,8 +29,11 @@ extension BibEntryModel {
     public func toEditorCitation(activeCslFile: EmbeddedCslFileSwift, idx: UInt32) -> EditorCitation? {
     if let citationKey = self.citationKey {
       if let formatted = self.safelyGetFormatted(activeCslFormat: activeCslFile) {
+        // A linked PDF takes the place of the web link: the webviews open `fluster-pdf://` links in
+        // Fluster's PDF viewer (see `FlusterPdfLink`).
+        let url = self.pdf.flatMap { FlusterPdfLink.url(pdfId: $0.id)?.absoluteString } ?? formatted.url
         return EditorCitation(
-          citation_key: citationKey, html: formatted.formattedHtml, url: formatted.url,  document_idx: idx)
+          citation_key: citationKey, html: formatted.formattedHtml, url: url, document_idx: idx)
       }
     }
     return nil

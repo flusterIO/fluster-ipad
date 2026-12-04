@@ -14,6 +14,7 @@ import SwiftUI
 import TipKit
 import UniformTypeIdentifiers
 import WebKit
+import AppIntents
 
 struct WindowAccessor: NSViewRepresentable {
   var color: NSColor
@@ -107,6 +108,7 @@ struct Fluster_DesktopApp: App {
       TabCommands()
       LegalCommands()
       RenderingDiagnosticsCommands()
+      AudioCommands()
 
       // Or define your own custom one:
       CommandMenu("Layout") {

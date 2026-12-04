@@ -34,6 +34,7 @@ enum AssistantTools {
       OpenNoteTool(context: context),
       CreateNoteTool(context: context),
       NoteCitationsTool(context: context),
+      ReadPdfTool(context: context),
     ]
   }
 }
@@ -228,5 +229,43 @@ struct NoteCitationsTool: Tool {
         return "- [\(key)] \(title)"
       }.joined(separator: "\n")
     }
+  }
+}
+
+// MARK: - PDFs
+
+@available(macOS 27.0, iOS 27.0, *)
+struct ReadPdfTool: Tool {
+  let context: AssistantToolContext
+  let name = "readPdf"
+  let description =
+    "Reads pages of one of the user's PDFs (papers attached to their bibliography). Find PDFs with search (their ids start with \"pdf:\") or by citation key. Use it before quoting or summarizing a paper."
+
+  @Generable
+  struct Arguments {
+    @Guide(description: "The PDF's id (as search returns it), its citation key, or its title.")
+    var pdf: String
+    @Guide(description: "The first page to read, counting from 1.", .range(1...10_000))
+    var firstPage: Int
+    @Guide(description: "How many pages to read.", .range(1...10))
+    var pageCount: Int
+  }
+
+  func call(arguments: Arguments) async throws -> String {
+    let reference = arguments.pdf
+    let first = arguments.firstPage
+    let count = arguments.pageCount
+    guard let found = await MainActor.run(body: { context.pdfToRead(reference) }) else {
+      return "No PDF matches \"\(reference)\"."
+    }
+    let (text, total) = await PdfText.pages(
+      of: found.data, first: first, count: count, maxCharacters: found.limit)
+    if total == 0 {
+      return "\"\(found.title)\" couldn't be read."
+    }
+    if text.isEmpty {
+      return "\"\(found.title)\" has \(total) pages; page \(first) is past the end."
+    }
+    return "\(found.headline), \(total) pages\n\n\(text)"
   }
 }

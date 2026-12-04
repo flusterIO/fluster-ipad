@@ -18,10 +18,33 @@ struct BibEntryListItemView: View {
   @Environment(\.modelContext) var modelContext
   @Environment(\.dismiss) var dismiss
   @Environment(NoteModel.self) var editingNote: NoteModel?
+  /// The entry whose PDF picker is open, from the swipe action or context menu.
+  @State private var pdfImportTarget: BibEntryModel?
 
   var body: some View {
-    Text(item.getTitle())
-      .font(.subheadline)
+    HStack(alignment: .firstTextBaseline) {
+      Text(item.getTitle())
+        .font(.subheadline)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      BibEntryPdfBadge(entry: item)
+    }
+      .swipeActions(edge: .trailing) {
+        if let pdf = item.pdf {
+          Button("Open PDF", systemImage: "doc.richtext") {
+            PdfViewerState.shared.open(pdfId: pdf.id)
+          }
+          .tint(.accentColor)
+        } else {
+          Button("Attach PDF", systemImage: "paperclip") {
+            pdfImportTarget = item
+          }
+          .tint(.indigo)
+        }
+      }
+      .contextMenu {
+        BibEntryPdfMenuItems(entry: item, attach: { pdfImportTarget = item })
+      }
+      .bibEntryPdfImporter(target: $pdfImportTarget)
       .swipeActions(
         edge: .leading,
         content: {

@@ -23,6 +23,8 @@ public enum AppSchemaV1: VersionedSchema {
       FrontMatter.self,
       Equation.self,
       PdfModel.self,
+      PdfMarkupModel.self,
+      AudioRecordingModel.self,
       ImageModel.self
     ]
   }
@@ -1277,6 +1279,8 @@ public func getDevSchema() -> Schema {
     BibEntryModel.self,
     AutoTaggable.self,
     PdfModel.self,
+    PdfMarkupModel.self,
+    AudioRecordingModel.self,
     ImageModel.self
   ])
 }

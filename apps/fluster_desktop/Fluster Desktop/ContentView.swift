@@ -6,6 +6,7 @@
 //
 
 import FlusterData
+import FlusterSwift
 import SwiftData
 import SwiftUI
 
@@ -58,6 +59,9 @@ struct ContentView: View {
     .environmentObject(appState)
     .indexesNotesInSpotlight(appState: appState)
     .assistantInspector(appState: appState)
+    // PDFs opened from pages without a preview (note details) show in a sheet.
+    .pdfViewerFallback()
+    .audioBar()
     .task {
       // Settings › Conundrum Server › "Start with Fluster".
       if UserDefaults.standard.bool(forKey: ConundrumServerController.autoStartKey) {

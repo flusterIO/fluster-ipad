@@ -51,6 +51,40 @@ final class AssistantToolContext {
     onActivity?()
   }
 
+  // MARK: - PDFs
+
+  /// What `readPdf` needs from a PDF, as plain values that can leave the main actor.
+  struct PdfToRead: Sendable {
+    let data: Data
+    let title: String
+    let headline: String
+    /// The most characters to return.
+    let limit: Int
+  }
+
+  /// Finds a PDF by Spotlight id (`pdf:<id>`), id, citation key, or (partial) title, and records
+  /// that it was read.
+  func pdfToRead(_ reference: String) -> PdfToRead? {
+    let trimmed = reference.trimmingCharacters(in: .whitespacesAndNewlines)
+    let id = PdfSpotlightIndexer.pdfId(fromIdentifier: trimmed) ?? trimmed
+    let pdfs = (try? host.modelContext.fetch(FetchDescriptor<PdfModel>())) ?? []
+    let lower = trimmed.lowercased()
+    let pdf =
+      pdfs.first { $0.id == id }
+      ?? pdfs.first { $0.bibEntry?.citationKey?.lowercased() == lower }
+      ?? pdfs.first { PdfText.title(of: $0).lowercased() == lower }
+      ?? pdfs.first { PdfText.title(of: $0).lowercased().contains(lower) }
+    guard let pdf, !trimmed.isEmpty else { return nil }
+    let title = PdfText.title(of: pdf)
+    record("Read “\(title)”")
+    var headline = "id: \(PdfSpotlightIndexer.identifier(for: pdf.id)), title: \(title)"
+    if let key = pdf.bibEntry?.citationKey {
+      headline += ", citation key: \(key) (cite it as [[cite:\(key)]])"
+    }
+    // Pages are longer than notes; allow a few notes' worth.
+    return PdfToRead(data: pdf.data, title: title, headline: headline, limit: noteTextLimit * 3)
+  }
+
   // MARK: - Notes
 
   func allNotes() -> [NoteModel] {

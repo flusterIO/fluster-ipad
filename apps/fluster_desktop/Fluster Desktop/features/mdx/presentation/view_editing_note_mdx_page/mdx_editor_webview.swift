@@ -170,6 +170,10 @@ struct MdxEditorWebview: View {
         }
       )
       .toolbar {
+        // Records into this note; the controls while recording float at the bottom of the window.
+        ToolbarItem(placement: .primaryAction) {
+          AudioRecordButton()
+        }
         ToolbarItem(
           placement: .destructiveAction,
           content: {
@@ -317,7 +321,19 @@ struct MdxEditorWebview: View {
             .accessibilityHidden(true)
         }
         MdxContentWebview(editingNoteId: editingNoteId, showsToolbar: false, followsEditor: true)
+          // A citation's PDF replaces the preview, so the note stays editable beside it.
+          .pdfViewerHost(layouts: [.preview], canExpand: true)
           .frame(minWidth: 280, maxWidth: .infinity, maxHeight: .infinity)
+      }
+      // Expanded, the PDF covers the editor too. Helix stays alive underneath.
+      .pdfViewerHost(layouts: [.fullWidth], canExpand: true)
+      // Quotes from a PDF. Helix can't report its cursor, so they go at the end of the note.
+      .acceptsNoteInsertions(noteId: editingNoteId, placement: .end) { text in
+        if let en = editingNote {
+          handleEditorChange(
+            event: EditorChangeEvent(
+              note_id: en.id, content: NoteInsertionCenter.appending(text, to: en.markdown.body)))
+        }
       }
       .id("helix")
     } else {
@@ -338,6 +354,13 @@ struct MdxEditorWebview: View {
         onLoad: onWebviewLoad,
         mathjaxFontUrl: "/splitview_mdx_editor_mac"
       )
+      // The webview holds both the editor and the preview, so a citation's PDF replaces all of it.
+      // The webview stays loaded underneath, keeping unsaved edits.
+      .pdfViewerHost()
+      // Quotes from a PDF go in at the editor's cursor.
+      .acceptsNoteInsertions(noteId: editingNoteId, placement: .cursor) { text in
+        webView.evaluateJavaScript(NoteInsertionCenter.webviewInsertScript(text))
+      }
     }
   }
 

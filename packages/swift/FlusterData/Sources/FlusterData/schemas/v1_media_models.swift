@@ -74,6 +74,10 @@ extension AppSchemaV1 {
     /// The bibliography entry this PDF is the source document for, if any.
     @Relationship(deleteRule: .nullify, inverse: \BibEntryModel.pdf)
     public var bibEntry: BibEntryModel? = nil
+    /// Drawings and markup on the PDF's pages, one per marked-up page. Kept apart from `data`,
+    /// so the original document never changes and an edit syncs only that page.
+    @Relationship(deleteRule: .cascade, inverse: \PdfMarkupModel.pdf)
+    public var markups: [PdfMarkupModel] = []
 
     public init(
       id: String? = nil,
@@ -107,6 +111,112 @@ extension AppSchemaV1 {
       self.contentHash = contentHash
       self.pageCount = PDFDocument(data: newData)?.pageCount
       self.utime = .now
+    }
+  }
+
+  /// The PaperKit markup drawn on one page of a `PdfModel`: Apple Pencil drawings, shapes, text
+  /// boxes, highlights and the rest, as `PaperMarkup.dataRepresentation()`.
+  ///
+  /// The markup is stored in the page's own coordinate space, `pageWidth` × `pageHeight` points
+  /// with the origin at the top left, so it lines up at any zoom and on any device.
+  ///
+  /// A device whose PaperKit is too old to read `data` (it was written by a newer OS) shows
+  /// `thumbnail` instead, read-only: Apple's recommended handling for newer markup.
+  @Model
+  public final class PdfMarkupModel {
+    /// `<pdf id>#page<index>`: the same on every device, so two devices marking up the same page
+    /// write the same record and sync resolves it like any other edit.
+    @Attribute(.unique) public var id: String
+    /// The page, from 0.
+    public var pageIndex: Int
+    /// `PaperMarkup.dataRepresentation()`.
+    @Attribute(.externalStorage) public var data: Data
+    /// A PNG of the markup alone, on a transparent background, at the page's size or larger.
+    @Attribute(.externalStorage) public var thumbnail: Data? = nil
+    /// The size of the page the markup was drawn on, in points.
+    public var pageWidth: Double
+    public var pageHeight: Double
+    /// Text PaperKit recognized in the markup (`PaperMarkup.indexableContent`), for search.
+    public var indexableText: String? = nil
+    public var ctime: Date
+    /// Set whenever the markup changes. Decides which edit wins when two devices change a page.
+    public var utime: Date
+    public var pdf: PdfModel? = nil
+
+    public init(
+      pdfId: String,
+      pageIndex: Int,
+      data: Data,
+      thumbnail: Data? = nil,
+      pageSize: CGSize,
+      indexableText: String? = nil,
+      ctime: Date = .now,
+      utime: Date = .now
+    ) {
+      self.id = PdfMarkupModel.id(pdfId: pdfId, pageIndex: pageIndex)
+      self.pageIndex = pageIndex
+      self.data = data
+      self.thumbnail = thumbnail
+      self.pageWidth = pageSize.width
+      self.pageHeight = pageSize.height
+      self.indexableText = indexableText
+      self.ctime = ctime
+      self.utime = utime
+    }
+
+    /// The record id for a page: the same on every device.
+    public static func id(pdfId: String, pageIndex: Int) -> String {
+      "\(pdfId)#page\(pageIndex)"
+    }
+
+    public var pageSize: CGSize { CGSize(width: pageWidth, height: pageHeight) }
+  }
+
+  /// An audio recording, such as a lecture, made in Fluster or imported. Notes link to it (and to
+  /// moments in it) with `fluster-audio://` links (`FlusterAudioLink`), which open Fluster's
+  /// player.
+  ///
+  /// The transcript is made on device by Apple's Speech framework, as timed segments
+  /// (`AudioTranscriptSegment`), so a line of it can be played or linked to.
+  @Model
+  public final class AudioRecordingModel {
+    @Attribute(.unique) public var id: String
+    public var title: String
+    /// The audio file's bytes.
+    @Attribute(.externalStorage) public var data: Data
+    /// The file's extension, which says how to read `data`. `m4a` (AAC) for recordings.
+    public var fileExtension: String
+    /// The length in seconds.
+    public var duration: Double
+    /// The note the recording was made in, if any.
+    public var noteId: String? = nil
+    /// `[AudioTranscriptSegment]` as JSON. `nil` until transcribed. See `transcript`.
+    @Attribute(.externalStorage) public var transcriptData: Data? = nil
+    /// The transcript as plain text, for search.
+    @Attribute(.externalStorage) public var transcriptText: String? = nil
+    /// The language it was transcribed in, as a BCP-47 identifier (`en-US`).
+    public var transcriptLocale: String? = nil
+    public var ctime: Date
+    public var utime: Date
+
+    public init(
+      id: String? = nil,
+      title: String,
+      data: Data,
+      fileExtension: String = "m4a",
+      duration: Double,
+      noteId: String? = nil,
+      ctime: Date = .now,
+      utime: Date = .now
+    ) {
+      self.id = id ?? UUID().uuidString
+      self.title = title
+      self.data = data
+      self.fileExtension = fileExtension
+      self.duration = duration
+      self.noteId = noteId
+      self.ctime = ctime
+      self.utime = utime
     }
   }
 

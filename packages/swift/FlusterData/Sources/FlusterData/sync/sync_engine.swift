@@ -90,8 +90,10 @@ public final class SyncEngine {
     do {
       // Import in dependency order, so references usually resolve in the same pass:
       // PDFs before the bibliography entries that attach them, entries before the notes
-      // that cite them, notes before their paper pages.
+      // that cite them, notes before their paper pages, PDFs before their pages' markup.
       try importRecords(PdfSync.self, &state, &report)
+      try importRecords(PdfMarkupSync.self, &state, &report)
+      try importRecords(AudioRecordingSync.self, &state, &report)
       try importRecords(ImageSync.self, &state, &report)
       try importRecords(BibEntrySync.self, &state, &report)
       try importRecords(NoteSync.self, &state, &report)
@@ -99,6 +101,8 @@ public final class SyncEngine {
       try resolvePendingLinks(&state)
 
       try exportRecords(PdfSync.self, &state, &report)
+      try exportRecords(PdfMarkupSync.self, &state, &report)
+      try exportRecords(AudioRecordingSync.self, &state, &report)
       try exportRecords(ImageSync.self, &state, &report)
       try exportRecords(BibEntrySync.self, &state, &report)
       try exportRecords(NoteSync.self, &state, &report)

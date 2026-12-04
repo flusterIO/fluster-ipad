@@ -242,6 +242,11 @@ struct WebViewContainer: NSViewRepresentable {
       // Check if the navigation was triggered by a user clicking a link
       if navigationAction.navigationType == .linkActivated {
         if let url = navigationAction.request.url {
+          // A citation's linked PDF opens in Fluster's PDF viewer.
+          if MainActor.assumeIsolated({ PdfViewerState.shared.open(url: url) || AudioPlayer.shared.open(url: url) }) {
+            decisionHandler(.cancel)
+            return
+          }
           // Open the URL in the system default browser
           NSWorkspace.shared.open(url)
 

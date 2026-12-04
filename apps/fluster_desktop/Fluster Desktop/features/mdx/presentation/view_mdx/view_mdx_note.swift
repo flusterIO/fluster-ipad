@@ -76,6 +76,8 @@ struct MdxContentWebview: View {
         mathjaxFontUrl: "/standalone_mdx_preview_mac",
         followsExternalEditor: followsEditor
       )
+      // Beside an editor, the editor's page hosts the PDF viewer.
+      .pdfViewerHost(isEnabled: showsToolbar)
       // Beside an editor, the editor's page has the panel.
       .renderingDiagnosticsPanel(
         noteId: editingNoteId, noteBody: editingNote?.markdown.body, isEnabled: showsToolbar)

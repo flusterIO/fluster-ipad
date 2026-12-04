@@ -88,6 +88,11 @@ struct BibtexEditorWebview: View {
       }
     )
     .toolbar(content: {
+      if let entry = editingItem {
+        ToolbarItem(id: "bib-entry-pdf", placement: .primaryAction) {
+          BibEntryPdfToolbarButton(entry: entry)
+        }
+      }
       ToolbarItem(
         id: "save-bib-entry", placement: .primaryAction,
         content: {

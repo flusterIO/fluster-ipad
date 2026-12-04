@@ -60,4 +60,7 @@ public enum AppStorageKeys: String {
   case showRenderingErrorsPanel
   /// macOS: the rendering errors panel's height in points. Defaults to 200.
   case renderingErrorsPanelHeight
+  /// Whether PDF markup (PaperKit drawings, highlights, shapes) is drawn over PDF pages in the
+  /// PDF viewer. Defaults to true.
+  case pdfShowsMarkup
 }
