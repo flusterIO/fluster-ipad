@@ -10,6 +10,8 @@ import Foundation
 
 public enum EditorErrorMessageId {
     case attemptToSaveEmptyBibEntry, attemptToUpdateOneBibEntryAsMany
+    /// An edit to an existing entry couldn't be applied (`BibEntryEditError`).
+    case invalidBibEntryEdit
 }
 
 public struct EditorErrorMessage: Identifiable {

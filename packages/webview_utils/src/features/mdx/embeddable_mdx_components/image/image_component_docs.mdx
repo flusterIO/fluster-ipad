@@ -1,6 +1,6 @@
 ## Image
 
-> For now, Fluster only supports remote images via a URL. This is due entirely to my living and financial limitations, not having my own iPhone to test against. As soon as my financial situation allows I will add support for local images directly from your device.
+`src` is a URL, or the id of an image in your library: add images on Fluster's Assets page, give each one an id, and embed it with `<Image src="my-diagram" />`. Images synced from your notes folder can also be embedded by their path, like `src="assets/diagram.png"`.
 
 ````tsx -- title="minimal_example.cdrm"
 <Image src="https://markdown-here.com/img/icon256.png" />

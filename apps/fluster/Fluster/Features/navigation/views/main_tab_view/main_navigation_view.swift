@@ -286,6 +286,19 @@ struct MainView: View {
           .customizationBehavior(.disabled, for: .tabBar)
           .defaultVisibility(.hidden, for: .tabBar)
           Tab(
+            "Assets",
+            systemImage: "photo.stack",
+            value: IpadMainViewTab.assets
+          ) {
+            // Recordings, images and (later) 3D models, with the ids notes embed them by.
+            NavigationStack {
+              AssetsPage()
+                .navigationTitle("Assets")
+            }
+          }
+          .customizationID(IpadMainViewTab.assets.rawValue)
+          .defaultVisibility(.hidden, for: .tabBar)
+          Tab(
             "Settings",
             systemImage: "gearshape.fill",
             value: IpadMainViewTab.settings

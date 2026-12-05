@@ -14,7 +14,8 @@ import FlusterData
 struct BibEntryListItemView: View {
   var item: BibEntryModel
   @Binding var editing: BibEntryModel?
-  @State private var confirmationModalModel: Bool = false
+  /// The entry being deleted. Only deleted if no note uses it.
+  @State private var deletionTarget: BibEntryModel?
   @Environment(\.modelContext) var modelContext
   @Environment(\.dismiss) var dismiss
   @Environment(NoteModel.self) var editingNote: NoteModel?
@@ -48,14 +49,7 @@ struct BibEntryListItemView: View {
       .swipeActions(
         edge: .leading,
         content: {
-          Button(
-            action: {
-              confirmationModalModel = true
-            },
-            label: {
-              Label("Delete", systemImage: "trash")
-            }
-          )
+          BibEntryDeleteButton { deletionTarget = item }
           Button(
             action: {
               editing = item
@@ -73,16 +67,6 @@ struct BibEntryListItemView: View {
           }
         }
       )
-      .confirmationDialog(
-        "Delete this bibliography entry?",
-        isPresented: $confirmationModalModel,
-      ) {
-        Button("Cancel", role: .cancel) {}
-        Button("Delete") {
-          modelContext.delete(item)
-        }
-      } message: {
-        Text("Delete this bibliography entry?")
-      }
+      .bibEntryDeletion(target: $deletionTarget)
   }
 }

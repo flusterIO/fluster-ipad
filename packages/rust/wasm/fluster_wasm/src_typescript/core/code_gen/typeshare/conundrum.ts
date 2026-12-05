@@ -518,6 +518,67 @@ export interface AiSerializationRequestPhase1 {
 	parsing_result: GeneralCodeBlock;
 }
 
+/**
+ * ## Audio
+ * 
+ * Embeds an audio recording from the host app's library, like a lecture recorded in Fluster. The
+ * recording is found by its `id`, which is set (and can be changed) on Fluster's Assets page.
+ * In the page it's a card with a play button: the host app plays it, with its transcript.
+ * 
+ * The full user-facing documentation lives in `embedded/component_docs/audio-full.mdx` and is
+ * registered through [`audio_component_config`](super::audio_config::audio_component_config).
+ * 
+ * ### Properties
+ * 
+ * - `id` (required): the recording's id: letters, digits, `-` and `_`.
+ * - `title` (optional): the label on the card. Defaults to the id.
+ * - Any sizable property.
+ * 
+ * ### Example
+ * 
+ * ```tsx
+ * <Audio id="lecture4" title="Lecture 4: Entropy" />
+ * ```
+ * 
+ * Link to a moment in it with `[the proof](audio:lecture4@12:30)`, which plays it from 12
+ * minutes 30 seconds. See [`AudioTimestampLink`](crate::parsers::markdown::links::audio_timestamp::AudioTimestampLink).
+ */
+export interface AudioComponent {
+	/** The recording's id in the host's library. */
+	id: ConundrumString;
+	/** The label on the card. The id when not set. */
+	title?: ConundrumString;
+	sizable: SizablePropsGroup;
+}
+
+/**
+ * If only 2 components are passed, as in `[My link](video:myId@4:30)`, it is
+ * assumed to be minutes and seconds. If three components are passed, it will
+ * be applied as `minutes:seconds:hours`
+ */
+export interface Timestamp {
+	min: number;
+	hours?: number;
+	sec: number;
+}
+
+/**
+ * ## Audio link
+ * 
+ * A link to an audio recording, and optionally a moment in it: `[the proof](audio:lecture4@12:30)`
+ * plays the recording named `lecture4` (its `id`, as in `<Audio id="lecture4" />`) from 12
+ * minutes 30 seconds. Without a time, `[lecture](audio:lecture4)` plays it from the start.
+ * 
+ * Ids are letters, digits, `-` and `_`. Times are `m:ss` or `h:mm:ss`. The host app plays the
+ * recording: the link's `href` is written back out as `audio:<id>@<time>`.
+ */
+export interface AudioTimestampLink {
+	/** The recording's id. */
+	id: string;
+	/** Where to start playing. `None` plays from the start. */
+	time?: Timestamp;
+}
+
 /** One stop of a continuous color scale. */
 export interface ColorStop {
 	/** From 0 to 1. */
@@ -1480,7 +1541,8 @@ export type MarkdownLinkTarget =
 	/** This currently only supports linking to id's on the same page. */
 	| { tag: "DomId", content: DOMId }
 	| { tag: "NoteId", content: string }
-	| { tag: "AudioTimestamp", content: Timestamp }
+	/** `audio:<id>@<time>`: a moment in an audio recording, played by the host app. */
+	| { tag: "AudioTimestamp", content: AudioTimestampLink }
 	| { tag: "VideoTimestamp", content: Timestamp };
 
 export interface MarkdownLinkResult {
@@ -1753,6 +1815,7 @@ export enum EmbeddableComponentName {
 	Image = "Image",
 	Youtube = "Youtube",
 	LocalVideo = "Video",
+	Audio = "Audio",
 	Logic = "Logic",
 	/** The original name of `LinePlot`. */
 	Plot = "Plot",
@@ -1799,6 +1862,12 @@ export interface UIParams {
 	font_scalar: number;
 	math_font_scalar: number;
 	syntax_theme?: SupportedCodeBlockTheme;
+	/**
+	 * The base URL of the host's asset library, like Fluster's `fluster-asset://`. When set, an
+	 * `Image` whose `src` is a library name or path (no scheme, no leading `/`) loads from
+	 * `<base>image/<src>`. See [`UIParams::asset_url`].
+	 */
+	asset_base_url?: string;
 }
 
 export enum ConundrumCompileTarget {
@@ -1966,6 +2035,7 @@ export type ConundrumComponentType =
 	| { tag: "Color", content: ColorComponent }
 	| { tag: "Youtube", content: YoutubeComponent }
 	| { tag: "LocalVideo", content: LocalVideoComponent }
+	| { tag: "Audio", content: AudioComponent }
 	| { tag: "Logic", content: LogicComponent }
 	| { tag: "LinePlot", content: LinePlot }
 	| { tag: "ScatterPlot", content: ScatterPlot }
@@ -2203,17 +2273,6 @@ export interface TabsGroup {
 	sizable?: SizablePropsGroup;
 	children: Children;
 	id: DOMId;
-}
-
-/**
- * If only 2 components are passed, as in `[My link](video:myId@4:30)`, it is
- * assumed to be minutes and seconds. If three components are passed, it will
- * be applied as `minutes:seconds:hours`
- */
-export interface Timestamp {
-	min: number;
-	hours?: number;
-	sec: number;
 }
 
 export interface TitleGroup {
@@ -2651,6 +2710,7 @@ export enum EmbeddableComponentId {
 	EqRef = "equation-reference",
 	Youtube = "youtube",
 	LocalVideo = "video",
+	Audio = "audio",
 	Logic = "logic",
 	FigRef = "figure-reference",
 	LinePlot = "line-plot",
@@ -2696,6 +2756,11 @@ export enum InContentDocumentationId {
 	 * `conundrum_docgen/templates/docs/embedded/in_content/math.cdrm`.
 	 */
 	Math = "Math",
+	/**
+	 * Recording audio into a note in the Fluster apps: marked moments, playback and transcripts.
+	 * Written in `conundrum_docgen/templates/docs/embedded/in_content/audio.cdrm`.
+	 */
+	AudioIntegration = "AudioIntegration",
 }
 
 export enum InContentDocumentationSource {

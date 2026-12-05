@@ -19,7 +19,11 @@ struct BibtexEditorWebview: View {
   let editingNoteId: String?
   /// If editingItem != nil, the editingItem will be updated. Else, a new bibEntry will be created
   public var editingItem: BibEntryModel?
+  /// The BibTeX being edited. For an existing entry, it's applied on save with
+  /// `BibEntryModel.applyEdit`, which keeps the entry's id and citation key.
   @State private var newItemData: String = ""
+  /// Shown after saving when the edit changed the citation key, which was put back.
+  @State private var keptKeyNotice: String?
   @State private var showCantSaveEmpty: Bool = false
   @State private var webView: WKWebView = WKWebView(
     frame: .zero, configuration: getWebViewConfig()
@@ -59,6 +63,7 @@ struct BibtexEditorWebview: View {
     self.associateWithEditingNote = associateWithEditingNote
     self.editingNoteId = editingNoteId
     self.editingItem = editingBibEntry
+    self._newItemData = State(initialValue: editingBibEntry?.data ?? "")
     self._ghosttyEditorText = State(initialValue: editingBibEntry?.data ?? "")
     if let id = editingNoteId {
       self._notes = Query(
@@ -77,6 +82,19 @@ struct BibtexEditorWebview: View {
 
   var body: some View {
     editor
+    .navigationTitle(editingItem == nil ? "New Bibliography Entry" : "Edit Bibliography Entry")
+    .navigationSubtitle(editingItem?.citationKey.map { "Cited as \($0)" } ?? "")
+    .alert(
+      "Citation Key Kept",
+      isPresented: Binding(get: { keptKeyNotice != nil }, set: { if !$0 { keptKeyNotice = nil } })
+    ) {
+      Button("OK") {
+        keptKeyNotice = nil
+        dismiss()
+      }
+    } message: {
+      Text(keptKeyNotice ?? "")
+    }
     .sheet(
       item: $warningMsg,
       content: { s in
@@ -103,7 +121,7 @@ struct BibtexEditorWebview: View {
             label: {
               Label(
                 title: {
-                  Text("Success")
+                  Text("Save")
                 },
                 icon: {
                   Image(systemName: "checkmark")
@@ -124,8 +142,8 @@ struct BibtexEditorWebview: View {
     .onChange(of: useGhosttyEditor) { syncEditorMode() }
     .onAppear { syncEditorMode() }
     .task(priority: .high, {
-        if let ei = editingItem, !editorMode.ghostty {
-            await self.setBibEntryData(data: ei)
+        if editingItem != nil, !editorMode.ghostty {
+            setEntryBodyByString(entryBody: newItemData)
         }
     })
   }
@@ -157,7 +175,7 @@ struct BibtexEditorWebview: View {
         }
         .onAppear {
           // Picks up the current text if the setting was switched on while this editor was open.
-          ghosttyEditorText = editingItem?.data ?? newItemData
+          ghosttyEditorText = newItemData
         }
         // Rebuild on every keymap change (Helix ↔ built-in), as a theme change already does.
         .id(editorMode.keymap)
@@ -180,7 +198,6 @@ struct BibtexEditorWebview: View {
   }
 
   func handleSave() {
-    // Nothing to do if editingItem != nil, item should have been updated as the content was updated. Thanks to Apple's magic, that's all that needs to be done, which still blows my mind.
     if editingItem == nil {
       if newItemData.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
           warningMsg = NotificationItem.fromMessage("You can't save an empty file. Please enter valid biblatex.")
@@ -210,12 +227,18 @@ struct BibtexEditorWebview: View {
         }
         dismiss()
       }
-    } else {
-      let splitByEntry = FlusterBibliography.splitBiblatexToRawStrings(fileContent: newItemData)
-      if let ei = editingItem, splitByEntry.count == 1 {
-        ei.data = splitByEntry[0]
-        modelContext.insert(ei)
-      } else {
+    } else if let ei = editingItem {
+      // Same entry, same id and citation key: notes that cite it keep working.
+      do {
+        let outcome = try ei.applyEdit(newItemData, in: modelContext)
+        try? modelContext.save()
+        if let message = outcome.keptKeyMessage {
+          keptKeyNotice = message
+        } else {
+          dismiss()
+        }
+      } catch {
+        warningMsg = NotificationItem.fromMessage(error.localizedDescription)
       }
     }
   }
@@ -223,11 +246,7 @@ struct BibtexEditorWebview: View {
     try await EditorState.setEditorKeymap(keymap: editorKeymap, eval: webView.evaluateJavaScript)
   }
   func handleEditorChange(newValue: String) {
-    if let ei = editingItem {
-      ei.data = newValue
-    } else {
-      newItemData = newValue
-    }
+    newItemData = newValue
   }
   func setEntryBodyByString(entryBody: String) {
     Task {
@@ -262,11 +281,8 @@ struct BibtexEditorWebview: View {
     }
   }
   func onWebviewLoad() async {
-    if let entry = editingItem {
-      await setBibEntryData(data: entry)
-    } else {
-      setEntryBodyByString(entryBody: newItemData)
-    }
+    // The staged text: an existing entry's BibTeX, plus any edits not yet saved.
+    setEntryBodyByString(entryBody: newItemData)
     Task {
       try? await setEditorKeymap(editorKeymap: editorKeymap)
     }

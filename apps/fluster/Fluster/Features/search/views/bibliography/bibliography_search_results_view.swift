@@ -14,8 +14,10 @@ import SwiftUI
 struct BibliographySearchResultsViewQueryWrapped: View {
   @Query() var bibEntries: [BibEntryModel]
   @Environment(\.modelContext) var modelContext
-  @State private var confirmationModalOpen: Bool = false
+  /// The entry being deleted. Only deleted if no note uses it.
   @State private var deletingBibEntry: BibEntryModel? = nil
+  /// The entry being edited. Edits keep its id and citation key.
+  @State private var editingBibEntry: BibEntryModel? = nil
     @State private var errorMessage: EditorErrorMessage?
   @Binding var searchQuery: String
   @Binding var editingNote: NoteModel?
@@ -55,7 +57,7 @@ struct BibliographySearchResultsViewQueryWrapped: View {
       )
     } else {
       List {
-        ForEach(bibEntries, id: \.id) { item in
+        ForEach(filteredEntries, id: \.id) { item in
           NavigationLink(
             destination: {
               ByBibEntrySearchResults(
@@ -69,40 +71,27 @@ struct BibliographySearchResultsViewQueryWrapped: View {
               )
             }
           )
-          .swipeActions(
-            edge: .leading,
-            content: {
-              Button(
-                "Delete",
-                role: .destructive
-              ) {
-                deletingBibEntry = item
-                confirmationModalOpen = true
-              }
-            }
-          )
+          .swipeActions(edge: .trailing) {
+            BibEntryDeleteButton { deletingBibEntry = item }
+            BibEntryEditButton { editingBibEntry = item }
+              .tint(.accentColor)
+          }
+          .contextMenu {
+            BibEntryEditButton { editingBibEntry = item }
+            Divider()
+            BibEntryDeleteButton { deletingBibEntry = item }
+          }
         }
       }
-      .onChange(
-        of: confirmationModalOpen,
-        {
-          if !confirmationModalOpen {
-            deletingBibEntry = nil
-          }
+      .bibEntryDeletion(target: $deletingBibEntry)
+      .sheet(item: $editingBibEntry) { _ in
+        NavigationStack {
+          CreateBibEntrySheetView(
+            ignoreEditingNote: true, editingNote: $editingNote, editingBibEntry: $editingBibEntry,
+            errorMessage: $errorMessage
+          )
+          .navigationTitle("Edit Bibliography Entry")
         }
-      )
-      .confirmationDialog(
-        "Delete this bibliography entry?",
-        isPresented: $confirmationModalOpen,
-      ) {
-        Button("Delete") {
-          if let deletingBibEntryExists = deletingBibEntry {
-            modelContext.delete(deletingBibEntryExists)
-            deletingBibEntry = nil
-          }
-        }
-      } message: {
-        Text("Delete this bibliography entry?")
       }
       .searchable(
         text: $searchQuery,

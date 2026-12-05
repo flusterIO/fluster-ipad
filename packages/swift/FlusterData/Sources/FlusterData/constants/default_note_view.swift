@@ -4,7 +4,7 @@ import Foundation
 public enum MainViewKey: String, Codable, Hashable {
   case dashboard, paper, settings, search, createNote, bookmarks, globalBibliography,
     noteEditingPage, noteViewMdx, editingNoteBibliography, editingNoteDetails, globalDictionary,
-    chat
+    chat, assets
 }
 
 public enum DefaultNoteView: String, CaseIterable {

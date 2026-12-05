@@ -239,7 +239,9 @@ final class PdfDocumentViewController: PdfPlatformViewController {
   private func blankMarkup(for overlay: PdfPageOverlay) -> PaperMarkup {
     var markup = PaperMarkup(bounds: CGRect(origin: .zero, size: overlay.pageSize))
     // The PDF page shows through.
-    markup.backgroundColor = CGColor(gray: 0, alpha: 0)
+    if #available(macOS 27.0, iOS 27.0, *) {
+      markup.backgroundColor = CGColor(gray: 0, alpha: 0)
+    }
     return markup
   }
 

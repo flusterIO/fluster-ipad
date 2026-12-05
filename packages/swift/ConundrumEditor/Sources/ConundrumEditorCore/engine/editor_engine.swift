@@ -121,6 +121,7 @@ public final class EditorEngine {
     switch command {
       case .insertText(let string):
         guard !string.isEmpty else { return false }
+        if expandMathShorthand(string) { return true }
         return replace(cursor, cursor, with: string, kind: string.count == 1 && string != "\n" ? .typing : .other)
 
       case .insertNewline:
@@ -188,6 +189,28 @@ public final class EditorEngine {
         restore(snapshot)
         return true
     }
+  }
+
+  // MARK: - Shorthands
+
+  /// In a Conundrum note's math, a second `*` turns `**` into `^{}` and a second `_` turns `__`
+  /// into `_{}`, leaving the cursor between the braces. See `MathShorthand`.
+  private func expandMathShorthand(_ typed: String) -> Bool {
+    guard configuration.language == .cdrm, let command = MathShorthand.command(for: typed),
+      cursor.column > 0
+    else { return false }
+    let line = Array(buffer.line(cursor.line))
+    guard cursor.column <= line.count, String(line[cursor.column - 1]) == typed else { return false }
+    // `\*` and `\_` are escaped characters, not the start of a shorthand.
+    if cursor.column > 1 && line[cursor.column - 2] == "\\" { return false }
+    let before = buffer.text(from: .zero, to: TextPosition(line: cursor.line, column: cursor.column - 1))
+    guard MathShorthand.isInMath(textBeforeCursor: before) else { return false }
+    let start = TextPosition(line: cursor.line, column: cursor.column - 1)
+    guard replace(start, cursor, with: command + "{}", kind: .typing) else { return false }
+    // Between the braces.
+    cursor = TextPosition(line: cursor.line, column: cursor.column - 1)
+    cursorAfterLastEdit = cursor
+    return true
   }
 
   // MARK: - Editing primitives

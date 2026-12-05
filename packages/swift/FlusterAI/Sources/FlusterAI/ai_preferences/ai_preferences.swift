@@ -101,6 +101,17 @@ public enum AIFeature: String, CaseIterable, Identifiable, Sendable {
     }
   }
 
+  /// Whether the feature only rewrites the user's own text (summarizing their notes) rather than
+  /// answering open questions. These run the on-device model with
+  /// `.permissiveContentTransformations` guardrails: the default guardrails often refuse
+  /// ordinary notes (a physics note about decay, a history note about a war) as "unsafe".
+  public var transformsUserContent: Bool {
+    switch self {
+      case .dashboardInsight, .noteSummary: return true
+      case .chat, .assistant: return false
+    }
+  }
+
   /// The UserDefaults key holding this feature's setting. Use it with `@AppStorage`.
   public var storageKey: String { "aiFeatureMode_\(rawValue)" }
 }

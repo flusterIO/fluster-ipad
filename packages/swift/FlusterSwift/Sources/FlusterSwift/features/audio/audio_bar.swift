@@ -227,7 +227,7 @@ private struct AudioPlayerBar: View {
         .fixedSize()
         .help("Playback speed")
         Button {
-          let link = AudioTime.link(recordingId: player.recordingId ?? "", at: player.currentTime)
+          let link = AudioTime.link(reference: recording?.reference ?? "", at: player.currentTime)
           NoteInsertionCenter.shared.insert("⏱ \(link) ")
         } label: {
           Label("Link to This Moment", systemImage: "link.badge.plus")
@@ -336,10 +336,10 @@ struct AudioTranscriptView: View {
             .contextMenu {
               Button("Link to This Moment", systemImage: "link.badge.plus") {
                 NoteInsertionCenter.shared.insert(
-                  "⏱ " + AudioTime.link(recordingId: recording.id, at: segment.start) + " ")
+                  "⏱ " + AudioTime.link(reference: recording.reference, at: segment.start) + " ")
               }
               Button("Quote in Note", systemImage: "text.quote") {
-                let link = AudioTime.link(recordingId: recording.id, at: segment.start)
+                let link = AudioTime.link(reference: recording.reference, at: segment.start)
                 NoteInsertionCenter.shared.insert("> \(segment.text)\n>\n> — \(link)")
               }
             }

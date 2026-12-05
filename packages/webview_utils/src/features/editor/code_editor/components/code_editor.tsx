@@ -36,6 +36,7 @@ import { type WithNullableOptionals } from "../../../../core/utils/types/utility
 import { cn } from "../../../../core/utils/cn";
 /* import { getBibtexSnippets } from "../data/snippets/bibtex_snippets"; */
 import { linter, type LintSource } from "@codemirror/lint";
+import { mathShorthand } from "../methods/math_shorthand";
 
 const connector = connect((state: GlobalAppState) => ({
     baseKeymap: state.editor.baseKeymap,
@@ -162,6 +163,8 @@ export const CodeEditorInner = connector(({
                 Prec.high(markdownLanguage.data.of({
                     autocomplete: mdxCompletionSource
                 })),
+                // `**` → `^{}` and `__` → `_{}` inside math.
+                mathShorthand,
             ]
         } else {
             extensions = [

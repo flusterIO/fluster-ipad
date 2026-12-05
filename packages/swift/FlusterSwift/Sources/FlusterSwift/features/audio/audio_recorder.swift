@@ -14,8 +14,9 @@ import SwiftData
 /// Records audio into a note: a lecture, a meeting, a thought.
 ///
 /// Recording runs in the background of the window (see `.audioBar()`), so you can keep writing
-/// while it records. "Mark moment" drops a link to the current time into the note. When you stop,
-/// the recording is saved (`AudioRecordingModel`), a link to it goes into the note, and it's
+/// while it records. "Mark moment" drops an `audio:` link to the current time into the note. When
+/// you stop, the recording is saved (`AudioRecordingModel`) with a name like
+/// `recording-2026-12-04-1530`, an `Audio` component for it goes into the note, and it's
 /// transcribed on device.
 @MainActor
 @Observable
@@ -36,8 +37,11 @@ public final class AudioRecorder {
   /// Why recording couldn't start or save, for an alert.
   public var errorMessage: String?
 
-  /// The id the recording will be saved with, so moments can link to it while recording.
+  /// The id the recording will be saved with.
   public private(set) var recordingId: String?
+  /// The name it will be saved with (`recording-2026-12-04-1530`), so moments can link to it
+  /// while recording. Changed on the Assets page.
+  public private(set) var recordingName: String?
   @ObservationIgnored private var recorder: AVAudioRecorder?
   @ObservationIgnored private var fileURL: URL?
   @ObservationIgnored private var noteId: String?
@@ -93,6 +97,7 @@ public final class AudioRecorder {
       self.recorder = recorder
       self.fileURL = url
       self.recordingId = id
+      self.recordingName = Self.newName(in: modelContext)
       self.noteId = NoteInsertionCenter.shared.activeNoteId
       elapsed = 0
       status = .recording
@@ -117,8 +122,8 @@ public final class AudioRecorder {
 
   /// Inserts a link to the current moment into the note being edited.
   public func markMoment() {
-    guard isActive, let recordingId else { return }
-    let link = AudioTime.link(recordingId: recordingId, at: elapsed)
+    guard isActive, let recordingName else { return }
+    let link = AudioTime.link(reference: recordingName, at: elapsed)
     NoteInsertionCenter.shared.insert("⏱ \(link) ")
   }
 
@@ -136,13 +141,18 @@ public final class AudioRecorder {
       let data = try Data(contentsOf: fileURL)
       try? FileManager.default.removeItem(at: fileURL)
       let title = "Recording, " + Date.now.formatted(date: .abbreviated, time: .shortened)
+      // Another device may have taken the name while recording; moments already link to it, so
+      // it's only changed then.
+      let name =
+        recordingName.flatMap {
+          AudioRecordingModel.isNameAvailable($0, in: modelContext) ? $0 : nil
+        } ?? Self.newName(in: modelContext)
       let recording = AudioRecordingModel(
-        id: recordingId, title: title, data: data, duration: max(duration, elapsed), noteId: noteId)
+        id: recordingId, name: name, title: title, data: data, duration: max(duration, elapsed),
+        noteId: noteId)
       modelContext.insert(recording)
       try? modelContext.save()
-      let link = FlusterAudioLink.url(recordingId: recordingId)?.absoluteString ?? ""
-      NoteInsertionCenter.shared.insert(
-        "🎙 [\(title)](\(link)) (\(AudioTime.format(recording.duration)))")
+      NoteInsertionCenter.shared.insert(recording.component)
       AudioTranscription.shared.transcribe(recordingId: recordingId, in: modelContext)
     } catch {
       errorMessage = "The recording couldn't be saved: \(error.localizedDescription)"
@@ -163,12 +173,23 @@ public final class AudioRecorder {
     recorder = nil
     fileURL = nil
     recordingId = nil
+    recordingName = nil
     noteId = nil
     status = .idle
     level = 0
     #if os(iOS)
       try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     #endif
+  }
+
+  /// `recording-2026-12-04-1530`, free in the library when it's known.
+  private static func newName(in modelContext: ModelContext?) -> String {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd-HHmm"
+    let base = "recording-" + formatter.string(from: .now)
+    guard let modelContext else { return base }
+    return AudioRecordingModel.availableName(from: base, in: modelContext)
   }
 
   private func startMetering() {

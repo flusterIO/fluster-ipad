@@ -6,6 +6,7 @@
 //
 
 import FlusterData
+import FlusterSwift
 import SwiftData
 import SwiftUI
 import WebKit
@@ -48,6 +49,10 @@ struct MainViewSwitch: View {
       case .bookmarks:
         BookmarksPageView()
           .navigationTitle("Bookmarks")
+      case .assets:
+        // Recordings, images and (later) 3D models, with the ids notes embed them by.
+        AssetsPage()
+          .navigationTitle("Assets")
       case .search:
         GlobalSearchPage()
           .navigationTitle("Search")

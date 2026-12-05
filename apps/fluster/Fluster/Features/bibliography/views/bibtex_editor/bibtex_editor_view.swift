@@ -21,6 +21,8 @@ public struct BibtexEditorWebview: View {
   @Binding private var webView: WKWebView
   @Binding private var newItemData: String
   @Binding private var errorMessage: EditorErrorMessage?
+  /// Shown after saving when the edit changed the citation key, which was put back.
+  @State private var keptKeyNotice: String?
   @Environment(\.modelContext) private var modelContext: ModelContext
   @Environment(\.colorScheme) private var colorScheme: ColorScheme
   @Environment(\.dismiss) private var dismiss
@@ -63,7 +65,11 @@ public struct BibtexEditorWebview: View {
         SplitviewEditorWebviewActions.onBibEditorChange.rawValue
       ],
       messageHandler: self.messageHandler,
-      onLoad: nil,
+      // An existing entry's BibTeX (`newItemData`, set by the presenting view) goes in the editor.
+      // Captures values, not the view, so the closure can be `@Sendable`.
+      onLoad: { [content = editingItem == nil ? "" : newItemData, webView] in
+        await Self.showStagedContent(content, in: webView)
+      },
       srcUrl: "/bibtex_editor_webview_ipad"
     )
     .alert(
@@ -88,6 +94,17 @@ public struct BibtexEditorWebview: View {
         Text(errorMessage?.title ?? "Unknown Error")
       }
     )
+    .alert(
+      "Citation Key Kept",
+      isPresented: Binding(get: { keptKeyNotice != nil }, set: { if !$0 { keptKeyNotice = nil } })
+    ) {
+      Button("OK") {
+        keptKeyNotice = nil
+        dismiss()
+      }
+    } message: {
+      Text(keptKeyNotice ?? "")
+    }
     .toolbar(content: {
       if let entry = editingItem {
         ToolbarItem(id: "bib-entry-pdf", placement: .primaryAction) {
@@ -104,7 +121,7 @@ public struct BibtexEditorWebview: View {
             label: {
               Label(
                 title: {
-                  Text("Success")
+                  Text("Save")
                 },
                 icon: {
                   Image(systemName: "checkmark")
@@ -123,18 +140,19 @@ public struct BibtexEditorWebview: View {
         desc: nil)
       return
     }
-    // Nothing to do if editingItem != nil, item should have been updated as the content was updated. Thanks to Apple's magic, that's all that needs to be done, which still blows my mind.
     if let editingItem = self.editingItem {
-      let splitByEntry = FlusterBibliography.splitBiblatexToRawStrings(fileContent: newItemData)
-      if splitByEntry.count != 1 {
-        // TODO: Send a notification to the user here.
+      // Same entry, same id and citation key: notes that cite it keep working.
+      do {
+        let outcome = try editingItem.applyEdit(newItemData, in: modelContext)
+        try? modelContext.save()
+        if let message = outcome.keptKeyMessage {
+          keptKeyNotice = message
+        } else {
+          dismiss()
+        }
+      } catch {
         errorMessage = EditorErrorMessage(
-          id: .attemptToUpdateOneBibEntryAsMany,
-          title: "Cannot update a single bib entry to contain multiple entries.", desc: nil)
-        return
-      } else {
-        editingItem.data = splitByEntry[0]
-        newItemData = ""
+          id: .invalidBibEntryEdit, title: error.localizedDescription, desc: nil)
       }
     } else {
       let splitByEntry = FlusterBibliography.splitBiblatexToRawStrings(fileContent: newItemData)
@@ -154,6 +172,16 @@ public struct BibtexEditorWebview: View {
         }
       }
       dismiss()
+    }
+  }
+
+  /// Puts the staged BibTeX in the editor when editing an existing entry.
+  static func showStagedContent(_ content: String, in webView: WKWebView) async {
+    guard !content.isEmpty else { return }
+    do {
+      try await EditorState.setEditorBibContent(content: content, eval: webView.evaluateJavaScript)
+    } catch {
+      print("Error: \(error.localizedDescription)")
     }
   }
 

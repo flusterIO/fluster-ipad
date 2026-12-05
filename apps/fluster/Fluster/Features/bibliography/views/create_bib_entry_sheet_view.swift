@@ -25,6 +25,8 @@ struct CreateBibEntrySheetView: View {
   @Binding private var editingNote: NoteModel?
   @Binding var editingBibEntry: BibEntryModel?
   @Binding var errorMessage: EditorErrorMessage?
+  /// Shown after updating when the edit changed the citation key, which was put back.
+  @State private var keptKeyNotice: String?
 
   let ignoreEditingNote: Bool
 
@@ -38,14 +40,21 @@ struct CreateBibEntrySheetView: View {
     self.ignoreEditingNote = ignoreEditingNote
     self._editingNote = editingNote
     self._editingBibEntry = editingBibEntry
+    // Editing: start from the entry's BibTeX, which the editor shows once it loads.
+    self._newEntryValue = State(initialValue: editingBibEntry.wrappedValue?.data ?? "")
   }
 
   var body: some View {
     VStack {
       Spacer(minLength: 8)
       HStack(alignment: .center) {
-        Text("Enter valid bibtex entry.")
-          .font(.caption)
+        if let key = editingBibEntry?.citationKey {
+          Text("Editing \(key). The citation key can't change: notes cite the entry by it.")
+            .font(.caption)
+        } else {
+          Text("Enter valid bibtex entry.")
+            .font(.caption)
+        }
       }
       BibtexEditorWebview(
         editingItem: $editingBibEntry,
@@ -73,11 +82,19 @@ struct CreateBibEntrySheetView: View {
             return
           }
           if let editingBibEntry = self.editingBibEntry {
-            // -- If the model needs to be updated. --
-            editingBibEntry.data = newEntryValue
-            setEditorContent(content: "")
-            newEntryValue = ""
-            dismiss()
+            // -- If the model needs to be updated: same entry, same id and citation key. --
+            do {
+              let outcome = try editingBibEntry.applyEdit(newEntryValue, in: modelContext)
+              try? modelContext.save()
+              if let message = outcome.keptKeyMessage {
+                keptKeyNotice = message
+              } else {
+                finishEditing()
+              }
+            } catch {
+              errorMessage = EditorErrorMessage(
+                id: .invalidBibEntryEdit, title: error.localizedDescription, desc: nil)
+            }
           } else {
             let splitContent = splitBiblatexToRawStrings(fileContent: newEntryValue)
             for bibEntryText in splitContent {
@@ -100,6 +117,23 @@ struct CreateBibEntrySheetView: View {
       .padding()
       Spacer(minLength: 8)
     }
+    .alert(
+      "Citation Key Kept",
+      isPresented: Binding(get: { keptKeyNotice != nil }, set: { if !$0 { keptKeyNotice = nil } })
+    ) {
+      Button("OK") {
+        keptKeyNotice = nil
+        finishEditing()
+      }
+    } message: {
+      Text(keptKeyNotice ?? "")
+    }
+  }
+
+  private func finishEditing() {
+    setEditorContent(content: "")
+    newEntryValue = ""
+    dismiss()
   }
   func setEditorContent(content: String) {
     Task {

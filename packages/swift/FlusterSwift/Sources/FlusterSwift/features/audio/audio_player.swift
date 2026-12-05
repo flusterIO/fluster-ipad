@@ -11,8 +11,9 @@ import Foundation
 import Observation
 import SwiftData
 
-/// Plays recordings (`AudioRecordingModel`) opened from `fluster-audio://` links in notes, from a
-/// moment when the link names one. Shown by `.audioBar()`.
+/// Plays recordings (`AudioRecordingModel`) opened from notes: the `Audio` component's card and
+/// `audio:` links (`[the proof](audio:lecture-4@12:30)`), from a moment when the link names one.
+/// Shown by `.audioBar()`.
 @MainActor
 @Observable
 public final class AudioPlayer {
@@ -31,8 +32,8 @@ public final class AudioPlayer {
   public var errorMessage: String?
 
   @ObservationIgnored private var player: AVAudioPlayer?
-  /// A link opened before the recording finished syncing waits here.
-  @ObservationIgnored private var pending: (id: String, time: Double?)?
+  /// A link opened before the model context was known waits here.
+  @ObservationIgnored private var pending: (reference: String, time: Double?)?
   @ObservationIgnored private var tickTask: Task<Void, Never>?
   @ObservationIgnored weak var modelContext: ModelContext?
 
@@ -40,13 +41,27 @@ public final class AudioPlayer {
 
   public var isLoaded: Bool { recordingId != nil }
 
-  /// Opens a `fluster-audio://` link, playing from its moment. False (and does nothing) for any
-  /// other link.
+  /// Opens an `audio:` link (`audio:lecture-4@12:30`), playing from its moment. False (and does
+  /// nothing) for any other link.
   @discardableResult
   public func open(url: URL) -> Bool {
-    guard let id = FlusterAudioLink.recordingId(from: url) else { return false }
-    play(recordingId: id, from: FlusterAudioLink.time(from: url))
+    guard let reference = AudioLink.reference(from: url) else { return false }
+    play(reference: reference, from: AudioLink.time(from: url))
     return true
+  }
+
+  /// Plays the recording a note refers to, by name (or database id), from `time` if given.
+  public func play(reference: String, from time: Double? = nil) {
+    guard let modelContext else {
+      pending = (reference, time)
+      return
+    }
+    guard let recording = AudioRecordingModel.lookup(reference, in: modelContext) else {
+      errorMessage =
+        "There's no recording with the id \"\(reference)\" on this device. Check its id on the Assets page; it may also still be syncing."
+      return
+    }
+    play(recordingId: recording.id, from: time)
   }
 
   /// Loads a recording (unless it's the one already loaded) and plays it, from `time` if given.
@@ -127,7 +142,7 @@ public final class AudioPlayer {
     self.modelContext = modelContext
     if let pending {
       self.pending = nil
-      play(recordingId: pending.id, from: pending.time)
+      play(reference: pending.reference, from: pending.time)
     }
   }
 

@@ -9,6 +9,8 @@ import WebKit
   @MainActor public func getConfig() -> WKWebViewConfiguration {
     let config = WebContextManager.createSharedConfiguration()
     config.setURLSchemeHandler(WasmSchemeHandler(), forURLScheme: "app")
+    // Library images and recordings (`<Image src="my-diagram" />`).
+    config.setURLSchemeHandler(FlusterAssetSchemeHandler(), forURLScheme: FlusterAssetURL.scheme)
     config.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
     config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
     //    config.preferences.setValue(true, forKey: "")

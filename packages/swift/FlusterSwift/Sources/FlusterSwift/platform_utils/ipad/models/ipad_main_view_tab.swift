@@ -15,5 +15,7 @@ public enum IpadMainViewTab: String, Sendable {
     searchByTopic,
     searchBySubject,
     bookmarks,
-    dictionary
+    dictionary,
+    /// Recordings, images and (later) 3D models: `AssetsPage`.
+    assets
 }

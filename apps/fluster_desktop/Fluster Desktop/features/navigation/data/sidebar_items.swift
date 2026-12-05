@@ -27,6 +27,7 @@ let mainSidebarItems: [SidebarItem] = [
 let globalSearchSidebarItems: [SidebarItem] = [
   SidebarItem(label: "Bookmarks", icon: .bookmarks, id: .bookmarks, children: nil),
   SidebarItem(label: "Bibliography", icon: .bibliography, id: .globalBibliography, children: nil),
+  SidebarItem(label: "Assets", icon: .assets, id: .assets, children: nil),
 //  SidebarItem(label: "Dictionary", icon: .dictionary, id: .globalDictionary, children: nil),
 ]
 

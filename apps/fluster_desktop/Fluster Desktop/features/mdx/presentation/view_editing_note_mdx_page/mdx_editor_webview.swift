@@ -250,7 +250,8 @@ struct MdxEditorWebview: View {
                 uiParams: UiParams(
                   darkMode: colorScheme == .dark, fontScalar: Float(webviewFontScale),
                   mathFontScalar: Float(webviewMathFontScale),
-                  syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight))
+                  syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight,
+                assetBaseUrl: FlusterAssetURL.base))
             } catch {
               print("Error here: \(error.localizedDescription)")
               if editorSaveMethod == .onChange {
@@ -269,7 +270,8 @@ struct MdxEditorWebview: View {
               uiParams: UiParams(
                 darkMode: colorScheme == .dark, fontScalar: Float(webviewFontScale),
                 mathFontScalar: Float(webviewMathFontScale),
-                syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight))
+                syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight,
+                assetBaseUrl: FlusterAssetURL.base))
           }
         }
       }
@@ -378,7 +380,8 @@ struct MdxEditorWebview: View {
           uiParams: UiParams(
             darkMode: colorScheme == .dark, fontScalar: Float(webviewFontScale),
             mathFontScalar: Float(webviewMathFontScale),
-            syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight))
+            syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight,
+                assetBaseUrl: FlusterAssetURL.base))
       } catch {
         print("Error rendering preview: \(error.localizedDescription)")
       }
@@ -452,7 +455,8 @@ struct MdxEditorWebview: View {
                 darkMode: colorScheme == .dark,
                 fontScalar: Float(webviewFontScale),
                 mathFontScalar: Float(webviewMathFontScale),
-                syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight)
+                syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight,
+                assetBaseUrl: FlusterAssetURL.base)
             )
               var idx: UInt32 = 0
               let citations = en.citations.compactMap { cit in

@@ -119,7 +119,8 @@ struct MdxContentWebview: View {
               uiParams: UiParams(
                 darkMode: colorScheme == .dark, fontScalar: Float(webviewFontScale),
                 mathFontScalar: Float(webviewMathFontScale),
-                syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight))
+                syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight,
+                assetBaseUrl: FlusterAssetURL.base))
           }
         }
       }
@@ -134,7 +135,8 @@ struct MdxContentWebview: View {
           uiParams: UiParams(
             darkMode: colorScheme == .dark, fontScalar: Float(webviewFontScale),
             mathFontScalar: Float(webviewMathFontScale),
-            syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight)
+            syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight,
+                assetBaseUrl: FlusterAssetURL.base)
         )
       } catch {
         print("Error: \(error.localizedDescription)")

@@ -17,6 +17,9 @@ struct BibListView: View {
   var items: [BibEntryModel]
   @Binding var editingBibEntry: BibEntryModel?
   @Binding var editingNote: NoteModel?
+  /// The entry being deleted. Only deleted if no note uses it.
+  @State private var deletionTarget: BibEntryModel?
+  @State private var errorMessage: EditorErrorMessage?
 
   var body: some View {
     ZStack(alignment: .bottomTrailing) {
@@ -54,8 +57,32 @@ struct BibListView: View {
                 )
               }
             )
+            .swipeActions(edge: .trailing) {
+              BibEntryDeleteButton { deletionTarget = item }
+              BibEntryEditButton { editingBibEntry = item }
+                .tint(.accentColor)
+            }
+            .contextMenu {
+              BibEntryEditButton { editingBibEntry = item }
+              Button("Remove from Note", systemImage: "x.circle") {
+                editingNote?.diassociateBibEntry(bibEntry: item)
+              }
+              Divider()
+              BibEntryDeleteButton { deletionTarget = item }
+            }
           }
         }
+        .bibEntryDeletion(target: $deletionTarget)
+      }
+    }
+    // Edits keep the entry's id and citation key, so the note's citations still work.
+    .sheet(item: $editingBibEntry) { _ in
+      NavigationStack {
+        CreateBibEntrySheetView(
+          ignoreEditingNote: true, editingNote: $editingNote, editingBibEntry: $editingBibEntry,
+          errorMessage: $errorMessage
+        )
+        .navigationTitle("Edit Bibliography Entry")
       }
     }
   }

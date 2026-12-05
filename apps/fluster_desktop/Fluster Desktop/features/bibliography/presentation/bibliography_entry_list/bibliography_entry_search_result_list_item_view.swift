@@ -16,8 +16,12 @@ struct BibliographyEntrySearchResultListItemView: View {
   @AppStorage(AppStorageKeys.embeddedCslFile.rawValue) private var cslFile: EmbeddedCslFileSwift =
     .apa
   let toCitation: (BibEntryModel) -> Void
+  /// Opens the bibliography editor for the entry. No Edit item when `nil`.
+  var toEdit: ((BibEntryModel) -> Void)? = nil
   /// The entry whose PDF picker is open, from the context menu.
   @State private var pdfImportTarget: BibEntryModel?
+  /// The entry being deleted, from the context menu. Only deleted if no note uses it.
+  @State private var deletionTarget: BibEntryModel?
 
   var citationData: FormattedCitation? {
     item.safelyGetFormatted(activeCslFormat: cslFile)
@@ -57,9 +61,16 @@ struct BibliographyEntrySearchResultListItemView: View {
         self.toCitation(item)
       }
       .contextMenu {
+        if let toEdit {
+          BibEntryEditButton { toEdit(item) }
+          Divider()
+        }
         BibEntryPdfMenuItems(entry: item, attach: { pdfImportTarget = item })
+        Divider()
+        BibEntryDeleteButton { deletionTarget = item }
       }
       .bibEntryPdfImporter(target: $pdfImportTarget)
+      .bibEntryDeletion(target: $deletionTarget)
     } else {
       Color.clear
     }

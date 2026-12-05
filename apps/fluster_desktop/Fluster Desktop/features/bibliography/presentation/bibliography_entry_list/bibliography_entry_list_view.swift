@@ -34,25 +34,11 @@ struct BibliographyEntryListView: View {
       ScrollView {
         LazyVStack(alignment: .center, spacing: 16, pinnedViews: .sectionHeaders) {
           ForEach(filteredEntries, id: \.id) { entry in
+            // Edit, the PDF actions and Delete are in the item's context menu.
             BibliographyEntrySearchResultListItemView(
               item: entry, abstractLineLimit: abstractLineLimit,
-              toCitation: self.toCitation
+              toCitation: self.toCitation, toEdit: self.toEditCitation
             )
-            .contextMenu(menuItems: {
-              Button(
-                action: {
-                  self.toEditCitation(entry)
-                },
-                label: {
-                  Label(
-                    title: {
-                      Text("Edit")
-                    },
-                    icon: {
-                      Image(systemName: "pencil")
-                    })
-                })
-            })
             .listStyle(.plain)
             .listRowSeparator(.hidden)
           }

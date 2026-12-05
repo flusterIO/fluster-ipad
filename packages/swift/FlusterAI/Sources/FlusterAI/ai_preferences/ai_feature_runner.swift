@@ -57,9 +57,19 @@ public enum AIFeatureRunner {
       }
     }
     guard SystemLanguageModel.default.isAvailable else { throw AIFeatureRunnerError.unavailable }
-    let session = LanguageModelSession(instructions: instructions)
+    let session = LanguageModelSession(model: onDeviceModel(for: feature), instructions: instructions)
     let response = try await session.respond(to: prompt)
     return (response.content, .onDevice)
+  }
+
+  /// The on-device model for a feature. Features that only rewrite the user's own notes get
+  /// Apple's `.permissiveContentTransformations` guardrails, made for exactly that: with the
+  /// default guardrails, ordinary note text is often refused as unsafe. (It applies to plain text
+  /// output, which is all these features ask for. Private Cloud Compute has no guardrails setting;
+  /// when it refuses, `respond` retries here.)
+  static func onDeviceModel(for feature: AIFeature) -> SystemLanguageModel {
+    guard feature.transformsUserContent else { return .default }
+    return SystemLanguageModel(useCase: .general, guardrails: .permissiveContentTransformations)
   }
 
   /// A session on the model the feature's next request should use, for callers that stream or
@@ -74,7 +84,7 @@ public enum AIFeatureRunner {
         model: PrivateCloudComputeLanguageModel(), instructions: instructions)
     }
     guard SystemLanguageModel.default.isAvailable else { return nil }
-    return LanguageModelSession(instructions: instructions)
+    return LanguageModelSession(model: onDeviceModel(for: feature), instructions: instructions)
   }
 
   /// Why the on-device model can't be used, in words for the user.
@@ -107,7 +117,7 @@ public enum AIFeatureRunner {
         case .assetsUnavailable:
           return AIFeatureRunner.onDeviceUnavailableReason
         case .guardrailViolation:
-          return "Apple Intelligence declined to answer this one."
+          return guardrailMessage
         case .unsupportedLanguageOrLocale:
           return "Apple Intelligence doesn't support this language yet."
         case .rateLimited:
@@ -118,8 +128,19 @@ public enum AIFeatureRunner {
           return error.localizedDescription
       }
     }
+    // macOS and iOS 27 report these as `LanguageModelError` (whose description is "The model's
+    // safeguards were triggered"), and the server model has its own error type; match by name so
+    // every model's refusals get the same explanation.
+    let name = String(describing: error)
+    if name.contains("guardrailViolation") { return guardrailMessage }
+    if name.contains("refusal") {
+      return "Apple Intelligence declined to answer this one. Try again, or turn the feature off under Settings › AI features if it keeps happening."
+    }
     return error.localizedDescription
   }
+
+  private static let guardrailMessage =
+    "Apple Intelligence's safety filter flagged something in your notes. It can be overly cautious with ordinary topics; try again after editing those notes, or turn the feature off under Settings › AI features."
 
   private static func serverModelAvailable(for feature: AIFeature) -> Bool {
     guard AIPreferences.allowsServerModel(feature) else { return false }

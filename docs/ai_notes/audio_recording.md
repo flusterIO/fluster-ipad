@@ -1,51 +1,66 @@
-# Audio recording and transcripts
+# Audio recording, the Audio component and the Assets page
 
-Record a lecture or meeting into the note you're writing, mark moments as you go, and play any
-moment back from a link in the note. Recordings are transcribed on device.
+Record a lecture or meeting into the note you're writing, mark moments as you go, embed the
+recording with Conundrum's `Audio` component, and play any moment back from an `audio:` link.
+Recordings are transcribed on device. The Assets page lists recordings and images with the ids
+notes embed them by.
 
-## Recording
+## Ids
 
-- **Start:** the mic button in the editor toolbar (Mac) or the floating buttons (iPad), or
-  Audio › Record Audio (⌥⌘R) on the Mac. All call `AudioRecorder.shared.toggle()`.
-- **While recording:** `.audioBar()` (at the window root) floats a glass bar at the bottom: time,
-  level meter, Mark Moment (⌥⌘K), Pause, Stop and Save, Discard. It doesn't block the editor.
-- **Mark Moment** inserts `⏱ [mm:ss](fluster-audio://play?id=…&t=…)` through
-  `NoteInsertionCenter`, at the cursor in the webview editor or the end of the note with Helix.
-  ⌥⌘M was avoided because it's Minimize All on the Mac.
-- **Stop** saves an `AudioRecordingModel` (AAC, mono, 64 kbps: about 30 MB an hour), inserts
-  `🎙 [Recording, <date>](fluster-audio://play?id=…) (duration)` and starts transcription.
-- The recording remembers the note it was made in (`noteId`, from
-  `NoteInsertionCenter.activeNoteId`).
-- Permissions: `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription` in both
-  apps' Info.plist; `ENABLE_RESOURCE_ACCESS_AUDIO_INPUT` for the Mac sandbox.
+- `AudioRecordingModel.name` is the id notes use (`<Audio id="lecture-4" />`,
+  `audio:lecture-4@12:30`). Unique when set; `reference` is `name ?? id`, so recordings from
+  before names still resolve by their database id. `AudioRecordingModel.lookup` finds by name,
+  then id.
+- `ImageModel.name` is the image's id (`<Image src="my-diagram" />`); images synced from the notes
+  folder can also be embedded by `fsPath`. `ImageModel.lookup` finds by name, then path.
+- `AssetName` (FlusterData) validates ids (letters, digits, `-`, `_`: what Conundrum accepts in
+  `audio:` links) and sanitizes titles and file names into ids.
 
-## Transcription
+## Conundrum side
 
-- `AudioTranscription` uses `SpeechTranscriber` + `SpeechAnalyzer` (macOS/iPadOS 26) with
-  `.audioTimeRange`, so each result keeps its time. The first run in a language may download
-  Apple's model (`AssetInventory`).
-- Segments are stored on the recording as JSON (`transcriptData`) with plain `transcriptText`
-  for search. `inProgress` and `failures` drive the transcript popover's states; a failed or
-  missing transcript has a Transcribe button.
+- `Audio` component (`conundrum/src/lang/lib/ui/components/media/audio/`): `id` (required),
+  `title`, sizable props. HTML is a card linking to `audio:<id>`
+  (`templates/components/media/audio/audio.html`); Markdown is `[🎙 title](audio:id)`. Docs in
+  `embedded/component_docs/audio-*.mdx` (`Audio??`); config in
+  `ecosystem/docgen/component_configs/configs/audio.rs`.
+- `audio:` links (`parsers/markdown/links/audio_timestamp.rs`): `audio:<id>` or
+  `audio:<id>@m:ss` / `@h:mm:ss` → `MarkdownLinkTarget::AudioTimestamp(AudioTimestampLink)`, written
+  back out as the same `href`.
+- `UIParams.asset_base_url` (uniffi default `nil`): when set, an `Image` whose `src` has no scheme or
+  leading `/` loads from `<base>image/<src>`. Fluster passes `FlusterAssetURL.base`
+  (`fluster-asset://`) everywhere it builds `UiParams`.
+- `AudioIntegration??` (`conundrum_docgen/templates/docs/embedded/in_content/audio.cdrm`) is the
+  user guide.
 
-## Playback
+## Fluster side
 
-- The webview containers send `fluster-audio://` links to `AudioPlayer.shared.open(url:)`, next
-  to the PDF links. The player loads the recording (`AudioPlayer.attach` gives it the model
-  context) and seeks to `t`.
-- The player bar: ±15 s, play/pause (⌥⌘P), the current transcript line, speed (0.75–2×), Link to
-  This Moment, the transcript popover, close. On the Mac these are also in the Audio menu
-  (`AudioCommands`); bar shortcuts are iPad-only so they don't double up with the menu.
-- The transcript popover highlights and follows the current line. Tap a line to play from it; its
-  context menu inserts a link to that moment or quotes it with a link.
+- **Serving assets:** `FlusterAssetSchemeHandler` (FlusterSwift `features/assets/`) serves
+  `fluster-asset://image/<ref>` and `fluster-asset://audio/<ref>` from the library, using
+  `FlusterIntentRouter.shared.modelContainer`. Registered on both apps' webview configurations.
+- **Links:** the webview containers send link clicks to `PdfViewerState.open(url:)` and
+  `AudioPlayer.open(url:)`, which takes `audio:` URLs (`AudioLink`) and plays by reference.
+- **Recording:** `AudioRecorder` names a recording when it starts (`recording-yyyy-MM-dd-HHmm`,
+  made unique), so Mark Moment (⌥⌘K) can insert `⏱ [12:34](audio:<name>@12:34)`. Stop inserts
+  `recording.component` (`<Audio id="…" title="…" />`) through `NoteInsertionCenter`, then
+  transcribes.
+- **Transcription:** `AudioTranscription` (SpeechAnalyzer + SpeechTranscriber with
+  `.audioTimeRange`), segments stored as JSON on the recording.
+- **Playback:** `AudioPlayer` + `.audioBar()` (player bar, transcript popover, Audio menu on the
+  Mac via `AudioCommands`).
+- **Assets page:** `AssetsPage` (FlusterSwift `features/assets/assets_page.swift`). Segmented
+  Recordings / Images / 3D Models (placeholder). Lists with a detail pane (or the detail alone in
+  compact widths): edit title and id (validated, unique), play, transcript, copy or insert the
+  component or link, delete. Import imports audio files (transcribed) or images
+  (`ImageModel.save`, converted when needed). Mac: `MainViewKey.assets` in the sidebar's search
+  section. iPad: the Assets tab in the sidebar's Fluster section.
 
 ## Sync
 
-`AudioRecordingSync` ("AudioRecording") carries the audio, transcript and note id. Audio is in
-the record payload, which uses CloudKit external storage.
+`AudioRecordingSync` carries `name` (optional in the payload, so older payloads decode).
 
 ## Not done yet
 
-- Transcripts aren't in Spotlight or the assistant's tools yet (`transcriptText` is ready for it).
-- No inline `<Audio>` Conundrum component; playback is link-based.
-- No recordings browser; recordings are reached from their links.
+- Renaming an id doesn't update notes that use the old one.
+- 3D models: the page has a placeholder; there's no model storage or component yet.
+- Transcripts aren't in Spotlight or the assistant's tools yet (`transcriptText` is ready).
+- `video:` timestamp links are still unparsed (`video_timestamp.rs` is a stub).

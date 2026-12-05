@@ -173,14 +173,19 @@ extension AppSchemaV1 {
   }
 
   /// An audio recording, such as a lecture, made in Fluster or imported. Notes link to it (and to
-  /// moments in it) with `fluster-audio://` links (`FlusterAudioLink`), which open Fluster's
-  /// player.
+  /// moments in it) with the `Audio` component (`<Audio id="lecture-4" />`) and `audio:` links
+  /// (`[the proof](audio:lecture-4@12:30)`, see `AudioLink`), which open Fluster's player. Both
+  /// use the recording's `name`, the id users see and set on the Assets page.
   ///
   /// The transcript is made on device by Apple's Speech framework, as timed segments
   /// (`AudioTranscriptSegment`), so a line of it can be played or linked to.
   @Model
   public final class AudioRecordingModel {
     @Attribute(.unique) public var id: String
+    /// The id notes embed it by (`<Audio id="…" />`, `audio:…` links), set on the Assets page:
+    /// letters, digits, `-` and `_` (see `AssetName`). Unique when set; `nil` for recordings made
+    /// before names, which are embedded by `id`. Use `reference` for the one to write.
+    public var name: String? = nil
     public var title: String
     /// The audio file's bytes.
     @Attribute(.externalStorage) public var data: Data
@@ -201,6 +206,7 @@ extension AppSchemaV1 {
 
     public init(
       id: String? = nil,
+      name: String? = nil,
       title: String,
       data: Data,
       fileExtension: String = "m4a",
@@ -210,6 +216,7 @@ extension AppSchemaV1 {
       utime: Date = .now
     ) {
       self.id = id ?? UUID().uuidString
+      self.name = name
       self.title = title
       self.data = data
       self.fileExtension = fileExtension

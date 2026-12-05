@@ -26,6 +26,7 @@ public final class UIParamsProvider {
 
     
     public func toParams(colorScheme: ColorScheme) -> UiParams {
-        UiParams(darkMode: colorScheme == .dark, fontScalar: Float(webviewFontScale), mathFontScalar: Float(webviewMathFontScale), syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight)
+        UiParams(darkMode: colorScheme == .dark, fontScalar: Float(webviewFontScale), mathFontScalar: Float(webviewMathFontScale), syntaxTheme: colorScheme == .dark ? codeBlockThemeDark : codeBlockThemeLight,
+                assetBaseUrl: FlusterAssetURL.base)
     }
 }
